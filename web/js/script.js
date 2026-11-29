@@ -250,6 +250,23 @@ const derbyIcon = `
     <circle cx="134" cy="84" r="10" stroke="#ffd23f" stroke-width="3" fill="rgba(255, 210, 63, 0.25)" />
   </svg>`;
 
+// ネオン風の「押すおばけ・押されるおばけ・墓穴」アイコン（ゴースト・プッシュ用）
+//   左：押すおばけ（シアン）と矢印、まん中：押される親分（ピンク・「親」の印）、右：墓穴（紫）
+const pushIcon = `
+  <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 106 H188" stroke="#9b5cff" stroke-width="3" />
+    <path d="M18 98 V58 a20 20 0 0 1 40 0 V98 l-6.7 -6 -6.6 6 -6.7 -6 -6.7 6 -6.6 -6 z" stroke="#22f3ff" stroke-width="3.5" />
+    <circle cx="32" cy="60" r="3.2" fill="#ffffff" />
+    <circle cx="46" cy="60" r="3.2" fill="#ffffff" />
+    <path d="M62 74 H80 M74 68 l6 6 -6 6" stroke="#b6ff3b" stroke-width="3" />
+    <path d="M86 98 V58 a20 20 0 0 1 40 0 V98 l-6.7 -6 -6.6 6 -6.7 -6 -6.7 6 -6.6 -6 z" stroke="#ff2fd6" stroke-width="3.5" />
+    <circle cx="99" cy="60" r="3.2" fill="#ffffff" />
+    <circle cx="113" cy="60" r="3.2" fill="#ffffff" />
+    <path d="M100 76 h12 M106 70 v14" stroke="#ffd23f" stroke-width="2.5" />
+    <ellipse cx="160" cy="96" rx="26" ry="9" stroke="#9b5cff" stroke-width="3.5" fill="rgba(155, 92, 255, 0.3)" />
+    <path d="M150 62 q10 -14 20 0 M146 74 q14 -10 28 0" stroke="#9b5cff" stroke-width="2.5" stroke-dasharray="4 4" />
+  </svg>`;
+
 // ---------------------------------------------------------------------------
 // ゲームの一覧（この順番でトップページに並ぶ）
 //   ▼ ゲームを追加するときは、ここに { ... } を1つ増やすだけ
@@ -377,6 +394,15 @@ const games = [
     players: [2, 5],
     image: "",
     icon: derbyIcon
+  },
+  {
+    title: "ゴースト・プッシュ",
+    description: "おばけを列ごと押して、相手を盤の外か墓穴へ落とす2人用ゲーム。親分を落とすか、2体落とせば勝ち。",
+    url: "play/ghost-push/",
+    detail: "games/ghost-push.html",
+    players: [2, 2],
+    image: "",
+    icon: pushIcon
   }
 ];
 
