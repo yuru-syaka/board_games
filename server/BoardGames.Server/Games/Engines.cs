@@ -8,6 +8,7 @@ using Geister = BoardGames.Geister;
 using BattleLine = BoardGames.BattleLine;
 using Century = BoardGames.CenturyGhost;
 using Reversa = BoardGames.GhostReversa;
+using Push = BoardGames.GhostPush;
 
 namespace BoardGames.Server.Games;
 
@@ -93,4 +94,18 @@ public sealed class GhostReversaEngine : IGameEngine
         Rules, Rules.IsLegal, s => s.CurrentPlayer,
         Reversa.Online.ReversaNetProtocol.TryDecodeMove, Reversa.Online.ReversaNetProtocol.EncodeMove,
         (s, seat) => Reversa.Online.ReversaNetProtocol.EncodeSnapshot(Reversa.MatchSnapshot.For(s, seat)));
+}
+
+/// <summary>ゴースト・プッシュ。完全情報なので、両方の席に同じ局面を送る（視点の番号だけ変える）。</summary>
+public sealed class GhostPushEngine : IGameEngine
+{
+    static readonly Push.PushRules Rules = new();
+
+    public string Id => "ghostpush";
+
+    public IGameSession Start(int seed) => new RuleSession<Push.PushState, Push.PushMove>(
+        Push.PushSetup.Create(new Random(seed).Next(2)),
+        Rules, Rules.IsLegal, s => s.CurrentPlayer,
+        Push.Online.PushNetProtocol.TryDecodeMove, Push.Online.PushNetProtocol.EncodeMove,
+        (s, seat) => Push.Online.PushNetProtocol.EncodeSnapshot(Push.MatchSnapshot.For(s, seat)));
 }

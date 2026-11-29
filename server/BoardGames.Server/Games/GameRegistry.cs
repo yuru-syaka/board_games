@@ -21,6 +21,7 @@ public sealed class GameRegistry
         new GhostSecretEngine(),
         new GhostGoldEngine(),
         new GhostDerbyEngine(),
+        new GhostPushEngine(),
     });
 
     public IGameEngine? Find(string id) => _engines.GetValueOrDefault(id);

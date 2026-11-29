@@ -178,6 +178,28 @@ public class AllGamesTests
         Assert.AreEqual(ma.Snapshot.Result.Winner, mb.Snapshot.Result.Winner);
     }
 
+    [Test]
+    public void GhostPush_PlaysToTheEnd()
+    {
+        var (a, b) = Pair("ghostpush");
+        var ma = new GhostPush.Online.OnlineMatch(a, 0);
+        var mb = new GhostPush.Online.OnlineMatch(b, 1);
+        Replay(a);
+        Replay(b);
+        Assert.AreEqual(0, ma.Snapshot.Viewer);
+        Assert.AreEqual(1, mb.Snapshot.Viewer);
+        var rng = new Random(8);
+        for (int i = 0; i < Guard && !ma.Snapshot.Result.IsOver; i++)
+        {
+            var mover = ma.Snapshot.CurrentPlayer == 0 ? ma : mb;
+            var moves = mover.Snapshot.State.GetLegalMoves(mover.LocalPlayer);
+            mover.SubmitLocalMove(moves[rng.Next(moves.Count)]);
+            Assert.AreEqual(ma.Snapshot.State.Key, mb.Snapshot.State.Key, "完全情報なので同じ局面");
+        }
+        Assert.IsTrue(ma.Snapshot.Result.IsOver && mb.Snapshot.Result.IsOver);
+        Assert.AreEqual(ma.Snapshot.Result.Winner, mb.Snapshot.Result.Winner);
+    }
+
     // ゴースト・トレンド（多人数の部屋）は TableTests で確かめる
 
     [TestCase("gobblet")]
@@ -188,6 +210,7 @@ public class AllGamesTests
     [TestCase("ghostreversa")]
     [TestCase("ghosttrend")]
     [TestCase("ghostjewel")]
+    [TestCase("ghostpush")]
     public void SameSeed_GivesTheSameStart(string game)
     {
         var engine = GameRegistry.Default().Find(game)!;
@@ -202,6 +225,7 @@ public class AllGamesTests
     [TestCase("battleline")]
     [TestCase("centuryghost")]
     [TestCase("ghostreversa")]
+    [TestCase("ghostpush")]
     public void GarbageMove_IsRejectedAndResyncsOnlyTheSender(string game)
     {
         var (a, b) = Pair(game);

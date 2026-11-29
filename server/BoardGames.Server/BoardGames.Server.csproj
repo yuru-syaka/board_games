@@ -35,6 +35,7 @@
     <ProjectReference Include="..\..\shared\dotnet\BoardGames.GhostSecret.Logic\BoardGames.GhostSecret.Logic.csproj" />
     <ProjectReference Include="..\..\shared\dotnet\BoardGames.GhostGold.Logic\BoardGames.GhostGold.Logic.csproj" />
     <ProjectReference Include="..\..\shared\dotnet\BoardGames.GhostDerby.Logic\BoardGames.GhostDerby.Logic.csproj" />
+    <ProjectReference Include="..\..\shared\dotnet\BoardGames.GhostPush.Logic\BoardGames.GhostPush.Logic.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Amazon.Lambda.APIGatewayEvents" Version="3.0.1" />
