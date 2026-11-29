@@ -1,19 +1,19 @@
 /* =========================================================================
-   page.css … サブページ用のスタイル
+   page.css … サブページ用のスタイル（デザイン：B案「夜のボードゲームカフェ」）
    -------------------------------------------------------------------------
    - 対象: ゲームの紹介ページ（games/*.html）、開発日記（blog/*.html）、
-           プライバシーポリシー（privacy.html）、お問い合わせ（contact.html）
-   - style.css の後に読み込む。色の変数（--cyan など）、フォント、背景は
-     style.css のものをそのまま使う。
+           運営者情報・利用規約・プライバシーポリシー・お問い合わせなど。
+           上部のメニュー（.site-nav）と記事のカード（.post-card）はトップページでも使う。
+   - style.css の後に読み込む。色と書体の変数（--gold など）は style.css のもの。
    - ページの骨組みは次のとおり（各 HTML で共通）:
-       <nav class="site-nav">   上部のナビゲーション
+       <nav class="site-nav">   上部のメニュー
        <main class="page">      本体（幅 820px まで）
          .breadcrumb / .page-title / .lead / .panel / .prose / .pager
        <footer>                 フッター（style.css で定義）
    ========================================================================= */
 
-/* ===== 上部のナビゲーション（サブページ共通） ===== */
-/* スクロールしても画面の上に残る（sticky）。後ろをぼかした半透明の帯 */
+/* ===== 上部のメニュー（全ページ共通） ===== */
+/* 木枠の帯。スクロールしても画面の上に残る（sticky） */
 .site-nav {
   position: sticky;
   top: 0;
@@ -22,22 +22,22 @@
   align-items: center;
   justify-content: space-between; /* 左にロゴ、右にメニュー */
   gap: 16px;
-  padding: 14px 24px;
-  background: rgba(7, 6, 15, 0.8);
-  backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(155, 92, 255, 0.35);
+  min-height: 54px;
+  padding: 8px 24px;
+  background: linear-gradient(var(--wood-hi), var(--wood));
+  border-bottom: 2px solid var(--wood-dark);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 /* 左のロゴ「BOARD PIA」（トップページへのリンク） */
 .site-nav .brand {
-  font-family: "Orbitron", sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #fff;
+  font-family: var(--font-logo);
+  font-size: 1.2rem;
+  letter-spacing: 0.06em;
+  color: var(--text);
   text-decoration: none;
-  text-shadow: 0 0 6px var(--pink), 0 0 14px var(--pink);
   white-space: nowrap;
 }
-/* 右のメニュー（ゲーム／開発日記） */
+/* 右のメニュー（ゲーム／ランキング／開発日記／ログイン） */
 .site-nav ul {
   display: flex;
   gap: 20px;
@@ -46,17 +46,16 @@
   list-style: none;
 }
 .site-nav ul a {
-  color: var(--sub);
+  color: var(--text);
   text-decoration: none;
   font-weight: 700;
-  transition: color 0.2s, text-shadow 0.2s;
+  white-space: nowrap;
+  opacity: 0.85;
+  transition: color 0.2s, opacity 0.2s;
 }
-/* マウスを乗せたときと、今いるページ（aria-current="page"）はシアンで光らせる */
+/* マウスを乗せたときと、今いるページ（aria-current="page"）は金色 */
 .site-nav ul a:hover,
-.site-nav ul a[aria-current="page"] {
-  color: var(--cyan);
-  text-shadow: 0 0 8px var(--cyan);
-}
+.site-nav ul a[aria-current="page"] { color: var(--gold); opacity: 1; }
 
 /* ===== ページ本体 ===== */
 /* style.css の main（グリッド）を打ち消し、読みやすい幅の 1 段組みにする */
@@ -64,91 +63,80 @@ main.page {
   display: block;
   max-width: 820px;
   margin: 0 auto;
-  padding: 32px 20px 0;
+  padding: 28px 20px 0;
 }
 
 /* パンくずリスト（ホーム ＞ ○○） */
 .breadcrumb {
   font-size: 0.85rem;
   color: var(--sub);
-  margin: 0 0 24px;
+  margin: 0 0 20px;
 }
 .breadcrumb a { color: var(--sub); }
-.breadcrumb a:hover { color: var(--cyan); }
+.breadcrumb a:hover { color: var(--gold); }
 
 /* ページの大見出し（h1）。画面幅に合わせて大きさが変わる */
 .page-title {
   margin: 0 0 12px;
-  font-size: clamp(1.7rem, 5vw, 2.4rem);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 5vw, 2.3rem);
   line-height: 1.3;
-  color: #fff;
-  text-shadow: 0 0 8px var(--pink), 0 0 22px var(--pink);
 }
 /* 見出しの下のリード文（キャッチコピー） */
 .lead {
-  margin: 0 0 28px;
-  font-size: 1.1rem;
-  color: var(--cyan);
-  text-shadow: 0 0 6px rgba(34, 243, 255, 0.6);
-  line-height: 1.7;
+  margin: 0 0 24px;
+  font-size: 1.05rem;
+  color: var(--sub);
+  line-height: 1.8;
 }
 
-/* 光る枠のパネル（紹介ページの基本情報など）。.pink / .purple で色を変えられる */
+/* パネル（紹介ページの基本情報など）：少し沈んだ板。.pink / .purple は古い色分けの名残で、見た目は同じ */
 .panel {
-  --neon: var(--cyan);
-  background: var(--card);
-  border: 2px solid var(--neon);
-  border-radius: 16px;
-  box-shadow: 0 0 10px var(--neon), inset 0 0 12px rgba(255, 255, 255, 0.04);
-  padding: 24px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px 22px;
   margin: 0 0 32px;
 }
-.panel.pink { --neon: var(--pink); }
-.panel.purple { --neon: var(--purple); }
 
-/* ゲーム紹介ページのメインビジュアル（16:9 の枠に SVG アイコンか画像を置く） */
+/* ゲーム紹介ページのメインビジュアル（16:9 の木枠に SVG アイコンか画像を置く） */
 .hero-visual {
   aspect-ratio: 16 / 9;
+  max-width: 100%;
   display: grid;
   place-items: center;
-  border: 2px solid var(--cyan);
-  border-radius: 16px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.06), transparent 70%), #0d0a1f;
-  box-shadow: 0 0 14px var(--cyan);
+  border: 3px solid var(--wood-hi);
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 40%, #2f5a45, var(--bg-deep));
+  box-shadow: inset 0 0 0 4px var(--wood-dark), 0 4px 12px rgba(0, 0, 0, 0.35);
   overflow: hidden;
-  margin: 0 0 28px;
+  margin: 0 0 24px;
 }
 .hero-visual img { width: 100%; height: 100%; object-fit: cover; }
-.hero-visual svg {
-  width: 60%;
-  filter: drop-shadow(0 0 8px var(--cyan)) drop-shadow(0 0 18px var(--pink));
-}
+.hero-visual svg { width: 60%; }
 
 /* 遊ぶボタン（大）。紹介ページの「▶ PLAY」と、お問い合わせのフォームボタンで使う */
 .play-big {
-  --neon: var(--lime);
   display: block;
   max-width: 360px;
-  margin: 0 auto 40px; /* 中央寄せ */
+  margin: 0 auto 36px; /* 中央寄せ */
   text-align: center;
-  font-family: "Orbitron", sans-serif;
-  font-weight: 800;
-  font-size: 1.2rem;
-  letter-spacing: 0.14em;
-  color: var(--neon);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.1em;
+  color: var(--on-gold);
+  background: var(--gold);
   text-decoration: none;
-  padding: 16px;
-  border: 2px solid var(--neon);
-  border-radius: 12px;
-  text-shadow: 0 0 8px var(--neon);
-  box-shadow: 0 0 10px var(--neon), inset 0 0 10px var(--neon);
-  transition: background 0.2s, color 0.2s;
+  padding: 14px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25), 0 4px 10px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+  transition: background 0.2s;
 }
-.play-big:hover {
-  background: var(--neon);
-  color: #0d0a1f;
-  text-shadow: none;
-}
+.play-big:hover { background: var(--gold-hi); }
 
 /* 基本情報の表（<dl class="spec">）。左に項目名（dt）、右に内容（dd）の 2 列 */
 .spec {
@@ -157,59 +145,41 @@ main.page {
   gap: 10px 20px;
   margin: 0;
 }
-.spec dt { color: var(--sub); font-weight: 700; }
-.spec dd { margin: 0; }
+.spec dt { color: var(--gold); font-weight: 700; }
+.spec dd { margin: 0; min-width: 0; }
 
 /* ===== 本文（<article class="prose">。紹介ページ・記事・ポリシー共通） ===== */
 .prose { line-height: 1.9; font-size: 1.02rem; }
-/* 中見出し：左にシアンの線 */
+/* 中見出し：見出しの書体に、金色の下線 */
 .prose h2 {
-  margin: 48px 0 16px;
-  padding-left: 14px;
+  margin: 44px 0 14px;
+  padding-bottom: 6px;
+  font-family: var(--font-display);
   font-size: 1.4rem;
-  color: #fff;
-  border-left: 4px solid var(--cyan);
-  box-shadow: -6px 0 10px -6px var(--cyan);
-  text-shadow: 0 0 8px rgba(34, 243, 255, 0.7);
+  border-bottom: 2px solid rgba(226, 182, 91, 0.5);
 }
-/* 小見出し：ピンクの文字 */
+/* 小見出し：金色の文字 */
 .prose h3 {
-  margin: 32px 0 12px;
-  font-size: 1.15rem;
-  color: var(--pink);
-  text-shadow: 0 0 6px rgba(255, 47, 214, 0.6);
+  margin: 30px 0 10px;
+  font-size: 1.12rem;
+  color: var(--gold);
 }
 .prose p { margin: 0 0 18px; }
-.prose a { color: var(--cyan); }
+.prose a { color: var(--gold); }
 .prose ul, .prose ol { margin: 0 0 18px; padding-left: 1.4em; }
 .prose li { margin: 0 0 6px; }
-.prose li::marker { color: var(--pink); } /* 箇条書きの点や番号をピンクに */
-.prose strong { color: #fff; text-shadow: 0 0 6px var(--purple); } /* 強調は白く光らせる */
+.prose li::marker { color: var(--gold); } /* 箇条書きの点や番号を金色に */
+.prose strong { color: #fff6e4; }
 /* 画像と説明文（figure / figcaption） */
 .prose figure { margin: 0 0 24px; }
-.prose figure img {
-  width: 100%;
-  border-radius: 12px;
-  border: 1px solid rgba(155, 92, 255, 0.5);
-}
+.prose figure img { width: 100%; border-radius: 12px; border: 2px solid var(--wood-hi); }
 .prose figcaption { font-size: 0.85rem; color: var(--sub); text-align: center; margin-top: 6px; }
-
-/* 画像を差し込む前の仮枠（今はどのページでも使っていない） */
-.img-placeholder {
-  aspect-ratio: 16 / 9;
-  display: grid;
-  place-items: center;
-  border: 2px dashed #5a5480;
-  border-radius: 12px;
-  color: #7d77a8;
-  font-size: 0.9rem;
-}
 
 /* コード（開発日記）：文中の <code> と、複数行の <pre><code> */
 .prose code {
   font-family: Consolas, "Courier New", monospace;
   font-size: 0.92em;
-  background: rgba(155, 92, 255, 0.15);
+  background: rgba(0, 0, 0, 0.3);
   padding: 2px 6px;
   border-radius: 4px;
 }
@@ -217,45 +187,42 @@ main.page {
   margin: 0 0 24px;
   padding: 18px;
   overflow-x: auto; /* 長い行は横スクロールにする（ページ全体が横に広がらないように） */
-  background: #0b0918;
-  border: 1px solid rgba(34, 243, 255, 0.4);
+  background: #10231a;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  box-shadow: inset 0 0 12px rgba(34, 243, 255, 0.1);
   line-height: 1.6;
 }
-.prose pre code { background: none; padding: 0; color: #d6f9ff; }
+.prose pre code { background: none; padding: 0; color: #d9ecd9; }
 
 /* 表（記事の比較表など）。<div class="table-wrap"><table>…</table></div> で囲むと、狭い画面では表の中だけ横スクロールする */
 .table-wrap {
   margin: 0 0 24px;
   overflow-x: auto;
-  border: 1px solid rgba(155, 92, 255, 0.5);
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
 .prose table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 0.92rem; line-height: 1.6; }
-.prose th, .prose td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(155, 92, 255, 0.25); }
-.prose th { color: var(--sub); font-weight: 700; background: rgba(155, 92, 255, 0.12); white-space: nowrap; }
+.prose th, .prose td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.prose th { color: var(--gold); font-weight: 700; background: rgba(0, 0, 0, 0.25); white-space: nowrap; }
 .prose tr:last-child td { border-bottom: 0; }
 .prose td a { white-space: nowrap; }
 
 /* ポイント・注意の囲み（<div class="note">）。上に「POINT」のラベルを自動で付ける */
 .note {
   margin: 0 0 24px;
-  padding: 16px 20px;
+  padding: 14px 18px;
   border-radius: 10px;
-  border: 1px solid var(--lime);
-  background: rgba(182, 255, 59, 0.06);
+  border: 1px solid rgba(226, 182, 91, 0.5);
+  background: rgba(226, 182, 91, 0.08);
 }
 .note::before {
   content: "POINT";
   display: block;
   margin-bottom: 4px;
-  font-family: "Orbitron", sans-serif;
-  font-size: 0.8rem;
-  font-weight: 800;
+  font-size: 0.78rem;
+  font-weight: 700;
   letter-spacing: 0.15em;
-  color: var(--lime);
-  text-shadow: 0 0 6px var(--lime);
+  color: var(--gold);
 }
 
 /* ===== 開発日記：記事の情報（日付とタグ） ===== */
@@ -268,69 +235,72 @@ main.page {
   color: var(--sub);
   font-size: 0.9rem;
 }
-/* タグ（Unity、ゲーム名など）：紫の丸い枠 */
+/* タグ（Unity、ゲーム名など）：丸い枠 */
 .tag {
   display: inline-block;
   padding: 2px 10px;
-  border: 1px solid var(--purple);
+  border: 1px solid rgba(242, 232, 213, 0.35);
   border-radius: 999px;
-  color: #d9c8ff;
+  color: var(--text);
   font-size: 0.8rem;
   text-decoration: none;
-  box-shadow: 0 0 6px rgba(155, 92, 255, 0.5);
 }
 
-/* 開発日記の一覧（blog/index.html）。記事 1 件が 1 枚のカード */
-.post-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 20px; }
+/* 開発日記の一覧（blog/index.html とトップページ）。記事 1 件が 1 枚のカード */
+.post-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; }
 .post-card {
   display: block;
-  padding: 22px 24px;
-  border-radius: 14px;
-  border: 2px solid rgba(34, 243, 255, 0.5);
-  background: var(--card);
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 2px solid var(--wood-hi);
+  background: linear-gradient(var(--card), var(--card-2));
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
   color: inherit;
   text-decoration: none;
-  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
-.post-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--cyan);
-  box-shadow: 0 0 14px var(--cyan);
-}
-.post-card time { color: var(--sub); font-size: 0.85rem; }
-.post-card h2 { margin: 6px 0 8px; font-size: 1.2rem; color: #fff; }
-.post-card p { margin: 0 0 12px; color: var(--sub); line-height: 1.7; }
+.post-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4); }
+.post-card time { color: var(--gold); font-size: 0.85rem; }
+.post-card h2 { margin: 6px 0 8px; font-size: 1.15rem; }
+.post-card p { margin: 0; color: var(--sub); line-height: 1.7; }
 
 /* ページ下部の「← 一覧に戻る」「詳細を見る →」のリンク（左右に分けて置く） */
 .pager {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin: 48px 0 0;
-  padding-top: 24px;
-  border-top: 1px solid rgba(155, 92, 255, 0.35);
+  margin: 44px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
 }
-.pager a { color: var(--cyan); text-decoration: none; }
-.pager a:hover { text-shadow: 0 0 8px var(--cyan); }
+.pager a { color: var(--gold); text-decoration: none; }
+.pager a:hover { text-decoration: underline; }
 
-/* トップページのカードに付ける「詳しく見る」（今は .detail を使っているため未使用） */
-.more {
-  display: block;
-  margin-top: 10px;
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--sub);
-  text-decoration: none;
-}
-.more:hover { color: #fff; text-shadow: 0 0 6px var(--neon); }
+/* カードに付ける「詳しく見る」（今は .detail を使っているため未使用） */
+.more { display: block; margin-top: 10px; text-align: center; font-size: 0.9rem; color: var(--sub); }
+.more:hover { color: var(--gold); }
 
-/* ===== スマートフォン（画面幅 520px 以下）向けの調整 ===== */
-@media (max-width: 520px) {
-  .site-nav { padding: 12px 16px; }
-  /* メニューが 1 行に収まらないときは、項目ごとに次の行へ（項目の途中では折り返さない） */
-  .site-nav ul { gap: 4px 14px; font-size: 0.9rem; flex-wrap: wrap; justify-content: flex-end; }
-  .site-nav ul a { white-space: nowrap; }
-  .panel { padding: 18px; }
+/* ===== スマートフォン（画面幅 600px 以下）向けの調整 ===== */
+@media (max-width: 600px) {
+  /* メニューを 1 行に収める。「ゲーム」はロゴと同じくトップへのリンクなので、スマホでは隠す */
+  .site-nav { min-height: 50px; padding: 6px 14px; gap: 10px; }
+  .site-nav .brand { font-size: 1.05rem; }
+  .site-nav ul { gap: 14px; font-size: 0.85rem; }
+  .site-nav li:has(> a[href="../"]), .site-nav li:has(> a[href="./"]), .site-nav li:has(> a[href="/"]) { display: none; }
+  main.page { padding: 20px 16px 0; }
+  .lead { font-size: 0.95rem; }
+  .panel { padding: 16px; }
   .spec { grid-template-columns: 1fr; gap: 2px; } /* 基本情報の表を 1 列にする */
   .spec dd { margin-bottom: 10px; }
+  .prose { font-size: 0.97rem; }
+  .prose h2 { font-size: 1.22rem; }
+  /* 紹介ページの 2 つ目の PLAY（ページの下のもの）を、画面の下に貼りつけておく。
+     スクロールしている間ずっと見えるので、ルールを読んでいる途中でもすぐ遊べる */
+  main.page > .play-big ~ .play-big {
+    position: sticky;
+    bottom: 12px;
+    z-index: 9;
+    max-width: none;
+    margin: 0 0 24px;
+  }
 }

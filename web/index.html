@@ -4,7 +4,7 @@
   このファイルの説明
   -----------------------------------------------------------------------
   トップページ（https://boardgamepia.com/）
-  - ロゴ、サブタイトル、ゲーム一覧のカードを表示する。
+  - 上部のメニュー、キャッチコピー、ゲーム一覧のカード、サイトの紹介と案内を表示する。
   - ゲーム一覧の中身は js/script.js が games 配列から作る。
     ゲームを追加・変更するときは、この HTML ではなく script.js を編集する。
 
@@ -29,7 +29,7 @@
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png" />
   <!-- PWA：ホーム画面に追加したときの名前・アイコン（manifest）と、通信できないときの案内（js/pwa.js が sw.js を登録） -->
   <link rel="manifest" href="/manifest.webmanifest" />
-  <meta name="theme-color" content="#07060f" />
+  <meta name="theme-color" content="#1d3a2e" />
   <script src="/js/pwa.js" defer></script>
 
   <!-- OGP：SNS で URL がシェアされたときのカード（タイトル・説明・画像）。画像は images/ogp.png（1200×630） -->
@@ -43,10 +43,10 @@
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ja_JP" />
   <meta name="twitter:card" content="summary_large_image" />
-  <!-- Google Fonts（英字ロゴの Orbitron と、日本語の M PLUS Rounded 1c）。preconnect で先に接続して表示を速くする -->
+  <!-- Google Fonts（ロゴの Kaisei Decol と、見出し・本文の Zen Maru Gothic）。preconnect で先に接続して表示を速くする -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
   <!-- サイト共通のスタイル（style.css）と、サブページ用のスタイル（page.css） -->
   <link href="css/style.css" rel="stylesheet" />
   <link href="css/page.css" rel="stylesheet" />
@@ -62,25 +62,33 @@
 </head>
 <body>
 
-  <!-- ヘッダー：ロゴとサブタイトル -->
-  <header>
-    <h1 class="logo">BOARD PIA</h1>
-    <p class="subtitle">ブラウザですぐ遊べる ボードゲーム作品集</p>
-    <!-- 右上のリンク（ランキング・開発日記。ログイン / マイページは js/auth.js が右に足す） -->
-    <div class="header-auth"><a href="ranking/">ランキング</a><a href="blog/">開発日記</a></div>
+  <!-- 上部のメニュー（サブページと同じ。見た目は page.css の .site-nav。ログイン / マイページは js/auth.js が右に足す） -->
+  <nav class="site-nav">
+    <a class="brand" href="./" aria-current="page">BOARD PIA</a>
+    <ul>
+      <li><a href="ranking/">ランキング</a></li>
+      <li><a href="blog/">開発日記</a></li>
+    </ul>
+  </nav>
+
+  <!-- キャッチコピー（短くして、スマホでも最初の画面からゲームの一覧が見えるようにする） -->
+  <header class="hero">
+    <h1>おばけのボードゲーム、<wbr />ブラウザですぐ遊べる。</h1>
+    <p>全 13 作品。無料・登録なしで、CPU とも、オンラインでだれとでも。</p>
   </header>
 
-  <!-- サイトの紹介（ゲームの一覧の上。どんなサイトかを最初に伝える） -->
-  <section class="site-intro" aria-label="BOARD PIA の紹介">
+  <!-- ゲーム一覧。中身は js/script.js が games 配列から作るので、ここには何も書かない -->
+  <main id="games"></main>
+
+  <!-- サイトの紹介（どんなサイトかを伝える文。スマホで一覧が先に見えるよう、一覧の下に置く） -->
+  <section class="online-guide site-intro" aria-labelledby="site-intro-title">
+    <h2 id="site-intro-title">BOARD PIA について</h2>
     <p>
       BOARD PIA は、おばけたちが主役のボードゲームを、ブラウザですぐに遊べるサイトです。
       今は 2 人で遊ぶゲームが 8 つ、3 人以上でも遊べるゲームが 5 つ（2〜4 人と 2〜5 人が 2 つずつ、3〜5 人が 1 つ）。すべて無料で、インストールも会員登録もいりません。
       ひとりでじっくり遊ぶなら CPU と、だれかと遊ぶならオンライン対戦で。
     </p>
   </section>
-
-  <!-- ゲーム一覧。中身は js/script.js が games 配列から作るので、ここには何も書かない -->
-  <main id="games"></main>
 
   <!-- オンライン対戦の案内（ステップ 6-4）。ゲームの一覧の下に置く -->
   <section class="online-guide" aria-labelledby="online-guide-title">

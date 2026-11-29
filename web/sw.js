@@ -6,7 +6,7 @@
  * - 保存するのは offline.html だけ。
  * - offline.html を変えたら CACHE_NAME の番号を上げる。
  */
-const CACHE_NAME = 'boardpia-offline-v1';
+const CACHE_NAME = 'boardpia-offline-v2';
 const OFFLINE_URL = '/offline.html';
 
 self.addEventListener('install', (event) => {
