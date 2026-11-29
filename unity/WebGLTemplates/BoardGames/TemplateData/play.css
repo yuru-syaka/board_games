@@ -3,18 +3,21 @@
    -------------------------------------------------------------------------
    - Unity WebGL テンプレート「BoardGames」の一部。ビルドすると
      web/play/<slug>/TemplateData/play.css にコピーされる。
-   - 色とフォントは web/css/style.css と合わせている（サイトと同じネオンの見た目）。
+   - 色とフォントは web/css/style.css と合わせている（B案「夜のボードゲームカフェ」：
+     深緑のフェルト、木枠のバー、金色のアクセント。光る演出は使わない）。
    - 画面の構成: 上部のバー（.play-bar、高さ --bar-h）＋ 残りすべてがゲームの領域（#stage）。
      ページ全体はスクロールさせない（ゲームの操作中に画面が動かないように）。
    ========================================================================= */
 :root {
-  --bg: #07060f;
-  --text: #e9e6ff;
-  --sub: #9a94c4;
-  --pink: #ff2fd6;
-  --cyan: #22f3ff;
-  --purple: #9b5cff;
-  --bar-h: 52px;   /* 上部のバーの高さ */
+  --bg: #1d3a2e;       /* フェルトの深緑 */
+  --wood: #5b3a22;     /* 木枠 */
+  --wood-hi: #7a5232;  /* 木枠の明るい部分 */
+  --wood-dark: #3d2614;
+  --text: #f2e8d5;     /* クリーム色の文字 */
+  --sub: #b9c4b5;      /* 補足の文字 */
+  --gold: #e2b65b;     /* アクセントの金色 */
+  --coral: #ee8a72;    /* エラー・警告 */
+  --bar-h: 52px;       /* 上部のバーの高さ */
 }
 * { box-sizing: border-box; }
 /* ページ全体を画面の高さぴったりにし、縦に「バー → ゲーム領域」と並べる */
@@ -26,15 +29,15 @@ body {
   height: 100vh;
   height: 100dvh;  /* スマホのアドレスバーの出入りに合わせた高さ（対応ブラウザのみ。非対応なら上の 100vh） */
   overflow: hidden;
-  font-family: "M PLUS Rounded 1c", "Hiragino Sans", "Yu Gothic", sans-serif;
+  font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
   color: var(--text);
   background:
-    radial-gradient(circle at 15% 10%, rgba(255, 47, 214, 0.18), transparent 40%),
-    radial-gradient(circle at 85% 30%, rgba(34, 243, 255, 0.15), transparent 40%),
+    radial-gradient(ellipse at 50% 0%, rgba(255, 230, 170, 0.10), transparent 60%),
+    radial-gradient(rgba(0, 0, 0, 0.18) 1px, transparent 1.2px) 0 0 / 5px 5px,
     var(--bg);
 }
 
-/* ===== 上のバー（ロゴ・ゲーム名・遊び方・全画面） ===== */
+/* ===== 上のバー（ロゴ・ゲーム名・遊び方・全画面）：木枠の帯 ===== */
 /* padding-top の env(safe-area-inset-top) は、iPhone のノッチに重ならないための余白 */
 .play-bar {
   flex: 0 0 var(--bar-h);
@@ -43,16 +46,19 @@ body {
   gap: 12px;
   padding: 0 16px;
   padding-top: env(safe-area-inset-top);
-  border-bottom: 1px solid rgba(155, 92, 255, 0.35);
-  background: rgba(7, 6, 15, 0.85);
+  background: linear-gradient(var(--wood-hi), var(--wood));
+  border-bottom: 2px solid var(--wood-dark);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
+
+/* ロゴ「BOARD PIA」（トップページへのリンク）。英字だけなので Kaisei Decol */
 .brand {
-  font-family: "Orbitron", sans-serif;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: #fff;
+  font-family: "Kaisei Decol", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  color: var(--text);
   text-decoration: none;
-  text-shadow: 0 0 6px var(--pink), 0 0 14px var(--pink);
   white-space: nowrap;
 }
 .game-title {
@@ -61,23 +67,25 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--cyan);
+  color: var(--gold);
   font-weight: 700;
 }
 .actions { display: flex; gap: 8px; }
 .btn {
   font: inherit;
   font-size: 0.85rem;
+  font-weight: 700;
   color: var(--text);
-  background: transparent;
-  border: 1px solid var(--cyan);
+  background: rgba(0, 0, 0, 0.2);
+  border: 1.5px solid rgba(242, 232, 213, 0.45);
   border-radius: 999px;
   padding: 4px 14px;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
 }
-.btn:hover:not(:disabled) { background: rgba(34, 243, 255, 0.15); }
+.btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold); }
+.btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .btn:disabled { opacity: 0.4; cursor: default; }
 
 /* ===== ゲーム領域（#stage）。バーの下の残りすべて。キャンバスを中央に置く ===== */
@@ -93,7 +101,7 @@ body {
   display: block;
   background: #000;
   outline: none;
-  box-shadow: 0 0 24px rgba(155, 92, 255, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 /* 読み込み中・エラーの表示は、ゲーム領域の上にかぶせて表示する */
@@ -112,28 +120,28 @@ body {
 #loading[hidden], #error[hidden] { display: none; }
 .loading-title {
   margin: 0;
-  font-family: "Orbitron", sans-serif;
-  font-weight: 800;
+  font-family: "Kaisei Decol", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-weight: 700;
   letter-spacing: 0.3em;
-  color: #fff;
-  text-shadow: 0 0 8px var(--cyan), 0 0 20px var(--cyan);
+  color: var(--text);
 }
+/* 読み込みの進み具合：木枠の溝に金色がたまっていく */
 .progress {
   width: min(320px, 80%);
-  height: 10px;
-  border: 1px solid var(--cyan);
+  height: 12px;
+  border: 2px solid var(--wood-hi);
   border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
   overflow: hidden;
 }
 .progress-fill {
   width: 0;
   height: 100%;
-  background: linear-gradient(90deg, var(--purple), var(--cyan));
-  box-shadow: 0 0 10px var(--cyan);
+  background: var(--gold);
   transition: width 0.2s;
 }
 .loading-note { margin: 0; color: var(--sub); font-size: 0.85rem; }
-.error-title { margin: 0; font-weight: 700; color: var(--pink); }
+.error-title { margin: 0; font-weight: 700; color: var(--coral); }
 .error-message { margin: 0; max-width: 520px; color: var(--sub); font-size: 0.85rem; word-break: break-all; }
 
 /* Unity からのお知らせ（警告など）。ゲーム領域の上部中央に重ねて出す */
@@ -151,15 +159,15 @@ body {
   padding: 8px 12px;
   border-radius: 8px;
   font-size: 0.85rem;
-  background: rgba(34, 243, 255, 0.15);
-  border: 1px solid var(--cyan);
+  background: rgba(42, 28, 18, 0.92);
+  border: 1px solid var(--wood-hi);
 }
-.banner-item.warning { background: rgba(255, 47, 214, 0.15); border-color: var(--pink); }
+.banner-item.warning { border-color: var(--coral); color: var(--coral); }
 
 /* スマホ（幅 480px 以下）: バーの文字とボタンを小さくして 1 行に収める */
 @media (max-width: 480px) {
   .play-bar { gap: 8px; padding: 0 10px; }
-  .brand { font-size: 0.8rem; }
+  .brand { font-size: 0.9rem; }
   .game-title { font-size: 0.85rem; }
   .btn { padding: 4px 10px; font-size: 0.8rem; }
 }
