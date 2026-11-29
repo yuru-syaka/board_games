@@ -7,6 +7,7 @@ namespace BoardGames.Quarto
     /// </summary>
     public static class QuartoBoard
     {
+        // 盤は 4×4。空きの印
         public const int Size = 4;
         public const int CellCount = Size * Size;
         public const int Empty = -1;
@@ -19,6 +20,7 @@ namespace BoardGames.Quarto
         /// <summary>各マスを通るラインの番号。</summary>
         public static readonly int[][] LinesThroughCell = BuildLinesThroughCell();
 
+        // (x, y) とマス番号の変換、盤の中か
         public static int Index(int x, int y) => y * Size + x;
         public static int X(int cell) => cell % Size;
         public static int Y(int cell) => cell / Size;
@@ -31,6 +33,7 @@ namespace BoardGames.Quarto
             zeros = ~(a | b | c | d) & QuartoPiece.AllBits;
         }
 
+        // 4 つの駒が特徴を 1 つでも共有しているか
         public static bool SharesTrait(int a, int b, int c, int d)
         {
             SharedBits(a, b, c, d, out int ones, out int zeros);
@@ -60,6 +63,7 @@ namespace BoardGames.Quarto
         {
             foreach (int line in LinesThroughCell[cell])
             {
+                // 置く駒を含めて、ほかの 3 マスの共通の特徴を調べる（空きがあればその列はそろわない）
                 int ones = piece, any = piece, filled = 0;
                 foreach (int c in Lines[line])
                 {
@@ -83,6 +87,7 @@ namespace BoardGames.Quarto
             return false;
         }
 
+        // 横 4 本・縦 4 本・斜め 2 本の列を作る
         static int[][] BuildLines()
         {
             var lines = new List<int[]>();
@@ -93,6 +98,7 @@ namespace BoardGames.Quarto
             return lines.ToArray();
         }
 
+        // 各マスが通る列の番号を前もって調べておく
         static int[][] BuildLinesThroughCell()
         {
             var lines = BuildLines();

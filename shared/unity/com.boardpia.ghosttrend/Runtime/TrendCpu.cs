@@ -11,6 +11,7 @@ namespace BoardGames.GhostTrend
     /// </summary>
     public sealed class TrendCpu : ICpuPlayer<TrendPlayerView, TrendMove>
     {
+        // 乱数
         readonly Random _rng;
 
         public TrendCpu(Random rng)
@@ -21,6 +22,7 @@ namespace BoardGames.GhostTrend
         public TrendMove ChooseMove(TrendPlayerView v)
         {
             if (!v.IsMyTurn) throw new InvalidOperationException("Not this player's turn");
+            // 画家ごとの売値を見積もり、段階ごとに選び方を変える
             var est = EstimateValues(v);
             TrendMove move;
             switch (v.Phase)
@@ -43,6 +45,7 @@ namespace BoardGames.GhostTrend
         /// <summary>画家ごとの、このラウンドの 1 枚の売値の見積もり。</summary>
         public static double[] EstimateValues(TrendPlayerView v)
         {
+            // 画家ごとの、自分の手札の枚数
             int artists = TrendCards.ArtistCount;
             var mine = new int[artists];
             foreach (var c in v.Hand) mine[TrendCards.ArtistOf(c)]++;
@@ -64,6 +67,7 @@ namespace BoardGames.GhostTrend
             for (int p = 0; p < v.PlayerCount; p++)
                 if (p != v.Viewer) othersHand += v.HandCounts[p];
 
+            // このラウンドに出されそうな枚数（出された枚数 + 自分の手札 + 相手の手札の見込み）
             var proj = new double[artists];
             for (int a = 0; a < artists; a++)
             {
@@ -72,6 +76,7 @@ namespace BoardGames.GhostTrend
                 if (v.Counts[a] == 0 && proj[a] < 0.5) proj[a] = 0;
             }
 
+            // 出されそうな順に並べ、3 位までは順位の価値、4 位以下は入る見込みだけ足す
             var order = Enumerable.Range(0, artists)
                 .OrderByDescending(a => proj[a]).ThenBy(a => a).ToArray();
             int round = Math.Min(v.Round, TrendLogic.Rounds - 1);
@@ -123,10 +128,12 @@ namespace BoardGames.GhostTrend
             return pay[v.Viewer] - best * 0.8;
         }
 
+        // このカードでラウンドが終わるか
         bool EndsRound(TrendPlayerView v, int card) => v.Counts[TrendCards.ArtistOf(card)] + 1 >= TrendLogic.RoundEndCount;
 
         // ---------- 出品 ----------
 
+        // 出品: ラウンドを終えられるならその得、そうでなければ売値の見込みと自分の買った絵で点を付ける
         TrendMove ChoosePlay(TrendPlayerView v, double[] est)
         {
             var myBought = new int[TrendCards.ArtistCount];
@@ -162,6 +169,7 @@ namespace BoardGames.GhostTrend
             return TrendMove.Play(bestCard);
         }
 
+        // ダブル: 同じ画家のカードを添えるか（ラウンドが終わるなら、その得で決める）
         TrendMove ChooseDouble(TrendPlayerView v, double[] est)
         {
             var a = v.Auction;
@@ -192,8 +200,10 @@ namespace BoardGames.GhostTrend
 
         // ---------- 競り ----------
 
+        // 競りにかかっている絵の見込みの値打ち
         double CardsValue(TrendPlayerView v, double[] est) => est[v.Auction.Artist] * v.Auction.Cards.Count;
 
+        // 自分が払ってよい上限（出品者は高め、人数が多いほど高め、少しゆらぎを足す）
         double MaxBid(TrendPlayerView v, double[] est)
         {
             double value = CardsValue(v, est);
@@ -203,6 +213,7 @@ namespace BoardGames.GhostTrend
             return Math.Min(v.MyMoney, Math.Floor(value * rate * noise));
         }
 
+        // 指値の値段を決める（値打ちの 55〜65%）
         TrendMove ChoosePrice(TrendPlayerView v, double[] est)
         {
             double value = CardsValue(v, est);
@@ -211,23 +222,27 @@ namespace BoardGames.GhostTrend
             return TrendMove.SetPrice(Math.Min(v.MyMoney, price));
         }
 
+        // 競りの種類ごとに値を付ける
         TrendMove ChooseBid(TrendPlayerView v, double[] est)
         {
             var a = v.Auction;
             int max = (int)MaxBid(v, est);
             switch (a.Type)
             {
+                // 指値: 値打ちに見合えば買う
                 case AuctionType.Fixed:
                 {
                     double value = CardsValue(v, est);
                     bool ok = a.Price <= v.MyMoney && a.Price <= value * (0.6 + 0.03 * v.PlayerCount);
                     return ok ? TrendMove.Accept() : TrendMove.Pass();
                 }
+                // 入札: 上限の 65〜90%
                 case AuctionType.Sealed:
                 {
                     int bid = (int)Math.Floor(max * (0.65 + _rng.NextDouble() * 0.25));
                     return TrendMove.Bid(Math.Max(0, Math.Min(v.MyMoney, bid)));
                 }
+                // 一巡: 最後なら最高額 +1、そうでなければ上限の 75〜95%
                 case AuctionType.OnceAround:
                 {
                     bool last = a.Step == a.Order.Count - 1;
@@ -245,6 +260,7 @@ namespace BoardGames.GhostTrend
             }
         }
 
+        // 値を min と max のあいだに収める
         static double Clamp(double x, double min, double max) => x < min ? min : x > max ? max : x;
     }
 }

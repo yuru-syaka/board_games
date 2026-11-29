@@ -11,13 +11,16 @@ namespace BoardGames.GhostPush
     /// </summary>
     public sealed class PushCpu : ICpuPlayer<PushState, PushMove>
     {
+        // ふつうの強さで読む手数と、勝ちの点数
         public const int DefaultDepth = 3;
         const int Win = 100000;
 
+        // 乱数、読む手数、点に足すゆらぎの大きさ
         readonly Random _rng;
         readonly int _depth;
         readonly double _noise;
 
+        // 読む手数は 1 以上
         public PushCpu(Random rng, int depth = DefaultDepth, double noise = 6)
         {
             _rng = rng ?? new Random();
@@ -28,18 +31,21 @@ namespace BoardGames.GhostPush
         public PushMove ChooseMove(PushState state)
         {
             int me = state.CurrentPlayer;
+            // すぐ戻す手の禁止を守った合法手だけから選ぶ
             var moves = state.GetLegalMoves(me);
             if (moves.Count == 0) throw new InvalidOperationException("no legal moves");
 
             var lost = state.CopyLost();
             double best = double.NegativeInfinity;
             var bestMoves = new List<PushMove>();
+            // 1 手ずつ試し、決着するならその点、しなければ相手の番から先を読む
             foreach (var m in Order(state.Cells, state.Hole, moves))
             {
                 PushBoard.TrySimulate(state.Cells, state.Hole, m, out var o);
                 var l2 = Fall(lost, o.Fallen, out bool over);
                 double score = over ? Terminal(o.Fallen, me, 0) : -Search(o.Cells, o.Hole, l2, 1 - me, _depth - 1, -Win * 2, Win * 2, 1);
                 score += (_rng.NextDouble() - 0.5) * _noise;
+                // 一番点の高い手を集め、その中からランダムに選ぶ
                 if (score > best + 0.0001)
                 {
                     best = score;
@@ -51,6 +57,7 @@ namespace BoardGames.GhostPush
             return bestMoves[_rng.Next(bestMoves.Count)];
         }
 
+        // player の番から depth 手先まで読んだ点（相手の点を裏返して比べる）
         double Search(Cell[] cells, int hole, int[] lost, int player, int depth, double alpha, double beta, int ply)
         {
             if (depth <= 0) return Evaluate(cells, hole, lost, player);
@@ -73,6 +80,7 @@ namespace BoardGames.GhostPush
         static double Terminal(Cell fallen, int player, int ply) =>
             PushBoard.OwnerOf(fallen) == player ? -Win + ply : Win - ply;
 
+        // 落ちたおばけを数え、決着したかを返す
         static int[] Fall(int[] lost, Cell fallen, out bool over)
         {
             over = false;
@@ -84,6 +92,7 @@ namespace BoardGames.GhostPush
             return l;
         }
 
+        // player の手をすべて集める（読みの中では戻す手の禁止を見ない）
         static List<PushMove> Generate(Cell[] cells, int hole, int player)
         {
             var list = new List<PushMove>(24);
@@ -118,8 +127,11 @@ namespace BoardGames.GhostPush
         internal static double Evaluate(IReadOnlyList<Cell> cells, int hole, int[] lost, int player)
         {
             int opp = 1 - player;
+            // 失ったおばけの差を大きく見る
             double score = (lost[opp] - lost[player]) * 400;
+            // 相手のおばけが危ないほど得、自分のおばけが危ないほど損
             score += Safety(cells, hole, opp) - Safety(cells, hole, player);
+            // おばけが真ん中にいるほど少し得
             for (int i = 0; i < PushBoard.CellCount; i++)
             {
                 int owner = PushBoard.OwnerOf(cells[i]);
@@ -141,10 +153,12 @@ namespace BoardGames.GhostPush
                 if (PushBoard.OwnerOf(c) != player) continue;
                 double weight = PushBoard.IsBoss(c) ? 6 : 1;
                 int x = PushBoard.X(i), y = PushBoard.Y(i);
+                // 盤の端にいるほど危ない
                 int edges = (x == 0 || x == 4 ? 1 : 0) + (y == 0 || y == 4 ? 1 : 0);
                 danger += edges * 8 * weight;
                 for (int d = 0; d < 4; d++)
                 {
+                    // 隣が墓穴なら危ない
                     int n = PushBoard.Step(i, (Dir)d);
                     if (n == hole) danger += 10 * weight;
                     // 押し出される向きの反対側に相手のおばけがいる

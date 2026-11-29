@@ -7,6 +7,7 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostJewel.Tests
 {
+    // ゴースト・ジュエルの通信とサーバーの 1 対局のテスト
     public class JewelOnlineTests
     {
         readonly JewelRules _rules = new JewelRules();
@@ -35,6 +36,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.Greater(checks, players * 10);
         }
 
+        // 2 つの見えている局面が同じか確かめる
         static void AssertSameView(JewelPlayerView a, JewelPlayerView b)
         {
             Assert.AreEqual(a.Viewer, b.Viewer);
@@ -58,6 +60,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(a.Events.Count, b.Events.Count);
         }
 
+        // 局面の文字では、ほかの人が山札から予約したカードが伏せられる
         [Test]
         public void Snapshot_HidesOthersDeckReservations()
         {
@@ -74,6 +77,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(s.Players[0].Reserved[0], mine.View.PlayerAt(0).Reserved[0], "自分には見える");
         }
 
+        // 壊れたメッセージは受け付けない
         [Test]
         public void BrokenMessages_AreRejected()
         {
@@ -84,6 +88,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(NetMessageKind.Invalid, JewelNetProtocol.KindOf("hello"));
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -119,6 +124,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(GameResult.WinFor(0).ToString(), table.SeatResult.ToString());
         }
 
+        // 違う席の手は断る
         [Test]
         public void Table_RejectsMovesFromTheWrongSeat()
         {
@@ -151,6 +157,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreSame(shown, match.Snapshot);
         }
 
+        // 送ったメッセージを覚えるだけの通信（テスト用）
         sealed class FakeTransport : IMatchTransport
         {
             public readonly List<string> Sent = new List<string>();

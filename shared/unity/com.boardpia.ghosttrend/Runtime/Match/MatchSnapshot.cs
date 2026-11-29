@@ -8,8 +8,10 @@ namespace BoardGames.GhostTrend
     /// </summary>
     public sealed class MatchSnapshot
     {
+        // 見えている局面
         public TrendPlayerView View { get; }
 
+        // 見えている局面の値をそのまま見せる近道
         public int Viewer => View.Viewer;
         public int PlayerCount => View.PlayerCount;
         public int CurrentPlayer => View.CurrentPlayer;
@@ -18,6 +20,7 @@ namespace BoardGames.GhostTrend
         /// <summary>対局の最初の局面(まだ誰も手を指していない)。</summary>
         public bool IsNewGame => View.Ply == 0;
 
+        // 見えている局面から作る
         public MatchSnapshot(TrendPlayerView view)
         {
             View = view;
@@ -43,6 +46,7 @@ namespace BoardGames.GhostTrend
             }
         }
 
+        // 局面から、その席の見えている局面を作る
         public static MatchSnapshot For(TrendState state, int viewer) => new MatchSnapshot(TrendPlayerView.Create(state, viewer));
     }
 }

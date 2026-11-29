@@ -14,6 +14,7 @@ namespace BoardGames.Net.Tests
 
         public int Requests { get; private set; }
 
+        // 頼まれたことを覚える
         public void Request()
         {
             Requests++;
@@ -29,6 +30,7 @@ namespace BoardGames.Net.Tests
             _token = token;
         }
 
+        // 用意した結果を 1 回だけ渡す
         public bool TryTake(out string token)
         {
             token = null;
@@ -50,6 +52,7 @@ namespace BoardGames.Net.Tests
         List<string> _errors;
         double _now;
 
+        // 毎回、偽の通信・保存場所・トークンの受け取り口で接続を作る
         [SetUp]
         public void SetUp()
         {
@@ -61,12 +64,14 @@ namespace BoardGames.Net.Tests
             _now = 0;
         }
 
+        // 時計を進めて、届いた出来事を処理する
         void Tick(double seconds = 0.1)
         {
             _now += seconds;
             _server.Update(_now);
         }
 
+        // ログインしていればトークンを送り、返事を待ってからマッチングする
         [Test]
         public void SignedIn_SendsAuthAndWaitsForTheReplyBeforeMatching()
         {
@@ -90,6 +95,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual("@quick|vanish", _socket.Sent.Last());
         }
 
+        // ログインしていなければ、すぐロビーに入る
         [Test]
         public void NotSignedIn_GoesStraightToTheLobby()
         {
@@ -102,6 +108,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(new[] { "@quick|vanish" }, _socket.Sent.ToArray());
         }
 
+        // ログインが断られても、エラーを出さずにゲストで遊ぶ
         [Test]
         public void AuthFailed_PlaysAsGuestWithoutShowingAnError()
         {
@@ -117,6 +124,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual("@quick|vanish", _socket.Sent.Last());
         }
 
+        // トークンが届かなければ、時間を過ぎたらあきらめる
         [Test]
         public void NoToken_GivesUpAfterTheTimeout()
         {
@@ -129,6 +137,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(new[] { "@quick|vanish" }, _socket.Sent.ToArray());
         }
 
+        // サーバーの返事がなければ、時間を過ぎたらあきらめる
         [Test]
         public void NoReply_GivesUpAfterTheTimeout()
         {
@@ -142,6 +151,7 @@ namespace BoardGames.Net.Tests
             Assert.IsFalse(_server.SignedIn);
         }
 
+        // つなぎ直したら、すぐ席に戻り、ログインもし直す
         [Test]
         public void Reconnect_ResumesAtOnceAndSignsInAgain()
         {
@@ -168,6 +178,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual("@auth|" + IdToken, _socket.Sent.Last());
         }
 
+        // 名前とレート、レートの増減を画面に伝える
         [Test]
         public void PlayersAndRated_AreForwarded()
         {
@@ -190,6 +201,7 @@ namespace BoardGames.Net.Tests
 
         // ---------- 帯に出す文 ----------
 
+        // 対局の始まりの文
         [Test]
         public void MatchStartText()
         {
@@ -204,6 +216,7 @@ namespace BoardGames.Net.Tests
             Assert.IsNull(RatingText.MatchStart(new string[] { null, null }, new[] { -1, -1 }, 0, roomCodeMatch: false));
         }
 
+        // レートの増減の文
         [TestCase(1516, 16, "レート 1516（+16）")]
         [TestCase(1484, -16, "レート 1484（-16）")]
         [TestCase(1500, 0, "レート 1500（±0）")]

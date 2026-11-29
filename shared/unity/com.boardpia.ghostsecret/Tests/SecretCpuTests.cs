@@ -4,10 +4,12 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostSecret.Tests
 {
+    // ゴースト・シークレットの CPU のテスト
     public class SecretCpuTests
     {
         readonly SecretRules _rules = new SecretRules();
 
+        // 場にあるカードの枚数（いつも 18 枚のはず）
         static int CardsInPlay(SecretState s) =>
             s.Players.Sum(p => p.Hand.Count + p.Played.Count) + s.Deck.Count + s.FaceUpAside.Count + s.Peek.Count + (s.SetAside >= 0 ? 1 : 0);
 
@@ -35,6 +37,7 @@ namespace BoardGames.GhostSecret.Tests
             }
         }
 
+        // 知っている手札は、ササヤキで当てに行く
         [Test]
         public void Cpu_GuessesAKnownCard()
         {
@@ -44,6 +47,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(SecretMove.Play(TestState.Whisper, 1, Ghost.Lamp), move);
         }
 
+        // ヒミツは出さない
         [Test]
         public void Cpu_NeverPlaysTheSecret()
         {
@@ -55,6 +59,7 @@ namespace BoardGames.GhostSecret.Tests
             }
         }
 
+        // CPU 対局では、人の番になるまで CPU が指す
         [Test]
         public void LocalCpuMatch_CpuPlaysUntilItIsTheHumansTurn()
         {

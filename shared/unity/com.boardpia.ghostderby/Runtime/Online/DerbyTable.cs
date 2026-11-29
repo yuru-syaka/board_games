@@ -16,6 +16,7 @@ namespace BoardGames.GhostDerby.Online
         /// <summary>時間切れの自動の手が続いて、この回数になったら CPU に代わる。</summary>
         public const int TimeoutStrikesToTakeover = 3;
 
+        // ルール、乱数の種、CPU が代わった席
         readonly DerbyRules _rules = new DerbyRules();
         readonly int _seed;
         readonly bool[] _cpu;
@@ -23,6 +24,7 @@ namespace BoardGames.GhostDerby.Online
         readonly List<int> _takeoverOrder = new List<int>();
         DerbyState _state;
 
+        // 人数と種から最初の局面を作る
         public DerbyTable(int playerCount, int seed)
         {
             if (!DerbyLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));
@@ -31,6 +33,7 @@ namespace BoardGames.GhostDerby.Online
             _state = DerbySetup.CreateRandom(new Random(seed), playerCount);
         }
 
+        // 今の局面、人数、終わったか
         public DerbyState State => _state;
         public int PlayerCount => _state.PlayerCount;
         public bool IsOver => _state.Result.IsOver;
@@ -38,8 +41,10 @@ namespace BoardGames.GhostDerby.Online
         /// <summary>今の手番の席(人間の番だけになる。終局後は -1)。</summary>
         public int CurrentSeat => IsOver ? -1 : _state.CurrentPlayer;
 
+        // その席を CPU が代わっているか
         public bool IsCpu(int seat) => seat >= 0 && seat < _cpu.Length && _cpu[seat];
 
+        // 人の席の数
         public int HumanCount => _cpu.Count(c => !c);
 
         /// <summary>
@@ -104,15 +109,18 @@ namespace BoardGames.GhostDerby.Online
         /// <summary>seat の席に送る局面(NetProtocol の "S|…")。</summary>
         public string SnapshotFor(int seat) => DerbyNetProtocol.EncodeSnapshot(MatchSnapshot.For(_state, seat));
 
+        // CPU の手を選ぶ（乱数は「種 + 手数」から作るので、作り直しても同じ手になる）
         DerbyMove CpuMove()
         {
             var cpu = new DerbyCpu(new Random(unchecked(_seed * 486187739 + _state.Ply * 7919 + 17)));
             return cpu.ChooseMove(DerbyPlayerView.Create(_state, _state.CurrentPlayer));
         }
 
+        // コインが多いか、同じなら 1 着を当てた回数が多いか
         static bool Better(DerbyPlayer a, DerbyPlayer b) =>
             a.Coins > b.Coins || (a.Coins == b.Coins && a.Hits > b.Hits);
 
+        // CPU の席の番が続くあいだ、CPU に指させる
         void RunCpus()
         {
             while (!_state.Result.IsOver && _state.CurrentPlayer >= 0 && _cpu[_state.CurrentPlayer])

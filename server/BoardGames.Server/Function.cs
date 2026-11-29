@@ -7,6 +7,7 @@ using BoardGames.Server.Auth;
 using BoardGames.Server.Aws;
 using BoardGames.Server.Games;
 
+// Lambda で JSON を読み書きする仕組みを使う
 [assembly: LambdaSerializer(typeof(DefaultLambdaJsonSerializer))]
 
 namespace BoardGames.Server;
@@ -25,6 +26,7 @@ public sealed class Function
     // Lambda の実行環境が使い回される間は、クライアントとサーバーも使い回す（起動を速くする）
     static readonly Lazy<GameServer> Server = new(() =>
     {
+        // 保存先のテーブルと管理 API の URL を環境変数から読む
         var table = Environment.GetEnvironmentVariable("TABLE_NAME") ?? throw new InvalidOperationException("TABLE_NAME is not set");
         var results = Environment.GetEnvironmentVariable("RESULTS_TABLE_NAME") ?? throw new InvalidOperationException("RESULTS_TABLE_NAME is not set");
         var callback = Environment.GetEnvironmentVariable("CALLBACK_URL") ?? throw new InvalidOperationException("CALLBACK_URL is not set");
@@ -42,11 +44,13 @@ public sealed class Function
         return new GameServer(store, push, GameRegistry.Default(), verifier: verifier);
     });
 
+    // ルートごとに、サーバーの処理を呼ぶ
     public async Task<APIGatewayProxyResponse> HandleAsync(APIGatewayProxyRequest request, ILambdaContext context)
     {
         var connectionId = request.RequestContext.ConnectionId;
         switch (request.RequestContext.RouteKey)
         {
+            // 接続しただけでは何もしない
             case "$connect":
                 break;
             case "$disconnect":

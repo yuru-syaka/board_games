@@ -8,22 +8,26 @@ namespace BoardGames.GhostTrend
     /// <summary>ゴースト・トレンドのルール。状態は不変で、ApplyMove は新しい状態を返す。</summary>
     public sealed class TrendRules : IGameRules<TrendState, TrendMove>
     {
+        // 手番の人の合法手（終わっていれば空）
         public IReadOnlyList<TrendMove> GetLegalMoves(TrendState s)
         {
             if (s.Result.IsOver || s.CurrentPlayer < 0) return Array.Empty<TrendMove>();
             return TrendMoves.LegalMoves(s.Phase, s.Auction, s.Hands[s.CurrentPlayer], s.Money[s.CurrentPlayer]);
         }
 
+        // 手番の人にとって合法か（カードの番号も確かめる）
         public bool IsLegal(TrendState s, TrendMove move) =>
             !s.Result.IsOver && s.CurrentPlayer >= 0 &&
             (move.Card < 0 || TrendCards.IsValid(move.Card)) &&
             TrendMoves.IsLegal(s.Phase, s.Auction, s.Hands[s.CurrentPlayer], s.Money[s.CurrentPlayer], move);
 
+        // 結果は局面が持っている
         public GameResult GetResult(TrendState s) => s.Result;
 
         public TrendState ApplyMove(TrendState s, TrendMove move)
         {
             if (!IsLegal(s, move)) throw new InvalidOperationException($"Illegal move {move} in phase {s.Phase}");
+            // 作業用の局面に写し、手の種類ごとに進めて、新しい局面にする
             var w = TrendWork.From(s);
             int p = w.Current;
             w.Ply++;
@@ -44,6 +48,7 @@ namespace BoardGames.GhostTrend
     /// <summary>ルールの手順を、書き換えられる作業用の局面の上で進める(ApplyMove と初期化で使う)。</summary>
     internal sealed class TrendWork
     {
+        // 人数、所持金、手札、このラウンドに買った絵、山札、ラウンド、出された枚数、価値
         public int N;
         public int[] Money;
         public List<int>[] Hands;
@@ -52,6 +57,7 @@ namespace BoardGames.GhostTrend
         public int Round;
         public int[] Counts;
         public int[][] Values;
+        // 段階、手番の人、進行中の競り、競りの数、手数、出来事、精算、結果
         public TrendPhase Phase;
         public int Current;
         public AuctionInfo Auction;
@@ -61,6 +67,7 @@ namespace BoardGames.GhostTrend
         public List<RoundSummary> Summaries;
         public GameResult Result = GameResult.Ongoing;
 
+        // 局面から作業用の局面を作る
         public static TrendWork From(TrendState s) => new TrendWork
         {
             N = s.PlayerCount,
@@ -99,13 +106,16 @@ namespace BoardGames.GhostTrend
             return w;
         }
 
+        // 作業用の局面から新しい局面を作る
         public TrendState ToState(TrendMove? lastMove) =>
             new TrendState(N, Money, Hands, Bought, Deck, Round, Counts, Values, Phase, Current, Auction, AuctionCount, Ply, Events,
                 Summaries, Result, lastMove);
 
+        // 出来事を足す（どの競りの出来事かも覚える）
         void Log(EventKind kind, int player, int card = -1, int card2 = -1, int amount = 0, int other = -1) =>
             Events.Add(new TrendEvent(Events.Count, kind, player, card, card2, amount, other, AuctionCount));
 
+        // 左隣の人
         int Next(int p) => TrendLogic.Next(p, N);
 
         // ---------- ラウンド ----------
@@ -113,6 +123,7 @@ namespace BoardGames.GhostTrend
         /// <summary>配って、starter から(手札のある人を)出品者にする。</summary>
         public void StartRound(int starter)
         {
+            // 1 人ずつ順に配り、手札を並べ替える
             int deal = TrendLogic.CardsToDeal(N, Round);
             for (int i = 0; i < deal; i++)
             for (int p = 0; p < N; p++)
@@ -143,6 +154,7 @@ namespace BoardGames.GhostTrend
             EndRound(from);
         }
 
+        // ラウンドの終わり: 画家に順位を付け、価値を足し、買った絵を売ってお金にする
         void EndRound(int nextStarter)
         {
             var ranks = TrendLogic.RankArtists(Counts);
@@ -165,6 +177,7 @@ namespace BoardGames.GhostTrend
             Auction = null;
             Round++;
 
+            // 4 ラウンド終わったら、お金の一番多い人の勝ち（並んだら引き分け）
             if (Round >= TrendLogic.Rounds)
             {
                 Phase = TrendPhase.GameOver;
@@ -190,6 +203,7 @@ namespace BoardGames.GhostTrend
 
         // ---------- 出品 ----------
 
+        // 出品: カードを出して数え、ダブルなら添える人を探し、そうでなければ競りを始める
         public void PlayCard(int p, int card)
         {
             Hands[p].Remove(card);
@@ -211,6 +225,7 @@ namespace BoardGames.GhostTrend
             BeginAuction(p, p, new[] { card }, type);
         }
 
+        // ダブルに添えた: 2 枚まとめて、添えたカードの種類の競りにする
         public void AddDouble(int p, int card)
         {
             Hands[p].Remove(card);
@@ -220,6 +235,7 @@ namespace BoardGames.GhostTrend
             BeginAuction(p, Auction.Originator, new[] { first, card }, TrendCards.TypeOf(card));
         }
 
+        // ダブルに添えなかった: 次の人に聞く
         public void DeclineDouble(int p)
         {
             Log(EventKind.Declined, p);
@@ -234,6 +250,7 @@ namespace BoardGames.GhostTrend
             Current = Auction.Order[step];
         }
 
+        // 競りを始める（指値なら先に値段を決める）
         void BeginAuction(int auctioneer, int originator, int[] cards, AuctionType type)
         {
             var passed = new bool[N];
@@ -253,6 +270,7 @@ namespace BoardGames.GhostTrend
 
         // ---------- 競り ----------
 
+        // 値を付ける（公開は次の人へ、一巡・入札は順番の次へ）
         public void Bid(int p, int amount)
         {
             var a = Auction;
@@ -278,6 +296,7 @@ namespace BoardGames.GhostTrend
             }
         }
 
+        // 降りる・見送る
         public void Pass(int p)
         {
             var a = Auction;
@@ -295,6 +314,7 @@ namespace BoardGames.GhostTrend
             }
         }
 
+        // 指値の値段を決める
         public void SetPrice(int p, int amount)
         {
             Log(EventKind.SetPrice, p, amount: amount);
@@ -305,6 +325,7 @@ namespace BoardGames.GhostTrend
             Current = Auction.Order[0];
         }
 
+        // 指値で買う
         public void Accept(int p)
         {
             Log(EventKind.Accept, p);
@@ -369,6 +390,7 @@ namespace BoardGames.GhostTrend
             }
         }
 
+        // 落札: 買った人がお金を払い（自分の出品なら銀行へ）、絵を受け取って、出品者の左隣の番にする
         void Sell(int buyer, int price)
         {
             var a = Auction;

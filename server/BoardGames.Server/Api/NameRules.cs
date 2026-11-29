@@ -13,6 +13,7 @@ namespace BoardGames.Server.Api;
 /// </summary>
 public static class NameRules
 {
+    // 名前の長さ（見た目の文字数）
     public const int MinLength = 2;
     public const int MaxLength = 12;
 
@@ -38,6 +39,7 @@ public static class NameRules
             return false;
         }
 
+        // 1 文字ずつ見て、空白をまとめ、使えない文字をはねる
         var sb = new StringBuilder();
         bool space = false;
         foreach (char c in input.Trim())
@@ -61,6 +63,7 @@ public static class NameRules
         }
         name = sb.ToString();
 
+        // 見た目の文字数で長さを確かめる
         int length = new StringInfo(name).LengthInTextElements;
         if (length < MinLength || length > MaxLength)
         {
@@ -68,6 +71,7 @@ public static class NameRules
             return false;
         }
 
+        // NG ワードを含んでいないか確かめる
         var check = NormalizeForCheck(name);
         foreach (var ng in NgWords)
         {

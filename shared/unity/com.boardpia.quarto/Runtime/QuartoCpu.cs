@@ -12,11 +12,13 @@ namespace BoardGames.Quarto
     /// </summary>
     public sealed class QuartoCpu : ICpuPlayer<QuartoState, QuartoMove>
     {
+        // 勝ちの点数と、探索の上限・下限
         const int WinScore = 1000;
         const int Infinity = 1000000;
         /// <summary>1 回の判断で調べる局面数の上限(WebGL でも一瞬で終わる程度)。</summary>
         public const int DefaultNodeBudget = 60000;
 
+        // 乱数、調べる局面数の上限、今数えている数、上限で打ち切ったか
         readonly Random _rng;
         readonly int _nodeBudget;
         int _nodes;
@@ -27,6 +29,7 @@ namespace BoardGames.Quarto
         int _plannedPly = -1;
         int[] _plannedCells;
 
+        // 局面数の上限は省くと標準
         public QuartoCpu(Random rng, int nodeBudget = DefaultNodeBudget)
         {
             _rng = rng ?? new Random();
@@ -36,6 +39,7 @@ namespace BoardGames.Quarto
         /// <summary>直近の判断で読み切れた深さ(手番数)。テスト・調整用。</summary>
         public int LastCompletedDepth { get; private set; }
 
+        // 今の行動（置く・渡す）に合わせて選ぶ
         public QuartoMove ChooseMove(QuartoState state)
         {
             if (state.Result.IsOver) throw new InvalidOperationException("Game is over");
@@ -48,6 +52,7 @@ namespace BoardGames.Quarto
 
         QuartoMove ChoosePlace(QuartoState state)
         {
+            // 盤、手もちの駒、使った駒、空きマス
             var cells = state.CopyCells();
             int hand = state.PieceInHand;
             int used = UsedMask(cells) | (1 << hand);
@@ -78,6 +83,7 @@ namespace BoardGames.Quarto
             return Remember(state, best.cell, best.give);
         }
 
+        // 置いたあとに渡す予定の駒と、そのときの盤を覚えておく
         QuartoMove Remember(QuartoState state, int cell, int give)
         {
             _plannedGive = give;
@@ -94,6 +100,7 @@ namespace BoardGames.Quarto
         QuartoMove ChooseGive(QuartoState state)
         {
             var cells = state.CopyCells();
+            // 置いたときに決めた予定の駒が、今も同じ盤で使えるならそれを渡す
             if (_plannedGive >= 0 && _plannedPly == state.Ply && SameCells(cells, _plannedCells) && state.IsAvailable(_plannedGive))
             {
                 int planned = _plannedGive;
@@ -102,6 +109,7 @@ namespace BoardGames.Quarto
             }
             _plannedGive = -1;
 
+            // 予定がなければ、渡せる駒を 1 つずつ読んで選ぶ
             int used = UsedMask(cells);
             var candidates = new List<int>();
             for (int g = 0; g < QuartoPiece.Count; g++)
@@ -123,6 +131,7 @@ namespace BoardGames.Quarto
         /// </summary>
         T SearchRoot<T>(List<T> candidates, int maxDepth, Func<T, int, int, int> evaluate)
         {
+            // 深さ 1 から順に読み、局面数の上限で止まったら、読み終えた深さの結果を使う
             _nodes = 0;
             T best = candidates[0];
             LastCompletedDepth = 0;
@@ -179,12 +188,14 @@ namespace BoardGames.Quarto
         /// </summary>
         int Solve(int[] cells, int hand, int used, int depth, int alpha, int beta)
         {
+            // 調べた局面数が上限を超えたら打ち切る
             if (++_nodes > _nodeBudget)
             {
                 _aborted = true;
                 return 0;
             }
 
+            // 置いてそろうマスがあれば勝ち
             int emptyCount = 0;
             for (int c = 0; c < QuartoBoard.CellCount; c++)
             {
@@ -196,6 +207,7 @@ namespace BoardGames.Quarto
             if (emptyCount <= 1 || depth <= 0) return 0;
 
             int best = -Infinity;
+            // 空きマスに置き、相手がすぐそろえられない駒を渡す手を、1 つずつ読む
             for (int c = 0; c < QuartoBoard.CellCount; c++)
             {
                 if (cells[c] != QuartoBoard.Empty) continue;
@@ -237,6 +249,7 @@ namespace BoardGames.Quarto
         // 補助
         // =====================================================================
 
+        // 使った駒をビットで表す
         static int UsedMask(int[] cells)
         {
             int used = 0;
@@ -245,6 +258,7 @@ namespace BoardGames.Quarto
             return used;
         }
 
+        // 空きマスの一覧
         static List<int> Empties(int[] cells)
         {
             var list = new List<int>(QuartoBoard.CellCount);
@@ -253,6 +267,7 @@ namespace BoardGames.Quarto
             return list;
         }
 
+        // 2 つの盤が同じか
         static bool SameCells(int[] a, int[] b)
         {
             if (a == null || b == null || a.Length != b.Length) return false;
@@ -261,6 +276,7 @@ namespace BoardGames.Quarto
             return true;
         }
 
+        // 候補の順番をばらばらにする（同じ点の候補からランダムに選ぶため）
         void Shuffle<T>(List<T> list)
         {
             for (int i = list.Count - 1; i > 0; i--)

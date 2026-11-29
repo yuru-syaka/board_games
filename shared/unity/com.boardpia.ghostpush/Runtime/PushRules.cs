@@ -11,10 +11,13 @@ namespace BoardGames.GhostPush
     /// </summary>
     public sealed class PushRules : IGameRules<PushState, PushMove>
     {
+        // 手番の人の合法手
         public IReadOnlyList<PushMove> GetLegalMoves(PushState state) => state.GetLegalMoves(state.CurrentPlayer);
 
+        // 合法手の一覧に入っていれば合法
         public bool IsLegal(PushState state, PushMove move) => state != null && state.IsLegal(move);
 
+        // 結果は局面が持っている
         public GameResult GetResult(PushState state) => state.Result;
 
         public PushState ApplyMove(PushState state, PushMove move)
@@ -22,6 +25,7 @@ namespace BoardGames.GhostPush
             if (!IsLegal(state, move)) throw new ArgumentException($"Illegal move {move}", nameof(move));
             PushBoard.TrySimulate(state.Cells, state.Hole, move, out var o);
 
+            // 手番の人と次の人、手数、失った数
             int p = state.CurrentPlayer;
             int next = 1 - p;
             int ply = state.Ply + 1;
@@ -29,6 +33,7 @@ namespace BoardGames.GhostPush
             var result = GameResult.Ongoing;
             var reason = EndReason.None;
 
+            // 落ちたら、持ち主の失った数を増やす（親分なら即負け、2 体目でも負け）
             if (o.Fallen != Cell.Empty)
             {
                 int owner = PushBoard.OwnerOf(o.Fallen);
@@ -45,12 +50,15 @@ namespace BoardGames.GhostPush
                 }
             }
 
+            // 次の局面を作る（戻す手の禁止のために、今の局面の鍵を覚えておく）
             var after = new PushState(o.Cells, o.Hole, lost, state.FirstPlayer, next, ply, result, reason, move, o.Fallen, state.Key);
             if (result.IsOver) return after;
 
+            // 次の人に指せる手がなければ、指した側の勝ち
             if (after.GetLegalMoves(next).Count == 0)
                 return With(after, GameResult.WinFor(p), EndReason.NoMoves);
 
+            // 手数の上限: 失った数が少ない方の勝ち（同じなら引き分け）
             if (ply >= PushBoard.MaxPlies)
             {
                 var limit = lost[0] == lost[1] ? GameResult.Draw : GameResult.WinFor(lost[0] < lost[1] ? 0 : 1);
@@ -59,6 +67,7 @@ namespace BoardGames.GhostPush
             return after;
         }
 
+        // 結果と終わった理由だけを変えた局面
         static PushState With(PushState s, GameResult result, EndReason reason) =>
             new PushState(s.Cells, s.Hole, s.CopyLost(), s.FirstPlayer, s.CurrentPlayer, s.Ply, result, reason, s.LastMove,
                 s.LastFallen, s.BackKey);
@@ -67,6 +76,7 @@ namespace BoardGames.GhostPush
     /// <summary>最初の局面。P0 は下の列(y=4)、P1 は上の列(y=0)。親分は列の真ん中。墓穴は盤の真ん中。</summary>
     public static class PushSetup
     {
+        // 子分と親分を上下の列に並べ、墓穴を真ん中に置く
         public static PushState Create(int firstPlayer)
         {
             if (firstPlayer != 0 && firstPlayer != 1) throw new ArgumentOutOfRangeException(nameof(firstPlayer));
@@ -80,6 +90,7 @@ namespace BoardGames.GhostPush
                 EndReason.None, null, Cell.Empty, "");
         }
 
+        // 先手をランダムに決めて始める
         public static PushState CreateRandom(Random rng) => Create((rng ?? new Random()).Next(2));
     }
 }

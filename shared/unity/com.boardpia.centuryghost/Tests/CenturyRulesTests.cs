@@ -5,12 +5,15 @@ using NUnit.Framework;
 
 namespace BoardGames.CenturyGhost.Tests
 {
+    // ゴースト・センチュリーのルールのテスト
     public class CenturyRulesTests
     {
         readonly CenturyRules _rules = new CenturyRules();
 
+        // 魂を文字から作る近道
         static Spirits S(string s) => Spirits.Parse(s);
 
+        // プレイヤーの情報・場・局面を作る近道
         static PlayerData Player(string spirits, int[] hand = null, int[] played = null, int[] ghosts = null, int gold = 0, int silver = 0) =>
             new PlayerData(S(spirits), hand ?? new int[0], played ?? new int[0], ghosts ?? new int[0], gold, silver);
 
@@ -24,6 +27,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- 準備 ----------
 
+        // 最初に市場・おばけの列・魂を配る
         [Test]
         public void Setup_DealsRowsAndStartingSpirits()
         {
@@ -39,6 +43,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(CardCatalog.GhostCount - 5, s.GhostDeck.Count);
         }
 
+        // ランダムな始め方でも、山札はシャッフルされ正しい
         [Test]
         public void CreateRandom_IsShuffledAndValid()
         {
@@ -50,6 +55,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- 術を使う ----------
 
+        // 召集は魂を受け取り、カードを使った術へ移す
         [Test]
         public void PlayProduce_AddsSpiritsAndMovesCardToPlayed()
         {
@@ -62,6 +68,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(1, s.Ply);
         }
 
+        // 交換は指定した回数くり返す
         [Test]
         public void PlayTrade_RepeatsGivenTimes()
         {
@@ -69,6 +76,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(S("YCCC"), s.Players[0].Spirits);
         }
 
+        // 払えない回数の交換は不正
         [Test]
         public void PlayTrade_TooManyTimes_IsIllegal()
         {
@@ -79,6 +87,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, CenturyMove.Trade(18, 2)));
         }
 
+        // 強化は並びの順に魂を上げる
         [Test]
         public void PlayUpgrade_AppliesStepsInOrder()
         {
@@ -86,6 +95,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(S("YM"), s.Players[0].Spirits);
         }
 
+        // おかしな強化の並びは不正
         [Test]
         public void PlayUpgrade_InvalidSequences_AreIllegal()
         {
@@ -97,6 +107,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.IsTrue(_rules.IsLegal(s, CenturyMove.Upgrade(1, 0, 1)));
         }
 
+        // 手札にないカードは使えない
         [Test]
         public void PlayCardNotInHand_IsIllegal()
         {
@@ -105,6 +116,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.IsFalse(_rules.IsLegal(s, CenturyMove.Play(10)), "市場のカード");
         }
 
+        // 強化の並びは、結果の違うものだけ
         [Test]
         public void UpgradeSequences_AreDistinctByResult()
         {
@@ -117,6 +129,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- 術を覚える ----------
 
+        // 市場の左端はただで覚えられる
         [Test]
         public void AcquireLeftmost_IsFree()
         {
@@ -127,6 +140,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(2, s.MarketDeck.Count);
         }
 
+        // 覚えるときは、左のカードに低いランクの魂を置いていく
         [Test]
         public void Acquire_PaysLowestSpiritsOntoCardsToTheLeft()
         {
@@ -138,6 +152,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(Spirits.Empty, s.Table.MarketSpirits[2]);
         }
 
+        // カードの上に置かれた魂ももらえる
         [Test]
         public void Acquire_TakesSpiritsPlacedOnTheCard()
         {
@@ -147,6 +162,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(S("YYV"), s.Table.MarketSpirits[0]);
         }
 
+        // 魂が足りなければ覚えられない
         [Test]
         public void Acquire_WithoutEnoughSpirits_IsIllegal()
         {
@@ -158,6 +174,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- おばけを呼ぶ ----------
 
+        // 呼ぶと魂を払い、左端なら金貨ももらえる
         [Test]
         public void Claim_PaysCostAndTakesGold()
         {
@@ -171,6 +188,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(6 + 3 + 1, p.Score);
         }
 
+        // 2 番目のおばけなら銀貨
         [Test]
         public void Claim_SecondPosition_TakesSilver()
         {
@@ -179,6 +197,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(0, s.Players[0].Gold);
         }
 
+        // 金貨がなくなると、左端で銀貨をもらう
         [Test]
         public void Claim_WhenGoldIsGone_SilverMovesToFirstPosition()
         {
@@ -188,6 +207,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(0, s2.Players[0].Silver, "金貨が無いと 2 番目にはコインなし");
         }
 
+        // おばけの魂がちょうどそろっていないと呼べない
         [Test]
         public void Claim_RequiresExactSpirits()
         {
@@ -198,6 +218,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- 休む・上限 ----------
 
+        // 休むと使った術が手札に戻る
         [Test]
         public void Rest_ReturnsPlayedCards()
         {
@@ -206,12 +227,14 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(0, s.Players[0].Played.Count);
         }
 
+        // 使った術がなければ休めない
         [Test]
         public void Rest_WithNothingPlayed_IsIllegal()
         {
             Assert.IsFalse(_rules.IsLegal(State(Player("Y", new[] { 0 })), CenturyMove.Rest()));
         }
 
+        // 魂が 10 個を超えたら、低いランクから捨てる
         [Test]
         public void Overflow_DiscardsLowestDownToTen()
         {
@@ -222,6 +245,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- 終了 ----------
 
+        // 先手が規定数に届いたら、後手はもう 1 手指せる
         [Test]
         public void FirstPlayerReachesGoal_SecondPlayerGetsOneMoreTurn()
         {
@@ -236,6 +260,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(GameResult.WinFor(0), s.Result);
         }
 
+        // 後手が規定数に届いたら、すぐ終わる
         [Test]
         public void SecondPlayerReachesGoal_EndsImmediately()
         {
@@ -247,6 +272,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(0, _rules.GetLegalMoves(s).Count);
         }
 
+        // 点が同じなら引き分け
         [Test]
         public void EqualScore_IsDraw()
         {
@@ -268,6 +294,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(GameStatus.Draw, d.Result.Status);
         }
 
+        // 手数の上限なら点で決まる
         [Test]
         public void TurnLimit_EndsWithScores()
         {
@@ -280,6 +307,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- 合法手全体 ----------
 
+        // でたらめに指しても、合法手はすべて合法で、必ず終わる
         [Test]
         public void RandomPlayouts_AllGeneratedMovesAreLegalAndGamesEnd()
         {

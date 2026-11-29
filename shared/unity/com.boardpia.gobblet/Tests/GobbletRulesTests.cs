@@ -6,6 +6,7 @@ using NUnit.Framework;
 
 namespace BoardGames.Gobblet.Tests
 {
+    // ゴースト・ゴブレットのルールのテスト
     public class GobbletRulesTests
     {
         const PieceSize S = PieceSize.Small;
@@ -14,6 +15,7 @@ namespace BoardGames.Gobblet.Tests
 
         readonly GobbletRules _rules = new GobbletRules();
 
+        // P0・P1 の駒を作る近道
         static Piece A(PieceSize size) => new Piece(0, size);
         static Piece B(PieceSize size) => new Piece(1, size);
 
@@ -25,10 +27,12 @@ namespace BoardGames.Gobblet.Tests
             return GobbletState.FromBoard(stacks, current);
         }
 
+        // マスと積み重ねの組を作る近道
         static (int, Piece[]) At(int cell, params Piece[] stack) => (cell, stack);
 
         // ---------- 初期状態 ----------
 
+        // 最初は盤が空で、手持ちがそろっている
         [Test]
         public void Initial_EmptyBoardAndFullHands()
         {
@@ -44,12 +48,14 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(GameStatus.Ongoing, _rules.GetResult(s).Status);
         }
 
+        // 先手の番号がおかしければ例外
         [Test]
         public void Initial_RejectsInvalidPlayer()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => GobbletState.Initial(2));
         }
 
+        // 最初は置く手だけ
         [Test]
         public void Initial_HasPlacementMovesOnly()
         {
@@ -58,6 +64,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsTrue(moves.All(m => m.IsFromHand));
         }
 
+        // 大きい駒の上に小さい駒がある盤や、駒が多すぎる盤は作れない
         [Test]
         public void FromBoard_RejectsSmallerOnTopOrTooManyPieces()
         {
@@ -68,6 +75,7 @@ namespace BoardGames.Gobblet.Tests
 
         // ---------- 合法手 ----------
 
+        // 空きマスに置くと手持ちが減る
         [Test]
         public void Place_OnEmptyCell_ConsumesHand()
         {
@@ -80,6 +88,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(GobbletMove.Place(M, 4), s.LastMove);
         }
 
+        // かぶせられるのは、より小さい駒だけ
         [Test]
         public void Place_CanGobbleOnlyStrictlySmallerPiece()
         {
@@ -90,6 +99,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsFalse(_rules.IsLegal(s, GobbletMove.Place(S, 0)));
         }
 
+        // 自分の駒にもかぶせられる
         [Test]
         public void Place_CanGobbleOwnPiece()
         {
@@ -98,6 +108,7 @@ namespace BoardGames.Gobblet.Tests
             CollectionAssert.AreEqual(new[] { A(S), A(L) }, next.GetStack(4));
         }
 
+        // 手持ちがなければ置けない
         [Test]
         public void Place_NotAllowedWhenHandEmpty()
         {
@@ -107,6 +118,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsFalse(_rules.GetLegalMoves(s).Any(m => m.IsFromHand && m.Size == L));
         }
 
+        // 自分の一番上の駒を、空きマスか小さい駒の上へ動かせる
         [Test]
         public void Move_OwnTopPieceToEmptyOrSmaller()
         {
@@ -119,6 +131,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsFalse(_rules.IsLegal(s, GobbletMove.Move(0, L, 5)), "大きさが違う");
         }
 
+        // かぶされた駒は動かせない
         [Test]
         public void Move_CannotMoveCoveredPiece()
         {
@@ -127,6 +140,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsFalse(_rules.GetLegalMoves(s).Any(m => !m.IsFromHand));
         }
 
+        // 持ち上げると下の駒が見える
         [Test]
         public void Move_LiftingRevealsPieceUnderneath()
         {
@@ -138,6 +152,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(1, next.HandCount(1, M), "盤上の駒を動かしても手持ちは変わらない");
         }
 
+        // 不正な手を指すと例外
         [Test]
         public void ApplyMove_ThrowsOnIllegalMove()
         {
@@ -146,6 +161,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, GobbletMove.Place(S, 9)));
         }
 
+        // 合法手の一覧はすべて合法で、重なりがない
         [Test]
         public void LegalMoves_AllPassIsLegalAndNoDuplicates()
         {
@@ -157,6 +173,7 @@ namespace BoardGames.Gobblet.Tests
 
         // ---------- 勝敗 ----------
 
+        // 3 つ並べば勝ち
         [Test]
         public void Win_ThreeInARow()
         {
@@ -168,6 +185,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(0, _rules.GetLegalMoves(next).Count);
         }
 
+        // 縦・横・斜めのどの向きでも勝ち
         [TestCase(2, 4, 6)]
         [TestCase(0, 4, 8)]
         [TestCase(1, 4, 7)]
@@ -180,6 +198,7 @@ namespace BoardGames.Gobblet.Tests
             CollectionAssert.AreEquivalent(new[] { a, b, c }, next.WinningLine);
         }
 
+        // かぶせて列を作っても勝ち
         [Test]
         public void Win_ByGobblingIntoLine()
         {
@@ -188,6 +207,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(GameResult.WinFor(0), next.Result);
         }
 
+        // かぶされた駒は列に数えない
         [Test]
         public void CoveredPiecesDoNotCount()
         {
@@ -198,6 +218,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsFalse(next.Result.IsOver);
         }
 
+        // 持ち上げて相手の列が現れたら、動かした側の負け
         [Test]
         public void RevealedOpponentLine_MoverLoses()
         {
@@ -209,6 +230,7 @@ namespace BoardGames.Gobblet.Tests
             CollectionAssert.AreEqual(new[] { 0, 1, 2 }, next.WinningLine);
         }
 
+        // 現れた相手の列を、動かした駒でふさげば負けにならない
         [Test]
         public void RevealedOpponentLine_CoveredByMovedPiece_NoLoss()
         {
@@ -218,6 +240,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsFalse(next.Result.IsOver);
         }
 
+        // 現れた相手の列は、自分の列より優先する
         [Test]
         public void RevealedOpponentLine_TakesPriorityOverOwnLine()
         {
@@ -228,6 +251,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(EndReason.RevealedLine, next.EndReason);
         }
 
+        // 手数の上限で引き分け
         [Test]
         public void TurnLimit_IsDraw()
         {
@@ -237,6 +261,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(EndReason.TurnLimit, next.EndReason);
         }
 
+        // 最後の手で列がそろえば、引き分けより勝ちが先
         [Test]
         public void LineOnLastPly_WinsInsteadOfDraw()
         {
@@ -248,6 +273,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(GameResult.WinFor(0), next.Result);
         }
 
+        // でたらめに指しても必ず終わり、駒の数も変わらない
         [Test]
         public void RandomPlayouts_AlwaysEndAndKeepPieceCounts()
         {

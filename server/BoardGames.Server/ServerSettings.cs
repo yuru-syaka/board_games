@@ -25,7 +25,9 @@ public sealed class ServerSettings
     /// <summary>ログインした接続を覚えておく時間（WebSocket は最長 2 時間で切れるので、それより長く）。</summary>
     public TimeSpan AuthTtl { get; init; } = TimeSpan.FromHours(3);
 
+    // ゲームごとの 1 手の制限時間
     public TimeSpan TurnLimitFor(string game) => TurnLimitByGame.TryGetValue(game, out var limit) ? limit : TurnLimit;
 
+    // 標準の設定
     public static ServerSettings Default { get; } = new();
 }

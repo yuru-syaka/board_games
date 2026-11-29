@@ -7,8 +7,10 @@ using NUnit.Framework;
 
 namespace BoardGames.Geister.Tests
 {
+    // ゴースト・ガイスターの通信とオンライン対局のテスト
     public class GeisterOnlineTests
     {
+        // 善玉・悪玉の短い名前
         static readonly GhostType G = GhostType.Good;
         static readonly GhostType E = GhostType.Evil;
 
@@ -18,6 +20,7 @@ namespace BoardGames.Geister.Tests
         OnlineMatch _guest;
 
         [SetUp]
+        // ホストとゲストをつないだ 2 つの対局を用意する
         public void SetUp()
         {
             LoopbackTransport.CreatePair(out _hostLink, out _guestLink);
@@ -25,10 +28,12 @@ namespace BoardGames.Geister.Tests
             _guest = new OnlineMatch(_guestLink, false);
         }
 
+        // たまったメッセージを届ける
         void Pump() => _hostLink.Pump();
 
         // ---------- プロトコル ----------
 
+        // 局面を文字にして戻すと同じになる
         [Test]
         public void Snapshot_RoundTrips()
         {
@@ -46,6 +51,7 @@ namespace BoardGames.Geister.Tests
             CollectionAssert.AreEqual(original.View.Ghosts.ToArray(), decoded.View.Ghosts.ToArray());
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -56,6 +62,7 @@ namespace BoardGames.Geister.Tests
             }
         }
 
+        // 形のおかしいメッセージは受け付けない
         [Test]
         public void MalformedMessages_AreRejected()
         {
@@ -68,6 +75,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- 対局の進行 ----------
 
+        // 始めると、両者が同じ盤を持つ
         [Test]
         public void StartNewGame_GivesBothSidesTheSameBoard()
         {
@@ -84,6 +92,7 @@ namespace BoardGames.Geister.Tests
             }
         }
 
+        // ゲストには、取られるか終わるまでホストの正体が届かない
         [Test]
         public void Guest_NeverReceivesHostTypesUntilCapturedOrGameOver()
         {
@@ -115,6 +124,7 @@ namespace BoardGames.Geister.Tests
             }
         }
 
+        // 最後まで指しても、両者の結果が同じ
         [Test]
         public void FullGame_BothSidesAgreeOnResult()
         {
@@ -128,6 +138,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(_host.Snapshot.Ply, _guest.Snapshot.Ply);
         }
 
+        // 手番でないゲストの手は無視する
         [Test]
         public void GuestMoveOutOfTurn_IsIgnored()
         {
@@ -147,6 +158,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(ply, _host.Snapshot.Ply);
         }
 
+        // 改造されたゲストの不正な手を、ホストが断って局面を送り直す
         [Test]
         public void Host_RejectsIllegalMoveFromTamperedGuestAndResyncs()
         {
@@ -175,6 +187,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(ply, _guest.Snapshot.Ply);
         }
 
+        // 再戦は両者が希望したときだけ始まる
         [Test]
         public void Rematch_StartsOnlyWhenBothRequest()
         {
@@ -195,6 +208,7 @@ namespace BoardGames.Geister.Tests
             Assert.IsFalse(_host.OpponentWantsRematch);
         }
 
+        // 対局中の再戦の希望は無視する
         [Test]
         public void RematchRequest_DuringGame_IsIgnored()
         {
@@ -206,6 +220,7 @@ namespace BoardGames.Geister.Tests
             Assert.IsFalse(_guest.LocalWantsRematch);
         }
 
+        // ゲストは自分あてでない局面を受け付けない
         [Test]
         public void GuestRejectsSnapshotForWrongViewer()
         {
@@ -222,6 +237,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- CPU 戦 ----------
 
+        // CPU 対局は最後まで進む
         [Test]
         public void LocalCpuMatch_PlaysToTheEnd()
         {
@@ -242,6 +258,7 @@ namespace BoardGames.Geister.Tests
             Assert.IsTrue(match.Snapshot.View.Ghosts.All(g => g.Type != GhostType.Unknown));
         }
 
+        // CPU 対局では、対局中は CPU の正体を伏せる
         [Test]
         public void LocalCpuMatch_HidesCpuTypesDuringGame()
         {
@@ -252,6 +269,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- 補助 ----------
 
+        // 両者がでたらめに指して最後まで進める
         void PlayRandomGame(Random rng)
         {
             int guard = 0;

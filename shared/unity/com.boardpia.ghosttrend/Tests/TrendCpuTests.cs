@@ -5,12 +5,15 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostTrend.Tests
 {
+    // ゴースト・トレンドの CPU のテスト
     public class TrendCpuTests
     {
         readonly TrendRules _rules = new TrendRules();
 
+        // 画家と競りの種類からカードを探す近道
         static int C(int artist, AuctionType type, int nth = 0) => TrendCards.Find(artist, type, nth);
 
+        // CPU だけの対局は、いつも合法で終わる
         [TestCase(3, 1)]
         [TestCase(4, 2)]
         [TestCase(5, 3)]
@@ -35,6 +38,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.Greater(s.Summaries.Sum(r => r.Payouts.Sum()), 0, "絵が売れている");
         }
 
+        // でたらめな合法手の対局も終わる
         [Test]
         public void RandomLegalGame_Finishes()
         {
@@ -52,6 +56,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsTrue(s.Result.IsOver);
         }
 
+        // 自分のダブルには添えるカードがあれば添え、なければ添えない
         [Test]
         public void Cpu_AddsPartnerToOwnDouble_DeclinesWithoutOne()
         {
@@ -68,6 +73,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(TrendMove.Decline(), new TrendCpu(new Random(1)).ChooseMove(TrendPlayerView.Create(s2, 0)));
         }
 
+        // 持っているお金より多くは付けない
         [Test]
         public void Cpu_DoesNotBidMoreThanItHas()
         {
@@ -81,6 +87,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.LessOrEqual(move.Amount, 3);
         }
 
+        // 勝ちそうな画家ほど高く見積もる
         [Test]
         public void Cpu_ValuesLeadingArtistHigher()
         {

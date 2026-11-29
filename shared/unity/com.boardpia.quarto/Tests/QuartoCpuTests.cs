@@ -5,14 +5,17 @@ using NUnit.Framework;
 
 namespace BoardGames.Quarto.Tests
 {
+    // クアルトの CPU のテスト
     public class QuartoCpuTests
     {
         const int E = QuartoBoard.Empty;
 
         readonly QuartoRules _rules = new QuartoRules();
 
+        // 空の盤を作る
         static int[] EmptyCells() => Enumerable.Repeat(E, QuartoBoard.CellCount).ToArray();
 
+        // いつも合法な行動を返す
         [Test]
         public void Cpu_AlwaysReturnsLegalMove()
         {
@@ -39,6 +42,7 @@ namespace BoardGames.Quarto.Tests
             }
         }
 
+        // 置いてそろうなら置く
         [Test]
         public void Cpu_PlacesWinningPiece()
         {
@@ -51,6 +55,7 @@ namespace BoardGames.Quarto.Tests
                 Assert.AreEqual(QuartoMove.Place(2, 2), new QuartoCpu(new Random(seed)).ChooseMove(s));
         }
 
+        // 相手がすぐそろえられる駒は渡さない
         [Test]
         public void Cpu_DoesNotGiveImmediatelyWinningPiece()
         {
@@ -68,6 +73,7 @@ namespace BoardGames.Quarto.Tests
             }
         }
 
+        // どの駒を渡しても負けになる置き方は避ける
         [Test]
         public void Cpu_AvoidsPlacementThatLeavesOnlyLosingGives()
         {
@@ -92,6 +98,7 @@ namespace BoardGames.Quarto.Tests
             }
         }
 
+        // 置くときに決めた駒をそのまま渡す
         [Test]
         public void Cpu_GivesThePiecePlannedWhenPlacing()
         {
@@ -115,6 +122,7 @@ namespace BoardGames.Quarto.Tests
             }
         }
 
+        // でたらめに指す相手には、ほとんど勝つ
         [Test]
         public void Cpu_BeatsRandomPlayerMostOfTheTime()
         {
@@ -143,6 +151,7 @@ namespace BoardGames.Quarto.Tests
             Assert.LessOrEqual(cpuLosses, 1, $"wins {cpuWins}, losses {cpuLosses}");
         }
 
+        // CPU 同士でも最後まで指せる
         [Test]
         public void CpuVsCpu_PlaysToTheEnd()
         {
@@ -160,6 +169,7 @@ namespace BoardGames.Quarto.Tests
             }
         }
 
+        // 同じ乱数の種なら同じ手を選ぶ
         [Test]
         public void Cpu_IsDeterministicForSameSeed()
         {
@@ -171,6 +181,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(a, b);
         }
 
+        // 終わった局面で頼むと例外
         [Test]
         public void ChooseMove_ThrowsWhenGameIsOver()
         {

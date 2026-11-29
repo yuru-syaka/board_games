@@ -5,19 +5,23 @@ using NUnit.Framework;
 
 namespace BoardGames.Geister.Tests
 {
+    // ゴースト・ガイスターの CPU のテスト
     public class GeisterCpuTests
     {
+        // 善玉・悪玉の短い名前
         static readonly GhostType G = GhostType.Good;
         static readonly GhostType E = GhostType.Evil;
 
         readonly GeisterRules _rules = new GeisterRules();
 
+        // 盤上のおばけ・取られたおばけを作る近道
         static Ghost On(int id, int owner, GhostType type, int x, int y) =>
             new Ghost(id, owner, type, x, y, GhostStatus.OnBoard);
 
         static Ghost Captured(int id, int owner, GhostType type) =>
             new Ghost(id, owner, type, -1, -1, GhostStatus.Captured);
 
+        // いつも合法な手を返す
         [Test]
         public void Cpu_AlwaysReturnsLegalMove()
         {
@@ -44,6 +48,7 @@ namespace BoardGames.Geister.Tests
             }
         }
 
+        // 脱出できるなら脱出する
         [Test]
         public void Cpu_EscapesWhenPossible()
         {
@@ -56,6 +61,7 @@ namespace BoardGames.Geister.Tests
             Assert.IsTrue(move.IsEscape);
         }
 
+        // 自陣の角に乗った相手のおばけを取る
         [Test]
         public void Cpu_CapturesOpponentSittingOnItsCorner()
         {
@@ -70,6 +76,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(5, move.ToY);
         }
 
+        // 善玉と悪玉が 1 体ずつ残った終盤でも指せる
         [Test]
         public void Cpu_HandlesEndgameWithOneOfEachLeft()
         {
@@ -85,6 +92,7 @@ namespace BoardGames.Geister.Tests
             Assert.IsTrue(_rules.IsLegal(s, move));
         }
 
+        // 伏せられた相手の正体は見えない
         [Test]
         public void Cpu_DoesNotSeeHiddenTypes()
         {
@@ -100,6 +108,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(ma, mb);
         }
 
+        // でたらめに指す相手には、ほとんど勝つ
         [Test]
         public void Cpu_BeatsRandomPlayerMostOfTheTime()
         {

@@ -17,6 +17,7 @@ public class ResultTests
     readonly VanishRules _rules = new();
 
     [SetUp]
+    // 毎回、メモリの保存先・送信先・サーバーを作り直す
     public void SetUp()
     {
         _store = new InMemoryStore();
@@ -38,6 +39,7 @@ public class ResultTests
         return (a, b, ma, mb);
     }
 
+    // 2 人で最後まで指す
     void PlayToTheEnd(OnlineMatch ma, OnlineMatch mb)
     {
         while (!ma.State.Result.IsOver)
@@ -47,6 +49,7 @@ public class ResultTests
         }
     }
 
+    // 終わった対局は、手と種つきで 1 回だけ記録する
     [Test]
     public void FinishedGame_IsRecordedOnceWithItsMovesAndSeed()
     {
@@ -71,6 +74,7 @@ public class ResultTests
         }
     }
 
+    // 記録した手と種から同じ結果を作り直せる
     [Test]
     public void TheRecordedMovesAndSeed_ReproduceTheSameResult()
     {
@@ -84,6 +88,7 @@ public class ResultTests
         Assert.AreEqual(VanishNetProtocol.EncodeSnapshot(ma.State), session.SnapshotFor(0));
     }
 
+    // 再戦は新しい行として記録する
     [Test]
     public void Rematch_RecordsTheNextGameAsANewRow()
     {
@@ -96,6 +101,7 @@ public class ResultTests
         Assert.AreEqual(1, _store.Results.Select(r => r.MatchId).Distinct().Count(), "同じ部屋の 1 局目と 2 局目");
     }
 
+    // 終局後に抜けても 2 行目は書かない
     [Test]
     public void LeavingAfterTheGameEnded_AddsNoSecondRow()
     {
@@ -105,6 +111,7 @@ public class ResultTests
         Assert.AreEqual(1, _store.Results.Count);
     }
 
+    // 途中で抜けた人の負け
     [Test]
     public void LeavingMidGame_IsALossForTheOneWhoLeft()
     {
@@ -115,6 +122,7 @@ public class ResultTests
         Assert.AreEqual(1, result.Winner, "残った席 1 の勝ち");
     }
 
+    // 時間切れも記録する
     [Test]
     public void Timeout_IsRecorded()
     {
@@ -128,6 +136,7 @@ public class ResultTests
         Assert.AreEqual(waiterSeat, result.Winner);
     }
 
+    // 戻らなかったことも記録する
     [Test]
     public void Abandoning_IsRecorded()
     {
@@ -141,6 +150,7 @@ public class ResultTests
         Assert.AreEqual(0, result.Winner);
     }
 
+    // 始まらなかった対局は記録しない
     [Test]
     public void AGameThatNeverStarted_IsNotRecorded()
     {

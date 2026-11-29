@@ -13,6 +13,7 @@ namespace BoardGames.Net.Tests
         List<(int seat, int seconds)> _turns;
         double _now;
 
+        // 毎回、偽の通信で接続を作って部屋に入る
         [SetUp]
         public void SetUp()
         {
@@ -30,12 +31,14 @@ namespace BoardGames.Net.Tests
             Tick();
         }
 
+        // 届いた出来事を処理する
         void Tick()
         {
             _now += 0.1;
             _server.Update(_now);
         }
 
+        // 残り時間を画面に伝える
         [Test]
         public void TurnMessages_AreReported()
         {
@@ -46,6 +49,7 @@ namespace BoardGames.Net.Tests
             CollectionAssert.AreEqual(new[] { (0, 90), (1, 42), (-1, 0) }, _turns);
         }
 
+        // 時間切れで負けたら対局を終える
         [Test]
         public void LosingOnTime_EndsTheMatch()
         {
@@ -56,6 +60,7 @@ namespace BoardGames.Net.Tests
             Assert.IsFalse(_server.HasSavedSession);
         }
 
+        // 相手の時間切れで勝ったら対局を終える
         [Test]
         public void WinningOnTime_EndsTheMatch()
         {

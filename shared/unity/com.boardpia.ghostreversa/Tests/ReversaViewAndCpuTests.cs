@@ -5,15 +5,18 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostReversa.Tests
 {
+    // ゴースト・リバーサの見えている局面と CPU のテスト
     public class ReversaViewAndCpuTests
     {
         readonly ReversaRules _rules = new ReversaRules();
 
+        // 盤と手駒と捨てた色を指定して局面を作る
         static ReversaState Custom(int current, Tile?[] cells, int b0, int r0, int b1, int r1, TileKind d0, TileKind d1) =>
             ReversaSetup.CreateCustom(cells, new[] { b0, b1 }, new[] { r0, r1 }, new[] { d0, d1 }, 0, current, 10);
 
         // ---------- 視点(隠し情報) ----------
 
+        // 相手の裏の色・手駒の内訳・捨てた色を伏せる
         [Test]
         public void View_HidesOpponentFaceDownColors_HandBreakdown_AndDiscard()
         {
@@ -35,6 +38,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(TileKind.Blue, v.DiscardOf(0));
         }
 
+        // 明かした局面ではすべて見える
         [Test]
         public void RevealedView_ShowsEverything()
         {
@@ -47,6 +51,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(TileKind.Red, v.DiscardOf(1));
         }
 
+        // 相手の直前の手が捨てる手・裏置きなら、その色を伏せる
         [Test]
         public void View_HidesOpponentsLastMoveColor_WhenDiscardOrFaceDown()
         {
@@ -65,6 +70,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(TileKind.Blue, ReversaPlayerView.Create(s, 1).LastMove.Value.Piece, "表で置いた手は見える");
         }
 
+        // 見えている局面の合法手は、本当の局面と同じ
         [Test]
         public void ViewLegalMoves_MatchTheFullState()
         {
@@ -85,6 +91,7 @@ namespace BoardGames.GhostReversa.Tests
 
         // ---------- CPU ----------
 
+        // すぐ勝てる手があれば指す
         [Test]
         public void Cpu_TakesAnImmediateWin()
         {
@@ -100,6 +107,7 @@ namespace BoardGames.GhostReversa.Tests
             }
         }
 
+        // 相手を勝たせてしまう手は避ける
         [Test]
         public void Cpu_AvoidsGivingTheOpponentTheWin()
         {
@@ -117,6 +125,7 @@ namespace BoardGames.GhostReversa.Tests
             }
         }
 
+        // いつも合法な手を返し、でたらめに指す相手にはほとんど勝つ
         [Test]
         public void Cpu_AlwaysReturnsALegalMove_AndBeatsRandomMostly()
         {
@@ -151,6 +160,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.Greater(cpuWins, randomWins * 2, $"CPU {cpuWins} - random {randomWins}");
         }
 
+        // 推測した局面は、見えている局面と矛盾しない
         [Test]
         public void Determinize_IsConsistentWithTheView()
         {

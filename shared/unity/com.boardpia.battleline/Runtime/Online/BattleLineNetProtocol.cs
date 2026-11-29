@@ -6,8 +6,10 @@ using BoardGames.Core;
 
 namespace BoardGames.BattleLine.Online
 {
+    // 通信メッセージの種類
     public enum NetMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
         /// <summary>ホスト → ゲスト: 局面(ゲスト視点に伏せ済み)。</summary>
         Snapshot,
@@ -30,14 +32,19 @@ namespace BoardGames.BattleLine.Online
     /// </summary>
     public static class BattleLineNetProtocol
     {
+        // メッセージの形の版（形を変えたら上げる）
         public const int Version = 1;
+        // 局面のメッセージの区切りの数
         const int SnapshotFields = 26;
 
+        // 先頭の 1 文字と版から、メッセージの種類を見分ける
         public static NetMessageKind KindOf(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length < 3 || message[1] != '|') return NetMessageKind.Invalid;
+            // 「|」で区切り、版が合うか確かめる
             var parts = message.Split('|');
             if (parts.Length < 2 || parts[1] != Version.ToString(CultureInfo.InvariantCulture)) return NetMessageKind.Invalid;
+            // 先頭の 1 文字が種類（S=局面、M=手、R=再戦）
             switch (message[0])
             {
                 case 'S': return NetMessageKind.Snapshot;
@@ -49,11 +56,13 @@ namespace BoardGames.BattleLine.Online
 
         // ---------- Snapshot ----------
 
+        // 局面を「|」区切りの文字にする
         public static string EncodeSnapshot(MatchSnapshot s)
         {
             var v = s.View;
             var sb = new StringBuilder(512);
             sb.Append("S|").Append(Version);
+            // 数の値を順に足す
             Field(sb, v.Viewer);
             Field(sb, v.CurrentPlayer);
             Field(sb, (int)v.Phase);
@@ -73,11 +82,13 @@ namespace BoardGames.BattleLine.Online
             Field(sb, v.OpponentHandTroops);
             Field(sb, v.OpponentHandTactics);
             Field(sb, v.LastMover);
+            // 直前の行動、自分の手札、相手の手札（公開時だけ）、捨て札
             sb.Append('|').Append(v.LastMove.HasValue ? EncodeMoveBody(v.LastMove.Value) : "-");
             sb.Append('|').Append(string.Join(",", v.Hand));
             sb.Append('|').Append(v.OpponentHand != null ? string.Join(",", v.OpponentHand) : "-");
             sb.Append('|').Append(string.Join(",", v.Discard));
             sb.Append('|');
+            // フラッグ 9 本を「確保者:完成順0:完成順1:隊列0:隊列1:環境戦術」で並べる
             for (int i = 0; i < v.Flags.Count; i++)
             {
                 var f = v.Flags[i];
@@ -93,6 +104,7 @@ namespace BoardGames.BattleLine.Online
             return sb.ToString();
         }
 
+        // 局面の文字を読み、値の範囲を確かめながら局面に戻す（おかしければ false）
         public static bool TryDecodeSnapshot(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
@@ -100,6 +112,7 @@ namespace BoardGames.BattleLine.Online
             var p = message.Split('|');
             if (p.Length != SnapshotFields) return false;
 
+            // はじめの 19 個の数を読む
             var n = new int[19];
             for (int i = 0; i < n.Length; i++)
                 if (!Int(p[i + 2], out n[i])) return false;
@@ -108,6 +121,7 @@ namespace BoardGames.BattleLine.Online
             int tactics0 = n[12], tactics1 = n[13], leader0 = n[14], leader1 = n[15], oppTroops = n[16], oppTactics = n[17];
             int lastMover = n[18];
 
+            // 値の範囲を確かめる
             if (!IsPlayer(viewer) || !IsPlayer(current) || (lastMover != -1 && !IsPlayer(lastMover))) return false;
             if (!Enum.IsDefined(typeof(TurnPhase), phase) || !Enum.IsDefined(typeof(GameStatus), status) ||
                 !Enum.IsDefined(typeof(EndReason), reason))
@@ -118,6 +132,7 @@ namespace BoardGames.BattleLine.Online
             if (!InRange(leader0, 1) || !InRange(leader1, 1)) return false;
             if (!InRange(oppTroops, Card.TroopCount) || !InRange(oppTactics, Card.TacticsCount)) return false;
 
+            // 直前の行動（「-」ならなし。相手が戻したカードは伏せてあることがある）
             BattleLineMove? lastMove = null;
             if (p[21] != "-")
             {
@@ -125,12 +140,14 @@ namespace BoardGames.BattleLine.Online
                 lastMove = m;
             }
 
+            // 手札・相手の手札・捨て札を読む（同じカードが 2 回出てきたらおかしい）
             var seen = new bool[Card.Total];
             if (!TryCards(p[22], ',', seen, out var hand)) return false;
             List<int> oppHand = null;
             if (p[23] != "-" && !TryCards(p[23], ',', seen, out oppHand)) return false;
             if (!TryCards(p[24], ',', seen, out var discard)) return false;
 
+            // フラッグ 9 本を読む
             var flagParts = p[25].Split(';');
             if (flagParts.Length != BattleLineState.FlagCount) return false;
             var flags = new Flag[flagParts.Length];
@@ -175,6 +192,7 @@ namespace BoardGames.BattleLine.Online
             if (visible + hidden != Card.Total) return false;
 
             GameResult result;
+            // 結果（勝ち・引き分け・続いている）を戻す
             switch ((GameStatus)status)
             {
                 case GameStatus.Win:
@@ -189,6 +207,7 @@ namespace BoardGames.BattleLine.Online
                     break;
             }
 
+            // 見えている局面を組み立てる
             var view = new BattleLinePlayerView(flags, hand, discard, new[] { tactics0, tactics1 },
                 new[] { leader0 == 1, leader1 == 1 }, oppHand, viewer, current, (TurnPhase)phase, pending, turn, step, passes,
                 troopDeck, tacticsDeck, oppTroops, oppTactics, lastMove, lastMover);
@@ -198,8 +217,10 @@ namespace BoardGames.BattleLine.Online
 
         // ---------- Move ----------
 
+        // 手を文字にする
         public static string EncodeMove(BattleLineMove m) => $"M|{Version}|{EncodeMoveBody(m)}";
 
+        // 手の文字を読む（形がおかしければ false）
         public static bool TryDecodeMove(string message, out BattleLineMove move)
         {
             move = default;
@@ -210,12 +231,15 @@ namespace BoardGames.BattleLine.Online
 
         // ---------- Rematch ----------
 
+        // 再戦の希望の文字
         public static string EncodeRematch() => $"R|{Version}";
 
         // ---------- 内部 ----------
 
+        // 「|」と数を 1 つ足す
         static void Field(StringBuilder sb, int value) => sb.Append('|').Append(value.ToString(CultureInfo.InvariantCulture));
 
+        // 行動の本体「種類,カード,フラッグ,対象,移す先,山札」
         static string EncodeMoveBody(BattleLineMove m) =>
             string.Join(",", (int)m.Kind, m.Card, m.Flag, m.Target, m.ToFlag, (int)m.Deck);
 
@@ -239,6 +263,7 @@ namespace BoardGames.BattleLine.Online
             return true;
         }
 
+        // 区切り文字で並んだカードを読む（同じカードが 2 回出てきたらおかしい）
         static bool TryCards(string text, char separator, bool[] seen, out List<int> cards)
         {
             cards = new List<int>();
@@ -252,11 +277,14 @@ namespace BoardGames.BattleLine.Online
             return true;
         }
 
+        // 数字を読む（マイナスも読む）
         static bool Int(string s, out int value) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+        // 0 から max までの数か
         static bool InRange(int value, int max) => value >= 0 && value <= max;
 
+        // 席の番号として正しいか
         static bool IsPlayer(int p) => p == 0 || p == 1;
     }
 }

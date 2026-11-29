@@ -14,19 +14,23 @@ namespace BoardGames.GhostTrend
     {
         /// <summary>見せる出来事の数(最近のものから)。通信で CPU の行動がまとめて届いても演出できる数にする。</summary>
         public const int RecentEventCount = 48;
+        // 見えない所持金の印
         public const int HiddenMoney = -1;
 
+        // だれから見たものか、人数、自分の手札、全員の手札の枚数
         public int Viewer { get; }
         public int PlayerCount { get; }
         public IReadOnlyList<int> Hand { get; }
         public IReadOnlyList<int> HandCounts { get; }
         /// <summary>所持金。自分以外は終局まで -1。</summary>
         public IReadOnlyList<int> Money { get; }
+        // このラウンドに買った絵、山札の枚数、ラウンド、出された枚数、価値
         public IReadOnlyList<IReadOnlyList<int>> Bought { get; }
         public int DeckCount { get; }
         public int Round { get; }
         public IReadOnlyList<int> Counts { get; }
         public IReadOnlyList<IReadOnlyList<int>> Values { get; }
+        // 段階、手番の人、進行中の競り（伏せた額は隠してある）、競りの数、手数
         public TrendPhase Phase { get; }
         public int CurrentPlayer { get; }
         public AuctionInfo Auction { get; }
@@ -34,9 +38,11 @@ namespace BoardGames.GhostTrend
         public int Ply { get; }
         /// <summary>最近の出来事(古い順)。</summary>
         public IReadOnlyList<TrendEvent> Events { get; }
+        // 精算と結果
         public IReadOnlyList<RoundSummary> Summaries { get; }
         public GameResult Result { get; }
 
+        // 値を覚える
         public TrendPlayerView(int viewer, int playerCount, IEnumerable<int> hand, IEnumerable<int> handCounts, IEnumerable<int> money,
             IEnumerable<IEnumerable<int>> bought, int deckCount, int round, IEnumerable<int> counts, IEnumerable<IEnumerable<int>> values,
             TrendPhase phase, int currentPlayer, AuctionInfo auction, int auctionCount, int ply, IEnumerable<TrendEvent> events,
@@ -66,6 +72,7 @@ namespace BoardGames.GhostTrend
         {
             if (viewer < 0 || viewer >= s.PlayerCount) throw new ArgumentOutOfRangeException(nameof(viewer));
             bool over = s.Result.IsOver;
+            // ほかの人の所持金は、終局まで隠す
             var money = s.Money.Select((m, p) => over || p == viewer ? m : HiddenMoney);
             bool sealedOpen = s.Phase == TrendPhase.Auction && s.Auction != null && s.Auction.Type == AuctionType.Sealed;
             int first = Math.Max(0, s.Events.Count - RecentEventCount);
@@ -83,6 +90,7 @@ namespace BoardGames.GhostTrend
                 events, s.Summaries, s.Result);
         }
 
+        // 自分の所持金、自分の番か
         public int MyMoney => Money[Viewer];
         public bool IsMyTurn => !Result.IsOver && CurrentPlayer == Viewer;
 
@@ -90,9 +98,11 @@ namespace BoardGames.GhostTrend
         public List<TrendMove> GetLegalMoves() =>
             IsMyTurn ? TrendMoves.LegalMoves(Phase, Auction, Hand, MyMoney) : new List<TrendMove>();
 
+        // 自分の番で、その手が合法か
         public bool IsLegal(TrendMove move) =>
             IsMyTurn && (move.Card < 0 || TrendCards.IsValid(move.Card)) && TrendMoves.IsLegal(Phase, Auction, Hand, MyMoney, move);
 
+        // ラウンド 0 から throughRound までの、その画家の価値の合計
         public int CumulativeValue(int artist, int throughRound) => TrendMoves.CumulativeValue(Values, artist, throughRound);
 
         /// <summary>最新の出来事の通し番号(出来事が無ければ -1)。</summary>

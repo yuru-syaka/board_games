@@ -20,6 +20,7 @@ public class SecretTableTests
     readonly DateTimeOffset _now = new(2026, 11, 8, 12, 0, 0, TimeSpan.Zero);
 
     [SetUp]
+    // 毎回、メモリの保存先・送信先・サーバーを作り直す
     public void SetUp()
     {
         _store = new InMemoryStore();
@@ -27,6 +28,7 @@ public class SecretTableTests
         _server = new GameServer(_store, _push, GameRegistry.Default(), new Random(7), () => _now, verifier: new FakeVerifier());
     }
 
+    // テスト用のブラウザを 1 つつなぐ（user を渡すとログイン済み）
     FakeClient Client(string id, string? user = null)
     {
         var c = new FakeClient(_server, _push, id);
@@ -34,8 +36,10 @@ public class SecretTableTests
         return c;
     }
 
+    // 最後に知らされた自分の席
     static int SeatOf(FakeClient c) => c.Lobby.Last(l => l.Kind == LobbyMessageKind.Joined || l.Kind == LobbyMessageKind.Resumed).Seat;
 
+    // 最後に届いた局面のメッセージ
     static string LastSnapshot(FakeClient c) => c.Received.Last(m => m.StartsWith("S|", StringComparison.Ordinal));
 
     List<FakeClient> StartedTable(int n, params string?[] users)
@@ -51,6 +55,7 @@ public class SecretTableTests
         return clients;
     }
 
+    // 各ブラウザに、自分の席のオンライン対局を作る
     static Dictionary<FakeClient, OnlineMatch> Matches(IEnumerable<FakeClient> clients)
     {
         var matches = new Dictionary<FakeClient, OnlineMatch>();
@@ -81,6 +86,7 @@ public class SecretTableTests
     }
 
     [Test]
+    // 2 人いれば始められ、4 人そろうと自動で始まる
     public void TwoPlayers_CanStart_AndFourStartAutomatically()
     {
         var two = StartedTable(2);
@@ -99,6 +105,7 @@ public class SecretTableTests
     }
 
     [Test]
+    // 1 人では始められない
     public void OnePlayer_CannotStart()
     {
         var solo = Client("S");
@@ -107,6 +114,7 @@ public class SecretTableTests
         Assert.IsTrue(solo.Lobby.Any(l => l.Kind == LobbyMessageKind.Error && l.ErrorCode == LobbyErrors.NotEnoughPlayers));
     }
 
+    // 最後まで遊ぶとかけらで順位が付き、全員のレートが動く
     [TestCase(2)]
     [TestCase(3)]
     [TestCase(4)]
@@ -130,6 +138,7 @@ public class SecretTableTests
         Assert.IsTrue(m.Values.All(x => x.Snapshot.Result.IsOver));
     }
 
+    // ほかの人の手札は伏せられたまま
     [Test]
     public void OtherHands_StayHidden()
     {
@@ -147,6 +156,7 @@ public class SecretTableTests
     }
 
     [Test]
+    // 途中で抜けると CPU が席を代わり、抜けた人は最下位
     public void LeavingMidGame_HandsTheSeatToTheCpu_AndTheLeaverIsLast()
     {
         var p = StartedTable(3, "a", "b", "c");
@@ -165,6 +175,7 @@ public class SecretTableTests
     }
 
     [Test]
+    // 全員抜けると CPU だけで最後まで進む
     public void EveryoneLeaving_FinishesTheGameWithCpus()
     {
         var p = StartedTable(2);
@@ -174,6 +185,7 @@ public class SecretTableTests
     }
 
     [Test]
+    // 壊れた手は断る
     public void GarbageMove_IsRejected()
     {
         var p = StartedTable(2);

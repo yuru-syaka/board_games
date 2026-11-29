@@ -25,12 +25,14 @@ namespace BoardGames.GhostSecret
         /// <summary>手放すと脱落する。</summary>
         public const int Secret = 8;
 
+        // 数字の種類の数
         public const int Kinds = 9;
     }
 
     /// <summary>決まった数。</summary>
     public static class SecretLogic
     {
+        // 遊べる人数（2〜4 人）とカードの枚数
         public const int MinPlayers = 2;
         public const int MaxPlayers = 4;
         public const int CardCount = 18;
@@ -39,6 +41,7 @@ namespace BoardGames.GhostSecret
         /// <summary>この数のラウンドで決着しなければ、かけらの多い人の勝ち。</summary>
         public const int MaxRounds = 30;
 
+        // 遊べる人数か
         public static bool IsValidPlayerCount(int n) => n >= MinPlayers && n <= MaxPlayers;
 
         /// <summary>勝つのに必要な「秘密のかけら」の数(2 人 4 個、3〜4 人 3 個)。</summary>
@@ -48,6 +51,7 @@ namespace BoardGames.GhostSecret
     /// <summary>カードの表。カード ID は 0..17 で、数字の小さい順に並ぶ。</summary>
     public static class SecretCards
     {
+        // 数字ごとの枚数、名前、効果の文
         static readonly int[] CountByKind = { 1, 5, 2, 2, 2, 2, 2, 1, 1 };
         static readonly string[] Names = { "ノロイ", "ササヤキ", "ウラナイ", "ウワサ", "クラベ", "カクレ", "フキトバシ", "アカリ", "ヒミツ" };
         static readonly string[] Effects =
@@ -63,6 +67,7 @@ namespace BoardGames.GhostSecret
             "出したり捨てさせられたりして手放すと、脱落する。",
         };
 
+        // カード番号から数字を引く表（数字の小さい順に並べる）
         static readonly int[] KindOfCard = BuildKinds();
 
         static int[] BuildKinds()
@@ -73,6 +78,7 @@ namespace BoardGames.GhostSecret
             return kinds.ToArray();
         }
 
+        // カードの枚数
         public static int Count => KindOfCard.Length;
 
         /// <summary>カードの数字(種類)。</summary>
@@ -82,11 +88,13 @@ namespace BoardGames.GhostSecret
             return KindOfCard[card];
         }
 
+        // カードの番号として正しいか
         public static bool IsCard(int card) => card >= 0 && card < KindOfCard.Length;
 
         /// <summary>その数字のカードの枚数。</summary>
         public static int CountOf(int value) => CountByKind[value];
 
+        // 数字の名前と効果の文
         public static string NameOf(int value) => Names[value];
 
         public static string EffectOf(int value) => Effects[value];

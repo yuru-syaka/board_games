@@ -9,15 +9,18 @@ namespace BoardGames.BattleLine
     /// </summary>
     public sealed class MatchSnapshot
     {
+        // 見えている局面、結果、終わった理由
         public BattleLinePlayerView View { get; }
         public GameResult Result { get; }
         public EndReason EndReason { get; }
 
+        // 見えている局面の値をそのまま見せる近道
         public int Viewer => View.Viewer;
         public int CurrentPlayer => View.CurrentPlayer;
         public TurnPhase Phase => View.Phase;
         public int Step => View.Step;
         public BattleLineMove? LastMove => View.LastMove;
+        // 新しい対局の最初の局面か
         public bool IsNewGame => Step == 0;
 
         public MatchSnapshot(BattleLinePlayerView view, GameResult result, EndReason endReason)
@@ -27,6 +30,7 @@ namespace BoardGames.BattleLine
             EndReason = endReason;
         }
 
+        // 終わっていれば相手の手札も明かす
         public static MatchSnapshot For(BattleLineState state, int viewer) =>
             new MatchSnapshot(BattleLinePlayerView.Create(state, viewer, state.Result.IsOver), state.Result, state.EndReason);
     }

@@ -7,8 +7,10 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostTrend.Online
 {
+    // 通信メッセージの種類
     public enum NetMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
         /// <summary>サーバー → 画面: 局面(その席の視点に伏せ済み)。</summary>
         Snapshot,
@@ -31,14 +33,19 @@ namespace BoardGames.GhostTrend.Online
     /// </summary>
     public static class TrendNetProtocol
     {
+        // メッセージの形の版（形を変えたら上げる）
         public const int Version = 1;
+        // 局面のメッセージの区切りの数
         const int SnapshotFields = 21;
 
+        // 先頭の 1 文字と版から、メッセージの種類を見分ける
         public static NetMessageKind KindOf(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length < 3 || message[1] != '|') return NetMessageKind.Invalid;
+            // 「|」で区切り、版が合うか確かめる
             var parts = message.Split('|');
             if (parts.Length < 2 || parts[1] != Version.ToString(CultureInfo.InvariantCulture)) return NetMessageKind.Invalid;
+            // 先頭の 1 文字が種類（S=局面、M=手、R=再戦）
             switch (message[0])
             {
                 case 'S': return NetMessageKind.Snapshot;
@@ -50,10 +57,12 @@ namespace BoardGames.GhostTrend.Online
 
         // ---------- Snapshot ----------
 
+        // 局面を「|」区切りの文字にする
         public static string EncodeSnapshot(MatchSnapshot snapshot)
         {
             var v = snapshot.View;
             var sb = new StringBuilder(1024);
+            // 数の値、所持金、手札、買った絵、出された枚数、価値、競り、精算、出来事を順に並べる
             sb.Append("S|").Append(Version)
                 .Append('|').Append(v.Viewer)
                 .Append('|').Append(v.PlayerCount)
@@ -77,9 +86,11 @@ namespace BoardGames.GhostTrend.Online
             return sb.ToString();
         }
 
+        // 局面の文字を読み、値の範囲を確かめながら局面に戻す（おかしければ false）
         public static bool TryDecodeSnapshot(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
+            // 読み取り中の例外は「形がおかしい」として扱う
             try
             {
                 return TryDecodeSnapshotCore(message, out snapshot);
@@ -92,6 +103,7 @@ namespace BoardGames.GhostTrend.Online
             }
         }
 
+        // 局面の文字を読む本体（形がおかしければ false）
         static bool TryDecodeSnapshotCore(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
@@ -106,9 +118,11 @@ namespace BoardGames.GhostTrend.Online
             if (ply < 0 || round < 0 || round > TrendLogic.Rounds || deck < 0 || auctionCount < 0) return false;
             if (!Enum.IsDefined(typeof(TrendPhase), phase) || !Enum.IsDefined(typeof(GameStatus), status)) return false;
 
+            // 所持金、手札の枚数、自分の手札（枚数が合っているか）を読む
             if (!Ints(p[12], ',', out var money) || money.Length != n) return false;
             if (!Ints(p[13], ',', out var handCounts) || handCounts.Length != n || handCounts.Any(c => c < 0)) return false;
             if (!Ints(p[14], ',', out var hand) || !hand.All(TrendCards.IsValid) || hand.Length != handCounts[viewer]) return false;
+            // 席ごとの買った絵、画家ごとの枚数、ラウンドごとの価値を読む
             var boughtParts = p[15].Split(';');
             if (boughtParts.Length != n) return false;
             var bought = new int[n][];
@@ -122,8 +136,10 @@ namespace BoardGames.GhostTrend.Online
                 if (!Ints(valueParts[r], ',', out values[r]) || values[r].Length != TrendCards.ArtistCount) return false;
 
             AuctionInfo auction = null;
+            // 進行中の競り（「-」ならなし）
             if (p[18] != "-" && !TryDecodeAuction(p[18], n, out auction)) return false;
 
+            // ラウンドごとの精算を読む
             var summaries = new List<RoundSummary>();
             if (p[19].Length > 0)
                 foreach (var s in p[19].Split(';'))
@@ -132,6 +148,7 @@ namespace BoardGames.GhostTrend.Online
                     summaries.Add(summary);
                 }
 
+            // 出来事の一覧を読む
             var events = new List<TrendEvent>();
             if (p[20].Length > 0)
                 foreach (var e in p[20].Split(';'))
@@ -141,6 +158,7 @@ namespace BoardGames.GhostTrend.Online
                 }
 
             GameResult result;
+            // 結果（勝ち・引き分け・続いている）を戻す
             switch ((GameStatus)status)
             {
                 case GameStatus.Win:
@@ -155,12 +173,14 @@ namespace BoardGames.GhostTrend.Online
                     break;
             }
 
+            // 見えている局面を組み立てる
             var view = new TrendPlayerView(viewer, n, hand, handCounts, money, bought, deck, round, counts, values, (TrendPhase)phase,
                 current, auction, auctionCount, ply, events, summaries, result);
             snapshot = new MatchSnapshot(view);
             return true;
         }
 
+        // 競りを「番号,出品者,…,カード,降りた人,入札額,順番」にする
         static string EncodeAuction(AuctionInfo a)
         {
             if (a == null) return "-";
@@ -172,6 +192,7 @@ namespace BoardGames.GhostTrend.Online
                 Join(a.Order, '/'));
         }
 
+        // 競りを読む（人数や値の範囲も確かめる）
         static bool TryDecodeAuction(string body, int n, out AuctionInfo auction)
         {
             auction = null;
@@ -194,10 +215,12 @@ namespace BoardGames.GhostTrend.Online
             return true;
         }
 
+        // 精算を「ラウンド:枚数:順位:売値:売上」にする
         static string EncodeSummary(RoundSummary s) =>
             string.Join(":", s.Round.ToString(CultureInfo.InvariantCulture), Join(s.Counts, '/'), Join(s.Ranks, '/'),
                 Join(s.CardValues, '/'), Join(s.Payouts, '/'));
 
+        // 精算を読む
         static bool TryDecodeSummary(string body, int n, out RoundSummary summary)
         {
             summary = null;
@@ -212,9 +235,11 @@ namespace BoardGames.GhostTrend.Online
             return true;
         }
 
+        // 出来事を「番号,種類,席,カード,数,数」にする
         static string EncodeEvent(TrendEvent e) =>
             string.Join(",", e.Seq, (int)e.Kind, e.Player, e.Card, e.Card2, e.Amount, e.Other, e.AuctionNo);
 
+        // 出来事を読む（種類・席・カードの範囲も確かめる）
         static bool TryDecodeEvent(string body, out TrendEvent ev)
         {
             ev = default;
@@ -227,9 +252,11 @@ namespace BoardGames.GhostTrend.Online
 
         // ---------- Move ----------
 
+        // 手を文字にする
         public static string EncodeMove(TrendMove m) =>
             $"M|{Version}|{(int)m.Kind},{m.Card.ToString(CultureInfo.InvariantCulture)},{m.Amount.ToString(CultureInfo.InvariantCulture)}";
 
+        // 手の文字を読む（形がおかしければ false）
         public static bool TryDecodeMove(string message, out TrendMove move)
         {
             move = default;
@@ -243,13 +270,16 @@ namespace BoardGames.GhostTrend.Online
 
         // ---------- Rematch ----------
 
+        // 再戦の希望の文字
         public static string EncodeRematch() => $"R|{Version}";
 
         // ---------- 内部 ----------
 
+        // 数の並びを区切り文字でつなぐ
         static string Join(IEnumerable<int> values, char sep) =>
             string.Join(sep.ToString(), values.Select(x => x.ToString(CultureInfo.InvariantCulture)));
 
+        // 区切り文字で並んだ数を読む（空なら長さ 0）
         static bool Ints(string s, char sep, out int[] values)
         {
             if (s.Length == 0)
@@ -264,9 +294,11 @@ namespace BoardGames.GhostTrend.Online
             return true;
         }
 
+        // 数字を読む（マイナスも読む）
         static bool Int(string s, out int value) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+        // 席の番号として正しいか
         static bool IsPlayer(int p, int n) => p >= 0 && p < n;
     }
 }

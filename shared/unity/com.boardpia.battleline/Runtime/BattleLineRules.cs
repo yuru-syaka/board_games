@@ -4,13 +4,16 @@ using BoardGames.Core;
 
 namespace BoardGames.BattleLine
 {
+    // バトルラインと同じジャンルのルール（9 本のフラッグに 3 枚の隊列を並べ、役の強さで取り合う）
     public sealed class BattleLineRules : IGameRules<BattleLineState, BattleLineMove>
     {
+        // 勝つのに必要なフラッグの数（5 本、または隣り合う 3 本）。偵察で引く枚数と戻す枚数
         public const int FlagsToWin = 5;
         public const int AdjacentToWin = 3;
         public const int ScoutDraws = 3;
         public const int ScoutReturns = 2;
 
+        // 手番の人の合法手（終わっていれば空）
         public IReadOnlyList<BattleLineMove> GetLegalMoves(BattleLineState state)
         {
             if (state.Result.IsOver) return Array.Empty<BattleLineMove>();
@@ -20,6 +23,7 @@ namespace BoardGames.BattleLine
                 state.TacticsPlayed(me), state.TacticsPlayed(1 - me), state.LeaderPlayed(me));
         }
 
+        // 合法手の一覧に入っていれば合法
         public bool IsLegal(BattleLineState state, BattleLineMove move)
         {
             foreach (var m in GetLegalMoves(state))
@@ -27,12 +31,14 @@ namespace BoardGames.BattleLine
             return false;
         }
 
+        // 結果は局面が持っている
         public GameResult GetResult(BattleLineState state) => state.Result;
 
         public BattleLineState ApplyMove(BattleLineState state, BattleLineMove move)
         {
             if (!IsLegal(state, move)) throw new ArgumentException($"Illegal move: {move}");
 
+            // 局面を写してから書き換える
             var s = state.Clone();
             int me = s.CurrentPlayer;
             var hand = s.Hand(me);
@@ -42,6 +48,7 @@ namespace BoardGames.BattleLine
 
             switch (move.Kind)
             {
+                // 置く: 隊列に入れるか、環境戦術ならフラッグに置く
                 case MoveKind.Place:
                 {
                     hand.Remove(move.Card);
@@ -51,11 +58,13 @@ namespace BoardGames.BattleLine
                     if (Card.IsTactic(move.Card)) UseTactic(s, me, move.Card);
                     break;
                 }
+                // 偵察: 使って捨て、山札から引く段階へ
                 case MoveKind.Scout:
                     hand.Remove(move.Card);
                     UseTactic(s, me, move.Card);
                     s.DiscardPile.Add(move.Card);
                     break;
+                // 再配置: 自分のカードをほかのフラッグへ移すか捨てる（泥沼を動かしたら多すぎるカードを捨てる）
                 case MoveKind.Redeploy:
                 {
                     hand.Remove(move.Card);
@@ -69,6 +78,7 @@ namespace BoardGames.BattleLine
                     if (move.Target == Card.Mud) TrimAfterMud(s, from);
                     break;
                 }
+                // 脱走: 相手のカードを捨てる
                 case MoveKind.Deserter:
                 {
                     hand.Remove(move.Card);
@@ -80,6 +90,7 @@ namespace BoardGames.BattleLine
                     if (move.Target == Card.Mud) TrimAfterMud(s, from);
                     break;
                 }
+                // 裏切り: 相手の部隊カードを自分の隊列へ移す
                 case MoveKind.Traitor:
                     hand.Remove(move.Card);
                     UseTactic(s, me, move.Card);
@@ -89,6 +100,7 @@ namespace BoardGames.BattleLine
                     break;
                 case MoveKind.Pass:
                     break;
+                // 引く: 山札の一番上を手札へ（偵察中なら次の引く・戻すへ）
                 case MoveKind.Draw:
                 {
                     var deck = s.Deck(move.Deck);
@@ -98,6 +110,7 @@ namespace BoardGames.BattleLine
                     else EndTurn(s);
                     return s;
                 }
+                // 偵察で戻す: 手札のカードを山札の上へ
                 case MoveKind.ScoutReturn:
                     hand.Remove(move.Card);
                     s.Deck(Card.DeckOf(move.Card)).Add(move.Card);
@@ -113,6 +126,7 @@ namespace BoardGames.BattleLine
                 if (!f.IsClaimed && BattleLineLogic.CanClaim(s.Flags, s.Discard, me, f.Index))
                     s.FlagAt(f.Index).SetClaimer(me);
 
+            // 5 本または隣り合う 3 本なら勝ち
             var reason = BattleLineLogic.WinReason(s.Flags, me);
             if (reason != EndReason.None)
             {
@@ -120,6 +134,7 @@ namespace BoardGames.BattleLine
                 s.EndReason = reason;
                 return s;
             }
+            // 両者が続けてパスしたら、確保の数で勝ち負けを決める
             if (s.ConsecutivePasses >= 2)
             {
                 int mine = s.ClaimedCount(me), theirs = s.ClaimedCount(1 - me);
@@ -128,6 +143,7 @@ namespace BoardGames.BattleLine
                 return s;
             }
 
+            // 次の段階: 偵察なら引く段階、パスか山札がないなら手番の終わり、それ以外は引く段階
             int decks = s.DeckCount(DeckKind.Troop) + s.DeckCount(DeckKind.Tactics);
             if (move.Kind == MoveKind.Scout)
             {
@@ -145,12 +161,14 @@ namespace BoardGames.BattleLine
             return s;
         }
 
+        // 使った戦術の数を数え、リーダーなら出したことを覚える
         static void UseTactic(BattleLineState s, int player, int card)
         {
             s.AddTacticPlayed(player);
             if (Card.KindOf(card) == TacticKind.Leader) s.SetLeaderPlayed(player, true);
         }
 
+        // 偵察で 1 枚引いた: 引き終えたら戻す段階へ
         static void AfterScoutDraw(BattleLineState s)
         {
             s.PendingCount--;
@@ -161,6 +179,7 @@ namespace BoardGames.BattleLine
             if (s.PendingCount <= 0) EndTurn(s);
         }
 
+        // 手番を相手に渡す
         static void EndTurn(BattleLineState s)
         {
             s.CurrentPlayer = 1 - s.CurrentPlayer;
@@ -190,6 +209,7 @@ namespace BoardGames.BattleLine
         /// </summary>
         static void UpdateCompletion(BattleLineState s, int mover)
         {
+            // 確保されていないフラッグで、相手の隊列を先に見る（同時なら相手が先）
             foreach (var f in s.Flags)
             {
                 if (f.IsClaimed) continue;
@@ -205,10 +225,12 @@ namespace BoardGames.BattleLine
     /// <summary>完全な局面とプレイヤー視点の両方から使う、合法手・確保・勝敗の判定。</summary>
     public static class BattleLineLogic
     {
+        // 今の段階で指せる行動の一覧
         public static List<BattleLineMove> GenerateMoves(IReadOnlyList<Flag> flags, IReadOnlyList<int> hand, int player,
             TurnPhase phase, int troopDeck, int tacticsDeck, int myTactics, int opponentTactics, bool leaderPlayed)
         {
             var moves = new List<BattleLineMove>();
+            // 引く段階なら引ける山札、戻す段階なら手札のどれか
             switch (phase)
             {
                 case TurnPhase.Draw:
@@ -221,10 +243,12 @@ namespace BoardGames.BattleLine
                     return moves;
             }
 
+            // 戦術は、相手より多く使っていないときだけ出せる
             int opp = 1 - player;
             bool canTactic = myTactics <= opponentTactics;
             bool troopPlayable = false;
 
+            // 手札のカードごとに、出せる行動を集める
             foreach (int card in hand)
             {
                 if (Card.IsTroop(card))
@@ -239,6 +263,7 @@ namespace BoardGames.BattleLine
                 }
                 if (!canTactic) continue;
 
+                // 戦術の種類ごとに、出せる場所を集める
                 switch (Card.KindOf(card))
                 {
                     case TacticKind.Leader:
@@ -295,6 +320,7 @@ namespace BoardGames.BattleLine
                 }
             }
 
+            // 部隊カードを置けなければパスもできる
             if (!troopPlayable) moves.Add(BattleLineMove.Pass);
             return moves;
         }
@@ -330,6 +356,7 @@ namespace BoardGames.BattleLine
             int opp = 1 - player;
             var mine = flag.Rank(player);
 
+            // 両者とも完成していれば、強い方（同じなら先に完成した方）
             if (flag.IsComplete(opp))
             {
                 var theirs = flag.Rank(opp);
@@ -343,6 +370,7 @@ namespace BoardGames.BattleLine
             return best.Score <= mine.Score;
         }
 
+        // player が勝ちの条件を満たしているか（隣り合う 3 本・合計 5 本）
         public static EndReason WinReason(IReadOnlyList<Flag> flags, int player)
         {
             int run = 0, total = 0;

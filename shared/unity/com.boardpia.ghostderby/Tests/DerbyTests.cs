@@ -6,10 +6,12 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostDerby.Tests
 {
+    // ゴースト・ダービーのルール・CPU・通信のテスト
     public class DerbyTests
     {
         readonly DerbyRules _rules = new DerbyRules();
 
+        // CPU だけで最後まで指す（1 手ごとに onEach を呼ぶ）
         DerbyState PlayOut(int players, int seed, Action<DerbyState> onEach = null)
         {
             var s = DerbySetup.Create(players, seed);
@@ -27,6 +29,7 @@ namespace BoardGames.GhostDerby.Tests
             return s;
         }
 
+        // 全員が先賭けを済ませて、いたずらの段階まで進める
         DerbyState ToTrickPhase(int players, int seed, int runner = 0, int amount = 1)
         {
             var s = DerbySetup.Create(players, seed);
@@ -34,6 +37,7 @@ namespace BoardGames.GhostDerby.Tests
             return s;
         }
 
+        // 最初にコインと手札を配り、配当を全部おばけに配る
         [Test]
         public void Setup_DealsCoinsHandsAndAllOdds([Values(2, 3, 4, 5)] int players)
         {
@@ -45,6 +49,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.AreEqual(30 - players * 3, s.DrawPile.Count);
         }
 
+        // 走る札は、低い配当ほど安定し、高い配当ほど遅いか当たりはずれが大きい
         [Test]
         public void Steps_LowOddsAreSteadyAndHighOddsAreSlowerOrSwingy()
         {
@@ -59,6 +64,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.AreEqual(2, Enumerable.Range(0, 5).Count(i => DerbyCards.Steps(8, i) == 0), "8倍は休みが 2 枚");
         }
 
+        // コインが同じなら、1 着を当てた回数で順位を決める
         [Test]
         public void Ranking_BreaksCoinTiesByHits()
         {
@@ -69,6 +75,7 @@ namespace BoardGames.GhostDerby.Tests
             CollectionAssert.AreEqual(new[] { 1, 0, 2 }, DerbyRules.Ranking(s));
         }
 
+        // 先賭けの額は範囲とコインの枚数で限られる
         [Test]
         public void Bet_IsLimitedByRangeAndCoins()
         {
@@ -81,6 +88,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.IsFalse(_rules.IsLegal(s, DerbyMove.Bet(0, 3)));
         }
 
+        // 賭けは全員が決めるまで伏せる
         [Test]
         public void Bets_AreHiddenUntilEveryoneDecided()
         {
@@ -100,6 +108,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.AreEqual(5, s.Events.Count(e => e.Kind == EventKind.BetShown && e.Player == 0) * 5);
         }
 
+        // 見えている局面では、山札・手札・いたずら札の相手が伏せられる
         [Test]
         public void View_HidesDeckHandsAndTrickTargets()
         {
@@ -116,6 +125,7 @@ namespace BoardGames.GhostDerby.Tests
             CollectionAssert.AreEqual(s.Players[1].Hand, v.MyHand);
         }
 
+        // いたずら札は手札にあり、相手の選び方が正しいときだけ出せる
         [Test]
         public void Trick_RequiresCardInHandAndCorrectTarget()
         {
@@ -132,6 +142,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.IsTrue(_rules.IsLegal(s, DerbyMove.Trick(dash, 5)));
         }
 
+        // 1 着は配当ぶん払い戻し、2 着は賭け金を返し、ほかは没収
         [Test]
         public void Payout_FirstPaysOddsSecondRefundsOthersLose()
         {
@@ -141,6 +152,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.AreEqual(0, DerbyRules.Payout(-1, 0, 0, 1, 2));
         }
 
+        // 追い賭けの配当は今の順位で決まる
         [Test]
         public void ChaseOdds_FollowCurrentRank()
         {
@@ -156,6 +168,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.AreEqual(3, s.RankOf(3));
         }
 
+        // 追い賭けは、先頭が線を越えたあとに 1 レース 1 回だけ
         [Test]
         public void Chase_HappensOncePerRaceAfterLeaderPassesLine([Values(2, 5)] int players)
         {
@@ -175,6 +188,7 @@ namespace BoardGames.GhostDerby.Tests
             }
         }
 
+        // そのレースの出来事だけを取り出す
         static List<DerbyEvent> EventsOfRace(DerbyState s, int race)
         {
             int start = s.Events.FindIndex(e => e.Kind == EventKind.RaceStart && e.Amount == race);
@@ -182,6 +196,7 @@ namespace BoardGames.GhostDerby.Tests
             return s.Events.Skip(start).Take(end - start + 1).ToList();
         }
 
+        // レースの始まりに、コインの少ない人を補充する
         [Test]
         public void Rescue_TopsUpLowPlayersAtRaceStart()
         {
@@ -196,6 +211,7 @@ namespace BoardGames.GhostDerby.Tests
             }
         }
 
+        // 対局は 3 レースで終わり、コインの計算が合う
         [Test]
         public void FullGames_EndAfterThreeRacesWithConsistentCoins([Values(2, 3, 4, 5)] int players)
         {
@@ -226,6 +242,7 @@ namespace BoardGames.GhostDerby.Tests
             }
         }
 
+        // 種と手が同じなら同じ対局になる
         [Test]
         public void SameSeedAndMoves_GiveSameGame()
         {
@@ -239,6 +256,7 @@ namespace BoardGames.GhostDerby.Tests
 
         // ---------- 通信 ----------
 
+        // 局面を文字にして戻すと同じになり、伏せた情報がもれない
         [Test]
         public void Snapshot_RoundTripsWithoutLeaks([Values(2, 3, 5)] int players)
         {
@@ -257,6 +275,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.Greater(checks, players * 10);
         }
 
+        // ほかの人の公開前の賭けが入った局面は受け付けない
         [Test]
         public void Snapshot_RejectsAnotherPlayersHiddenBet()
         {
@@ -274,6 +293,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.IsFalse(DerbyNetProtocol.TryDecodeSnapshot(string.Join("|", parts), out _));
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -286,6 +306,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.IsFalse(DerbyNetProtocol.TryDecodeMove("M|1|0|0", out _));
         }
 
+        // CPU が代わっても対局が終わる
         [Test]
         public void Table_TakeoverFinishesTheGame([Values(2, 5)] int players)
         {
@@ -296,6 +317,7 @@ namespace BoardGames.GhostDerby.Tests
             Assert.AreEqual(players, table.Ranks.Distinct().Count(), "CPU に代わった順に順位がつく");
         }
 
+        // 違う席の手や不正な手は断る
         [Test]
         public void Table_RejectsWrongSeatAndIllegalMove()
         {

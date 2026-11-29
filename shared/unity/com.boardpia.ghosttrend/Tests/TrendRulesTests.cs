@@ -5,10 +5,12 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostTrend.Tests
 {
+    // ゴースト・トレンドのルールのテスト
     public class TrendRulesTests
     {
         readonly TrendRules _rules = new TrendRules();
 
+        // 画家と競りの種類からカードを探す近道
         static int C(int artist, AuctionType type, int nth = 0) => TrendCards.Find(artist, type, nth);
 
         /// <summary>3 人の局面。p0 の手札を指定し、ほかの 2 人には適当なカードを持たせる。</summary>
@@ -20,6 +22,7 @@ namespace BoardGames.GhostTrend.Tests
             return TrendSetup.CreateCustom(new[] { hand0, hand1, hand2 }, money, current, round, counts, values, bought);
         }
 
+        // 手を順に指す
         TrendState Apply(TrendState s, params TrendMove[] moves)
         {
             foreach (var m in moves) s = _rules.ApplyMove(s, m);
@@ -28,6 +31,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- カードと準備 ----------
 
+        // カードは 70 枚で、画家ごとに枚数が増えていく
         [Test]
         public void Cards_Has70CardsWithIncreasingCounts()
         {
@@ -37,6 +41,7 @@ namespace BoardGames.GhostTrend.Tests
                 Assert.IsTrue(TrendCards.AllCards().Any(c => TrendCards.ArtistOf(c) == a && TrendCards.TypeOf(c) == AuctionType.Double));
         }
 
+        // 配る枚数の表が人数に合っている
         [TestCase(3, 10, 6, 6, 0)]
         [TestCase(4, 9, 4, 4, 0)]
         [TestCase(5, 8, 3, 3, 0)]
@@ -46,6 +51,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.LessOrEqual(n * (r0 + r1 + r2 + r3), TrendCards.Count, "山札が足りる");
         }
 
+        // 最初のラウンドを配り、先手から始まる
         [Test]
         public void Setup_DealsFirstRoundAndStartsWithFirstPlayer()
         {
@@ -60,6 +66,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsFalse(s.Result.IsOver);
         }
 
+        // ランダムな始め方でも、山札はシャッフルされ正しい
         [Test]
         public void CreateRandom_IsShuffledAndValid()
         {
@@ -68,6 +75,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsTrue(s.Hands.All(h => h.Count == 10));
         }
 
+        // 画家の順位: 同数なら番号の小さい方が上、0 枚は順位なし
         [Test]
         public void RankArtists_TiesGoToLowerNumber_AndZeroIsUnranked()
         {
@@ -78,6 +86,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- 公開競り ----------
 
+        // 公開競りで出品者が落札したら、銀行に払う
         [Test]
         public void Open_AuctioneerWinsOwnAuction_PaysBank()
         {
@@ -95,6 +104,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(15, sold.Amount);
         }
 
+        // 公開競りでほかの人が落札したら、出品者に払う
         [Test]
         public void Open_OtherPlayerWins_PaysAuctioneer()
         {
@@ -105,6 +115,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { card }, s.Bought[1]);
         }
 
+        // 公開競りは、最高額の人に戻るまで続く
         [Test]
         public void Open_BiddingWarContinuesAroundUntilHighBidderComesBack()
         {
@@ -117,6 +128,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(107, s.Money[0]);
         }
 
+        // 公開競りで全員降りたら、出品者がただで引き取る
         [Test]
         public void Open_EveryonePasses_AuctioneerGetsItFree()
         {
@@ -127,6 +139,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { card }, s.Bought[0]);
         }
 
+        // 値は最高額より高く、所持金以下でないといけない
         [Test]
         public void Bid_MustExceedHighBidAndNotExceedMoney()
         {
@@ -142,6 +155,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- 一巡競り ----------
 
+        // 一巡競りは 1 人 1 回、出品者は最後
         [Test]
         public void OnceAround_EachPlayerOnce_AuctioneerLast()
         {
@@ -154,6 +168,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { card }, s.Bought[2]);
         }
 
+        // 一巡競りで全員降りたら、出品者がただで引き取る
         [Test]
         public void OnceAround_AllPass_AuctioneerGetsItFree()
         {
@@ -166,6 +181,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- 入札 ----------
 
+        // 入札は最高額の勝ち、同額なら出品者に近い人
         [Test]
         public void Sealed_HighestWins_TieGoesToClosestToAuctioneer()
         {
@@ -177,6 +193,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { card }, s.Bought[1]);
         }
 
+        // 入札で同額なら出品者の勝ち
         [Test]
         public void Sealed_AuctioneerWinsTies()
         {
@@ -187,6 +204,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { card }, s.Bought[0]);
         }
 
+        // 入札額は決着まで、ほかの人には見えない
         [Test]
         public void Sealed_BidsAreHiddenFromOthersUntilResolved()
         {
@@ -205,6 +223,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- 指値 ----------
 
+        // 指値は最初に買うと言った人が買う
         [Test]
         public void Fixed_FirstToAcceptBuys()
         {
@@ -219,6 +238,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { card }, s.Bought[2]);
         }
 
+        // 指値でだれも買わなければ、出品者が銀行から買う
         [Test]
         public void Fixed_NobodyAccepts_AuctioneerBuysFromBank()
         {
@@ -229,6 +249,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { card }, s.Bought[0]);
         }
 
+        // 指値の値段は自分の所持金まで、買えるのは買う人の所持金まで
         [Test]
         public void Fixed_PriceLimitedByOwnMoney_AcceptLimitedByBuyerMoney()
         {
@@ -242,6 +263,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- ダブル ----------
 
+        // ダブルに出品者が 2 枚目を添えたら、そのカードの競りの種類になる
         [Test]
         public void Double_AuctioneerAddsSecondCard_UsesItsAuctionType()
         {
@@ -259,6 +281,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { 130, 70, 100 }, s.Money);
         }
 
+        // ダブルにほかの人が添えたら、その人が出品者になる
         [Test]
         public void Double_AnotherPlayerAdds_BecomesAuctioneer()
         {
@@ -275,6 +298,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(2, s.CurrentPlayer, "次は新しい出品者 p1 の左隣");
         }
 
+        // ダブルにだれも添えなければ、最初の人がただで引き取る
         [Test]
         public void Double_NobodyAdds_OriginatorGetsItFree()
         {
@@ -286,6 +310,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(1, s.CurrentPlayer);
         }
 
+        // ダブルやほかの画家のカードは添えられない
         [Test]
         public void Double_CannotAddDoubleOrOtherArtist()
         {
@@ -298,6 +323,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- ラウンドの終わり ----------
 
+        // 5 枚目が出たら競りをせずにラウンドが終わり、精算する
         [Test]
         public void FifthCard_EndsRoundWithoutAuction_AndPaysOut()
         {
@@ -326,6 +352,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsFalse(s.Events.Any(e => e.Kind == EventKind.Sold), "5 枚目は競りにかけない");
         }
 
+        // 売値は積み重なった価値だが、このラウンドに順位に入った画家だけ
         [Test]
         public void Payout_UsesCumulativeValues_OnlyIfRankedThisRound()
         {
@@ -349,6 +376,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { 0, 50, 20 }, sum.Payouts);
         }
 
+        // ダブルの 2 枚目が 5 枚目ならラウンドが終わる
         [Test]
         public void SecondCardOfDoubleBeingFifth_EndsRound()
         {
@@ -360,6 +388,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsFalse(s.Events.Any(e => e.Kind == EventKind.Sold));
         }
 
+        // 手札のない人は飛ばし、全員の手札がなくなったらラウンドが終わる
         [Test]
         public void PlayersWithoutCards_AreSkipped_AndEmptyHandsEndTheRound()
         {
@@ -377,6 +406,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- 勝敗 ----------
 
+        // 最後のラウンドで終局し、お金の一番多い人の勝ち
         [Test]
         public void LastRound_EndsGame_RichestWins()
         {
@@ -394,6 +424,7 @@ namespace BoardGames.GhostTrend.Tests
             CollectionAssert.AreEqual(new[] { 50, 120, 90 }, view.Money, "終局後は全員の所持金を公開");
         }
 
+        // 最後に 1 位が並んだら引き分け
         [Test]
         public void LastRound_TieForFirst_IsDraw()
         {
@@ -404,6 +435,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(GameStatus.Draw, s.Result.Status);
         }
 
+        // 見えている局面では、ほかの人の手札とお金が伏せられる
         [Test]
         public void View_HidesOthersHandsAndMoney()
         {

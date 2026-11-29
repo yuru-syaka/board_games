@@ -16,8 +16,10 @@ namespace BoardGames.BattleLine
         ScoutReturn,
     }
 
+    // 終わった理由
     public enum EndReason
     {
+        // まだ終わっていない
         None,
         /// <summary>フラッグを 5 本確保。</summary>
         FiveFlags,
@@ -33,10 +35,12 @@ namespace BoardGames.BattleLine
     /// </summary>
     public sealed class BattleLineState
     {
+        // フラッグは 9 本、手札は 7 枚、2 人
         public const int FlagCount = 9;
         public const int HandSize = 7;
         public const int Players = 2;
 
+        // フラッグ、両者の手札、2 つの山札、捨て札、使った戦術の数、リーダーを出したか
         readonly Flag[] _flags;
         readonly List<int>[] _hands;
         readonly List<int> _troopDeck;
@@ -45,6 +49,7 @@ namespace BoardGames.BattleLine
         readonly int[] _tacticsPlayed;
         readonly bool[] _leaderPlayed;
 
+        // 読み取り用の見せ方
         public IReadOnlyList<Flag> Flags => _flags;
         public IReadOnlyList<int> HandOf(int player) => _hands[player];
         public IReadOnlyList<int> TroopDeck => _troopDeck;
@@ -54,6 +59,7 @@ namespace BoardGames.BattleLine
         public int TacticsPlayed(int player) => _tacticsPlayed[player];
         public bool LeaderPlayed(int player) => _leaderPlayed[player];
 
+        // 手番の人と、手番の中の段階
         public int CurrentPlayer { get; internal set; }
         public TurnPhase Phase { get; internal set; }
         /// <summary>偵察で残っている「引く / 戻す」の枚数。</summary>
@@ -62,6 +68,7 @@ namespace BoardGames.BattleLine
         public int Turn { get; internal set; }
         /// <summary>隊列の完成順を記録するための通し番号。</summary>
         public int Seq { get; internal set; }
+        // 続けてパスした回数、結果、終わった理由
         public int ConsecutivePasses { get; internal set; }
         public GameResult Result { get; internal set; } = GameResult.Ongoing;
         public EndReason EndReason { get; internal set; }
@@ -72,6 +79,7 @@ namespace BoardGames.BattleLine
         /// <summary>行動の通し番号(画面側で「新しい対局」と「途中の局面」を区別するのに使う)。</summary>
         public int Step { get; internal set; }
 
+        // 空の局面（配る前）
         internal BattleLineState()
         {
             _flags = new Flag[FlagCount];
@@ -84,6 +92,7 @@ namespace BoardGames.BattleLine
             _leaderPlayed = new bool[Players];
         }
 
+        // 写しを作る
         BattleLineState(BattleLineState s)
         {
             _flags = new Flag[FlagCount];
@@ -109,8 +118,10 @@ namespace BoardGames.BattleLine
 
         internal BattleLineState Clone() => new BattleLineState(this);
 
+        // 山札の残り枚数
         public int DeckCount(DeckKind deck) => deck == DeckKind.Troop ? _troopDeck.Count : _tacticsDeck.Count;
 
+        // player が確保したフラッグの数
         public int ClaimedCount(int player)
         {
             int n = 0;
@@ -121,6 +132,7 @@ namespace BoardGames.BattleLine
 
         // ---------- 変更(ルール内部・局面の組み立て用) ----------
 
+        // 中身を書き換えるための入り口（ルールの中だけで使う）
         internal Flag FlagAt(int index) => _flags[index];
         internal List<int> Hand(int player) => _hands[player];
         internal List<int> Deck(DeckKind deck) => deck == DeckKind.Troop ? _troopDeck : _tacticsDeck;

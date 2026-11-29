@@ -14,17 +14,21 @@ namespace BoardGames.Server.Aws;
 /// </summary>
 public sealed class DynamoPlayerStore : IPlayerStore
 {
+    // 行の種類のキー（表示名・戦績の頭・結果へのつながりの頭）
     public const string ProfileKey = "profile";
     public const string GameKeyPrefix = "g#";
     public const string ResultKeyPrefix = "r#";
     /// <summary>対局結果の席の数の上限（多人数の部屋は 5 席。アカウントを消すとき、全部の席から ID を取り除く）。</summary>
     const int MaxResultSeats = Net.LobbyProtocol.MaxSeats;
+    // ランキング用の索引の名前
     const string RankingIndex = "ranking";
 
+    // DynamoDB のクライアントと、2 つのテーブルの名前
     readonly IAmazonDynamoDB _db;
     readonly string _playersTable;
     readonly string _resultsTable;
 
+    // クライアントとテーブルの名前を受け取る
     public DynamoPlayerStore(IAmazonDynamoDB db, string playersTable, string resultsTable)
     {
         _db = db;
@@ -38,6 +42,7 @@ public sealed class DynamoPlayerStore : IPlayerStore
 
     // ---------- 読む ----------
 
+    // 表示名と戦績を読む
     public Task<PlayerProfile> GetPlayerAsync(string userId) => LoadProfileAsync(_db, _playersTable, userId);
 
     /// <summary>表示名と戦績を読む（結果へのつながりの行は読まない: key が g# 〜 profile の範囲だけ）。</summary>
@@ -56,6 +61,7 @@ public sealed class DynamoPlayerStore : IPlayerStore
             },
             ConsistentRead = true,
         });
+        // 行の種類ごとに、表示名か戦績として読む
         string? name = null;
         var stats = new Dictionary<string, PlayerStats>();
         foreach (var item in response.Items ?? new List<Dictionary<string, AttributeValue>>())
@@ -75,6 +81,7 @@ public sealed class DynamoPlayerStore : IPlayerStore
         return new PlayerProfile(userId, name, stats);
     }
 
+    // ランキング: 索引から、そのゲームのレートの高い順に読む
     public async Task<IReadOnlyList<RankingEntry>> GetRankingAsync(string game, int size, int minRatedGames)
     {
         var rows = new List<Dictionary<string, AttributeValue>>();
@@ -101,6 +108,7 @@ public sealed class DynamoPlayerStore : IPlayerStore
             start = response.LastEvaluatedKey;
             if (start == null || start.Count == 0) break;
         }
+        // 多すぎる分を切り、表示名を付けて返す
         if (rows.Count > size) rows.RemoveRange(size, rows.Count - size);
 
         var names = await LoadNamesAsync(rows.Select(r => r["id"].S).Distinct().ToList());
@@ -112,6 +120,7 @@ public sealed class DynamoPlayerStore : IPlayerStore
     async Task<Dictionary<string, string>> LoadNamesAsync(IReadOnlyList<string> userIds)
     {
         var names = new Dictionary<string, string>();
+        // 100 件ずつ読み、読み残しは少し待ってやり直す
         foreach (var chunk in userIds.Chunk(100))
         {
             var keys = chunk.Select(id => new Dictionary<string, AttributeValue> { ["id"] = S(id), ["key"] = S(ProfileKey) }).ToList();
@@ -134,6 +143,7 @@ public sealed class DynamoPlayerStore : IPlayerStore
 
     // ---------- 書く ----------
 
+    // 表示名を書く
     public Task SetNameAsync(string userId, string name) =>
         _db.PutItemAsync(new PutItemRequest
         {
@@ -147,6 +157,7 @@ public sealed class DynamoPlayerStore : IPlayerStore
             },
         });
 
+    // アカウントのデータを消す
     public async Task DeleteAccountDataAsync(string userId)
     {
         // その人の行を全部読む（戦績・名前・結果へのつながり）
@@ -215,9 +226,11 @@ public sealed class DynamoPlayerStore : IPlayerStore
 
     // ---------- 内部 ----------
 
+    // 値を作る近道
     static AttributeValue S(string value) => new() { S = value };
     static AttributeValue N(long value) => new() { N = value.ToString(CultureInfo.InvariantCulture) };
 
+    // 数の値を読む（なければ 0）
     static int Int(Dictionary<string, AttributeValue> item, string name) =>
         item.TryGetValue(name, out var v) && v.N != null ? int.Parse(v.N, CultureInfo.InvariantCulture) : 0;
 }

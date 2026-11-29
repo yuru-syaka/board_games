@@ -11,9 +11,11 @@ namespace BoardGames.GhostReversa
     /// </summary>
     public sealed class ReversaCpu : ICpuPlayer<ReversaPlayerView, ReversaMove>
     {
+        // 推測する局面の数と、勝ちの点数
         const int Samples = 8;
         const double Win = 1000.0;
 
+        // 乱数とルール
         readonly Random _rng;
         readonly ReversaRules _rules = new ReversaRules();
 
@@ -24,11 +26,13 @@ namespace BoardGames.GhostReversa
 
         public ReversaMove ChooseMove(ReversaPlayerView view)
         {
+            // 手が 1 つならそれ、捨てる段階ならランダムに選ぶ
             var moves = view.GetLegalMoves();
             if (moves.Count == 0) throw new InvalidOperationException("No legal moves for the CPU");
             if (moves.Count == 1) return moves[0];
             if (view.Phase == GamePhase.Discard) return moves[_rng.Next(moves.Count)];
 
+            // 推測した局面ごとに、すべての手の点を足していく
             var totals = new double[moves.Count];
             for (int s = 0; s < Samples; s++)
             {
@@ -36,6 +40,7 @@ namespace BoardGames.GhostReversa
                 for (int i = 0; i < moves.Count; i++) totals[i] += EvaluateMove(world, moves[i], view.Viewer);
             }
 
+            // 平均の点が一番高い手を選ぶ
             int best = 0;
             double bestScore = double.NegativeInfinity;
             for (int i = 0; i < moves.Count; i++)
@@ -53,9 +58,11 @@ namespace BoardGames.GhostReversa
         /// <summary>自分の手を指してから相手の応手まで読んだ評価(相手は自分にとって悪い手を選びやすいとみる)。</summary>
         double EvaluateMove(ReversaState world, ReversaMove move, int me)
         {
+            // 自分の手で決着すればその点
             var s1 = _rules.ApplyMove(world, move);
             if (s1.Result.IsOver) return Terminal(s1.Result, me);
 
+            // 相手の応手ごとに点を付け、最悪の点と平均を混ぜる
             var replies = _rules.GetLegalMoves(s1);
             double worst = double.PositiveInfinity, sum = 0;
             foreach (var r in replies)
@@ -68,6 +75,7 @@ namespace BoardGames.GhostReversa
             return worst * 0.7 + sum / replies.Count * 0.3;
         }
 
+        // 決着の点（勝ち・負け・引き分け）
         static double Terminal(GameResult result, int me) =>
             result.Status == GameStatus.Draw ? 0 : result.Winner == me ? Win : -Win;
 
@@ -85,6 +93,7 @@ namespace BoardGames.GhostReversa
             return 12.0 * myUp * myUp - 14.0 * oppUp * oppUp + 2.0 * myDown;
         }
 
+        // 捨てなかった色が勝てる色
         static TileKind WinningColor(TileKind discarded) => discarded == TileKind.Blue ? TileKind.Red : TileKind.Blue;
 
         /// <summary>視点と矛盾しない完全情報の局面を 1 つ作る。</summary>
@@ -100,6 +109,7 @@ namespace BoardGames.GhostReversa
             if (upRed <= ReversaBoard.PiecesPerColor - 1) candidates.Add(TileKind.Red);
             var oppDiscard = candidates.Count == 0 ? TileKind.Blue : candidates[_rng.Next(candidates.Count)];
 
+            // 相手の見えない駒の色の残りを、袋に入れてかき混ぜる
             int poolBlue = Math.Max(0, ReversaBoard.PiecesPerColor - (oppDiscard == TileKind.Blue ? 1 : 0) - upBlue);
             int poolRed = Math.Max(0, ReversaBoard.PiecesPerColor - (oppDiscard == TileKind.Red ? 1 : 0) - upRed);
             var pool = new List<TileKind>(poolBlue + poolRed);
@@ -113,6 +123,7 @@ namespace BoardGames.GhostReversa
                 pool[j] = tmp;
             }
 
+            // 盤の色が分からない駒に、袋から色を配る
             int next = 0;
             var cells = new Tile?[ReversaBoard.CellCount];
             for (int i = 0; i < cells.Length; i++)
@@ -123,6 +134,7 @@ namespace BoardGames.GhostReversa
                 cells[i] = t;
             }
 
+            // 手駒: 自分の分はそのまま、相手の分は袋の残りから配る
             var blue = new int[2];
             var red = new int[2];
             blue[me] = view.HandOf(me, TileKind.Blue);
@@ -135,6 +147,7 @@ namespace BoardGames.GhostReversa
                 else red[opp]++;
             }
 
+            // 捨てた色: 自分の分はそのまま、相手の分は推測した色
             var discards = new TileKind[2];
             discards[me] = view.DiscardOf(me);
             discards[opp] = oppDiscard;

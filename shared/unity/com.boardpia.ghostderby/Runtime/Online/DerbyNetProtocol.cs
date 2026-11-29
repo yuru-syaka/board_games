@@ -7,8 +7,10 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostDerby.Online
 {
+    // 通信メッセージの種類
     public enum NetMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
         /// <summary>サーバー → 画面: 局面(その席の視点に伏せ済み)。</summary>
         Snapshot,
@@ -30,14 +32,19 @@ namespace BoardGames.GhostDerby.Online
     /// </summary>
     public static class DerbyNetProtocol
     {
+        // メッセージの形の版（形を変えたら上げる）
         public const int Version = 1;
+        // 局面のメッセージの区切りの数
         const int SnapshotFields = 20;
 
+        // 先頭の 1 文字と版から、メッセージの種類を見分ける
         public static NetMessageKind KindOf(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length < 3 || message[1] != '|') return NetMessageKind.Invalid;
+            // 「|」で区切り、版が合うか確かめる
             var parts = message.Split('|');
             if (parts.Length < 2 || parts[1] != Version.ToString(CultureInfo.InvariantCulture)) return NetMessageKind.Invalid;
+            // 先頭の 1 文字が種類（S=局面、M=手、R=再戦）
             switch (message[0])
             {
                 case 'S': return NetMessageKind.Snapshot;
@@ -49,11 +56,13 @@ namespace BoardGames.GhostDerby.Online
 
         // ---------- Snapshot ----------
 
+        // 局面を「|」区切りの文字にする
         public static string EncodeSnapshot(MatchSnapshot snapshot)
         {
             var v = snapshot.View;
             var s = v.Masked;
             var sb = new StringBuilder(2048);
+            // 数の値、おばけごとの配当・位置・金縛り、ゴールの順、めくった札、席ごとの持ち物、出来事を順に並べる
             sb.Append("S|").Append(Version)
                 .Append('|').Append(v.Viewer)
                 .Append('|').Append(s.PlayerCount)
@@ -76,15 +85,19 @@ namespace BoardGames.GhostDerby.Online
             return sb.ToString();
         }
 
+        // 1 人ぶんの持ち物を「:」区切りにする
         static string EncodePlayer(DerbyPlayer p) =>
             string.Join(":", I(p.Coins), Join(p.Hand, '/'), I(p.BetRunner), I(p.BetAmount), I(p.ChaseRunner), I(p.ChaseAmount),
                 I(p.ChaseOdds), p.Decided ? "1" : "0", I(p.Hits));
 
+        // 出来事を「番号,種類,席,カード,数,数」にする
         static string EncodeEvent(DerbyEvent e) => string.Join(",", e.Seq, (int)e.Kind, e.Player, e.Card, e.Amount, e.Amount2);
 
+        // 局面の文字を読み、値の範囲を確かめながら局面に戻す（おかしければ false）
         public static bool TryDecodeSnapshot(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
+            // 読み取り中の例外は「形がおかしい」として扱う
             try
             {
                 return TryDecodeSnapshotCore(message, out snapshot);
@@ -97,6 +110,7 @@ namespace BoardGames.GhostDerby.Online
             }
         }
 
+        // 局面の文字を読む本体（形がおかしければ false）
         static bool TryDecodeSnapshotCore(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
@@ -119,6 +133,7 @@ namespace BoardGames.GhostDerby.Online
             if (!Ints(p[15], ',', out var finish) || finish.Length > DerbyLogic.Finishers || !finish.All(DerbyLogic.IsRunner)) return false;
             if (!Ints(p[16], ',', out var seen) || seen.Length > DerbyLogic.RunCardCount || !seen.All(DerbyCards.IsRun)) return false;
 
+            // 席ごとの持ち物を読んで、伏せ済みの局面を組み立てる
             var players = p[18].Split(';');
             if (players.Length != n) return false;
             var state = new DerbyState(n)
@@ -134,11 +149,13 @@ namespace BoardGames.GhostDerby.Online
             frozen.CopyTo(state.Frozen, 0);
             state.Finish.AddRange(finish);
             state.Seen.AddRange(seen);
+            // 山札といたずら札の山は枚数だけ届くので、中身の分からないカードで埋める
             for (int k = 0; k < deck; k++) state.Deck.Add(-1);
             for (int k = 0; k < draw; k++) state.DrawPile.Add(-1);
             for (int i = 0; i < n; i++)
                 if (!TryDecodePlayer(players[i], state.Players[i], i == viewer, state.Phase)) return false;
 
+            // 結果（勝ち・引き分け・続いている）を戻す
             switch ((GameStatus)status)
             {
                 case GameStatus.Win:
@@ -153,6 +170,7 @@ namespace BoardGames.GhostDerby.Online
                     break;
             }
 
+            // 出来事の一覧を読む
             var events = new List<DerbyEvent>();
             if (p[19].Length > 0)
                 foreach (var e in p[19].Split(';'))
@@ -165,6 +183,7 @@ namespace BoardGames.GhostDerby.Online
             return true;
         }
 
+        // 1 人ぶんの持ち物を読む（ほかの人の手札と公開前の賭けは伏せてあるはず）
         static bool TryDecodePlayer(string body, DerbyPlayer p, bool isViewer, DerbyPhase phase)
         {
             var f = body.Split(':');
@@ -196,6 +215,7 @@ namespace BoardGames.GhostDerby.Online
             return true;
         }
 
+        // 出来事を読む（種類・席・カードの範囲も確かめる）
         static bool TryDecodeEvent(string body, int n, out DerbyEvent ev)
         {
             ev = default;
@@ -213,9 +233,11 @@ namespace BoardGames.GhostDerby.Online
 
         // ---------- Move ----------
 
+        // 手を文字にする
         public static string EncodeMove(DerbyMove m) =>
             string.Format(CultureInfo.InvariantCulture, "M|{0}|{1}|{2}|{3}", Version, (int)m.Kind, m.A, m.B);
 
+        // 手の文字を読む（形がおかしければ false）
         public static bool TryDecodeMove(string message, out DerbyMove move)
         {
             move = default;
@@ -229,14 +251,18 @@ namespace BoardGames.GhostDerby.Online
 
         // ---------- Rematch ----------
 
+        // 再戦の希望の文字
         public static string EncodeRematch() => $"R|{Version}";
 
         // ---------- 内部 ----------
 
+        // 数を文字にする
         static string I(int x) => x.ToString(CultureInfo.InvariantCulture);
 
+        // 数の並びを区切り文字でつなぐ
         static string Join(IEnumerable<int> values, char sep) => string.Join(sep.ToString(), values.Select(I));
 
+        // 区切り文字で並んだ数を読む（空なら長さ 0）
         static bool Ints(string s, char sep, out int[] values)
         {
             if (s.Length == 0)
@@ -251,15 +277,18 @@ namespace BoardGames.GhostDerby.Online
             return true;
         }
 
+        // 数字を読む（マイナスも読む）
         static bool Int(string s, out int value) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+        // 「0」か「1」を読む
         static bool Bit(string s, out bool value)
         {
             value = s == "1";
             return s == "0" || s == "1";
         }
 
+        // 席の番号として正しいか
         static bool IsPlayer(int p, int n) => p >= 0 && p < n;
     }
 }

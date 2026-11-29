@@ -9,14 +9,17 @@ namespace BoardGames.GhostReversa
     /// </summary>
     public sealed class MatchSnapshot
     {
+        // 見えている局面、結果、終わった理由
         public ReversaPlayerView View { get; }
         public GameResult Result { get; }
         public EndReason EndReason { get; }
 
+        // 見えている局面の値をそのまま見せる近道
         public int Viewer => View.Viewer;
         public int CurrentPlayer => View.CurrentPlayer;
         public int Ply => View.Ply;
         public ReversaMove? LastMove => View.LastMove;
+        // 新しい対局の最初の局面か
         public bool IsNewGame => Ply == 0 && LastMove == null;
 
         public MatchSnapshot(ReversaPlayerView view, GameResult result, EndReason endReason)
@@ -26,6 +29,7 @@ namespace BoardGames.GhostReversa
             EndReason = endReason;
         }
 
+        // 終わっていれば全部明かし、対局中なら相手の情報を伏せる
         public static MatchSnapshot For(ReversaState state, int viewer)
         {
             var view = state.Result.IsOver

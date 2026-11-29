@@ -10,6 +10,7 @@ namespace BoardGames.Geister
     /// </summary>
     public static class GeisterSetup
     {
+        // 配置と先手から最初の局面を作る
         public static GeisterState Create(IReadOnlyList<GhostType> p0Layout, IReadOnlyList<GhostType> p1Layout,
             int firstPlayer)
         {
@@ -17,6 +18,7 @@ namespace BoardGames.Geister
             Validate(p1Layout);
             if (firstPlayer != 0 && firstPlayer != 1) throw new ArgumentOutOfRangeException(nameof(firstPlayer));
 
+            // 奥の列（x=1..4）と手前の列（x=1..4）に順に並べる
             var ghosts = new Ghost[GeisterBoard.GhostsPerPlayer * 2];
             for (int i = 0; i < GeisterBoard.GhostsPerPlayer; i++)
             {
@@ -41,6 +43,7 @@ namespace BoardGames.Geister
         public static GeisterState CreateRandom(Random rng) =>
             Create(RandomLayout(rng), RandomLayout(rng), rng.Next(2));
 
+        // 善玉 4・悪玉 4 をばらばらに並べた配置
         public static GhostType[] RandomLayout(Random rng)
         {
             var layout = new GhostType[GeisterBoard.GhostsPerPlayer];
@@ -54,6 +57,7 @@ namespace BoardGames.Geister
             return layout;
         }
 
+        // 配置が 8 体で、善玉 4・悪玉 4 か確かめる
         static void Validate(IReadOnlyList<GhostType> layout)
         {
             if (layout == null || layout.Count != GeisterBoard.GhostsPerPlayer)

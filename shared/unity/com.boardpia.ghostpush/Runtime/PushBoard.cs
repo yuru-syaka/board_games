@@ -7,6 +7,7 @@ namespace BoardGames.GhostPush
     /// <summary>マスの中身。おばけは持ち主と「親分」かどうかで 4 種類。</summary>
     public enum Cell
     {
+        // 空き、P0 の子分・親分、P1 の子分・親分
         Empty = 0,
         Ghost0 = 1,
         Boss0 = 2,
@@ -17,6 +18,7 @@ namespace BoardGames.GhostPush
     /// <summary>向き。dx, dy は PushBoard.Dx / Dy。y は 0 が P1 側(上)、4 が P0 側(下)。</summary>
     public enum Dir
     {
+        // 上・右・下・左
         Up = 0,
         Right = 1,
         Down = 2,
@@ -29,6 +31,7 @@ namespace BoardGames.GhostPush
     /// </summary>
     public static class PushBoard
     {
+        // 盤は 5×5、おばけは 1 人 5 体
         public const int Size = 5;
         public const int CellCount = Size * Size;
         public const int GhostsPerPlayer = 5;
@@ -39,12 +42,15 @@ namespace BoardGames.GhostPush
         /// <summary>墓穴やマスの外を表す番号。</summary>
         public const int OffBoard = -1;
 
+        // 向きごとの x・y の進み方
         static readonly int[] DxTable = { 0, 1, 0, -1 };
         static readonly int[] DyTable = { -1, 0, 1, 0 };
 
+        // 向きの進み方を引く
         public static int Dx(Dir d) => DxTable[(int)d];
         public static int Dy(Dir d) => DyTable[(int)d];
 
+        // (x, y) とマス番号の変換、盤の中か
         public static int Index(int x, int y) => y * Size + x;
         public static int X(int index) => index % Size;
         public static int Y(int index) => index / Size;
@@ -58,14 +64,17 @@ namespace BoardGames.GhostPush
             return InBounds(x, y) ? Index(x, y) : OffBoard;
         }
 
+        // 反対の向き
         public static Dir Opposite(Dir d) => (Dir)(((int)d + 2) % 4);
 
+        // おばけか、親分か
         public static bool IsGhost(Cell c) => c != Cell.Empty;
         public static bool IsBoss(Cell c) => c == Cell.Boss0 || c == Cell.Boss1;
 
         /// <summary>おばけの持ち主(空きなら -1)。</summary>
         public static int OwnerOf(Cell c) => c == Cell.Ghost0 || c == Cell.Boss0 ? 0 : c == Cell.Ghost1 || c == Cell.Boss1 ? 1 : -1;
 
+        // player の子分・親分のマスの中身
         public static Cell GhostOf(int player) => player == 0 ? Cell.Ghost0 : Cell.Ghost1;
         public static Cell BossOf(int player) => player == 0 ? Cell.Boss0 : Cell.Boss1;
 
@@ -86,10 +95,12 @@ namespace BoardGames.GhostPush
         /// </summary>
         public static bool TrySimulate(IReadOnlyList<Cell> cells, int hole, PushMove move, out PushOutcome outcome)
         {
+            // 元のマスが盤の中か確かめ、進む先を求める
             outcome = default;
             if (!IsCell(move.From)) return false;
             int to = Step(move.From, move.Dir);
 
+            // 墓穴の手: 墓穴は空いたマスにだけ動ける
             if (move.Kind == MoveKind.Hole)
             {
                 if (move.From != hole || to == OffBoard || cells[to] != Cell.Empty) return false;
@@ -98,6 +109,7 @@ namespace BoardGames.GhostPush
                 return true;
             }
 
+            // おばけの手: 動かすのは盤上のおばけ
             var mover = cells[move.From];
             if (!IsGhost(mover)) return false;
             // 自分から盤の外や墓穴へ歩くことはできない(押されて落ちるのはよい)
@@ -117,6 +129,7 @@ namespace BoardGames.GhostPush
             int fallAt = OffBoard;
             bool intoHole = false;
             int last = chain[chain.Count - 1];
+            // 列の先が盤の外か墓穴なら、列のいちばん先のおばけが落ちる
             if (cur == OffBoard || cur == hole)
             {
                 fallen = board[last];
@@ -140,6 +153,7 @@ namespace BoardGames.GhostPush
             return true;
         }
 
+        // 盤を写す
         internal static Cell[] Copy(IReadOnlyList<Cell> cells)
         {
             var a = new Cell[CellCount];
@@ -167,6 +181,7 @@ namespace BoardGames.GhostPush
     /// <summary>1 手の結果。Moved は動いたマス(押した順。墓穴の手なら墓穴の元の位置)。</summary>
     public readonly struct PushOutcome
     {
+        // 動いたあとの盤と墓穴、動いたマス
         public readonly Cell[] Cells;
         public readonly int Hole;
         public readonly int[] Moved;
@@ -174,8 +189,10 @@ namespace BoardGames.GhostPush
         public readonly Cell Fallen;
         /// <summary>落ちた先が墓穴ならそのマス、盤の外なら OffBoard。</summary>
         public readonly int FallAt;
+        // 墓穴に落ちたか
         public readonly bool IntoHole;
 
+        // 結果の値を覚える
         public PushOutcome(Cell[] cells, int hole, int[] moved, Cell fallen, int fallAt, bool intoHole)
         {
             Cells = cells;

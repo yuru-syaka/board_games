@@ -5,6 +5,7 @@ namespace BoardGames.Core
     /// </summary>
     public interface ICpuPlayer<TView, TMove>
     {
+        // 見えている状態から、次に指す手を 1 つ選ぶ
         TMove ChooseMove(TView view);
     }
 }

@@ -18,6 +18,7 @@ public class GameServerTests
     DateTimeOffset _now = new(2026, 10, 22, 12, 0, 0, TimeSpan.Zero);
 
     [SetUp]
+    // 毎回、メモリの保存先・送信先・サーバーを作り直す
     public void SetUp()
     {
         _store = new InMemoryStore();
@@ -37,10 +38,12 @@ public class GameServerTests
         return (a, b);
     }
 
+    // ブラウザの席のオンライン対局を作る
     static OnlineMatch MatchFor(FakeClient client) => new OnlineMatch(client, client.Lobby.First(l => l.Kind == LobbyMessageKind.Joined).Seat);
 
     // ---------- ロビー ----------
 
+    // ランダムマッチで 2 人が組み、対局が始まる
     [Test]
     public void QuickMatch_PairsTwoPlayersAndStartsTheGame()
     {
@@ -68,6 +71,7 @@ public class GameServerTests
         Assert.AreEqual(0, state.Ply);
     }
 
+    // 最後まで、両者が同じ局面を見る
     [Test]
     public void FullGame_BothClientsSeeTheSameStatesUntilTheEnd()
     {
@@ -96,6 +100,7 @@ public class GameServerTests
         Assert.IsTrue(mb.State.Result.IsOver);
     }
 
+    // ルームコードで作って入れ、入ったらコードは返される
     [Test]
     public void CodeRoom_CreateJoinAndCodeIsReleased()
     {
@@ -120,6 +125,7 @@ public class GameServerTests
         Assert.AreEqual(LobbyErrors.RoomNotFound, c.LastLobby!.Value.ErrorCode);
     }
 
+    // 知らないコードは「見つからない」
     [Test]
     public void Join_UnknownCode_IsRoomNotFound()
     {
@@ -128,6 +134,7 @@ public class GameServerTests
         Assert.AreEqual(LobbyErrors.RoomNotFound, a.LastLobby!.Value.ErrorCode);
     }
 
+    // 知らないゲームや壊れたメッセージは断る
     [Test]
     public void UnknownGameAndBrokenMessages_AreRejected()
     {
@@ -140,6 +147,7 @@ public class GameServerTests
         Assert.AreEqual(0, _store.MatchCount);
     }
 
+    // 合図には返事をする
     [Test]
     public void Ping_IsAnsweredWithPong()
     {
@@ -150,6 +158,7 @@ public class GameServerTests
 
     // ---------- 対局 ----------
 
+    // 不正な手・手番違いの手は、送った人にだけ局面を送り直す
     [Test]
     public void IllegalOrOutOfTurnMove_ResendsTheCurrentStateOnlyToTheSender()
     {
@@ -167,6 +176,7 @@ public class GameServerTests
         Assert.AreEqual(VanishNetProtocol.EncodeSnapshot(state), waiting.Received.Last());
     }
 
+    // ほかの書き込みが先に入ったら、手をやり直す
     [Test]
     public void Move_RetriesWhenAnotherWriteWinsTheRace()
     {
@@ -180,6 +190,7 @@ public class GameServerTests
         Assert.AreEqual(1, after.Ply);
     }
 
+    // 両者が希望すると再戦が始まる
     [Test]
     public void Rematch_StartsANewGameWhenBothAsk()
     {
@@ -206,6 +217,7 @@ public class GameServerTests
         Assert.IsFalse(ma.LocalWantsRematch || ma.OpponentWantsRematch || mb.LocalWantsRematch || mb.OpponentWantsRematch);
     }
 
+    // 対局中の再戦の希望は無視する
     [Test]
     public void Rematch_DuringAGame_IsIgnored()
     {
@@ -217,6 +229,7 @@ public class GameServerTests
 
     // ---------- 退出・切断 ----------
 
+    // 抜けると相手に知らせ、部屋を閉じる
     [Test]
     public void Leave_TellsTheOpponentAndClosesTheRoom()
     {
@@ -230,6 +243,7 @@ public class GameServerTests
         Assert.AreEqual(LobbyMessageKind.OpponentLeft, b.LastLobby!.Value.Kind);
     }
 
+    // 待っている間に切れたら、待ち行列から消える
     [Test]
     public void Disconnect_WhileWaiting_RemovesTheQueueEntry()
     {
@@ -247,6 +261,7 @@ public class GameServerTests
         Assert.IsFalse(bJoined.OpponentPresent);
     }
 
+    // 対局中に切れても部屋は残り、相手に待つよう知らせる
     [Test]
     public void Disconnect_DuringAGame_KeepsTheRoomAndTellsTheOpponentToWait()
     {
@@ -259,6 +274,7 @@ public class GameServerTests
         Assert.IsNotNull(_store.PeekMatch()!.AwaySince[1]);
     }
 
+    // 新しく探し始めたら、今の部屋から抜ける
     [Test]
     public void StartingANewSearch_LeavesTheCurrentRoom()
     {
@@ -272,6 +288,7 @@ public class GameServerTests
 
     // ---------- ルール ----------
 
+    // 同じ種なら同じ始まりになる
     [Test]
     public void SameSeed_GivesTheSameStart()
     {

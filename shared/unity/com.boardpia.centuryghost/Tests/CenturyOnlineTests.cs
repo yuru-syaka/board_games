@@ -6,6 +6,7 @@ using NUnit.Framework;
 
 namespace BoardGames.CenturyGhost.Tests
 {
+    // ゴースト・センチュリーの通信とオンライン対局のテスト
     public class CenturyOnlineTests
     {
         LoopbackTransport _hostLink;
@@ -14,6 +15,7 @@ namespace BoardGames.CenturyGhost.Tests
         OnlineMatch _guest;
 
         [SetUp]
+        // ホストとゲストをつないだ 2 つの対局を用意する
         public void SetUp()
         {
             LoopbackTransport.CreatePair(out _hostLink, out _guestLink);
@@ -21,10 +23,12 @@ namespace BoardGames.CenturyGhost.Tests
             _guest = new OnlineMatch(_guestLink, false);
         }
 
+        // たまったメッセージを届ける
         void Pump() => _hostLink.Pump();
 
         // ---------- プロトコル ----------
 
+        // 局面を文字にして戻すと同じになる
         [Test]
         public void Snapshot_RoundTrips()
         {
@@ -59,6 +63,7 @@ namespace BoardGames.CenturyGhost.Tests
                 Assert.AreEqual(a.Players[p].ToString(), b.Players[p].ToString());
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -73,6 +78,7 @@ namespace BoardGames.CenturyGhost.Tests
             }
         }
 
+        // 形のおかしいメッセージは受け付けない
         [Test]
         public void MalformedMessages_AreRejected()
         {
@@ -90,6 +96,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- 対局の進行 ----------
 
+        // 始めると、両者が同じ場を持つ
         [Test]
         public void StartNewGame_GivesBothSidesTheSameTable()
         {
@@ -103,6 +110,7 @@ namespace BoardGames.CenturyGhost.Tests
             CollectionAssert.AreEqual(_host.Snapshot.View.Table.GhostRow, _guest.Snapshot.View.Table.GhostRow);
         }
 
+        // ゲストの手はホストが指して、両者に返す
         [Test]
         public void GuestMove_IsAppliedByHostAndEchoed()
         {
@@ -116,6 +124,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(OnlineMatch.HostPlayer, _guest.Snapshot.CurrentPlayer);
         }
 
+        // 手番でないゲストの手は断る
         [Test]
         public void GuestMoveOutOfTurn_IsRejected()
         {
@@ -128,6 +137,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(0, _host.Snapshot.Ply);
         }
 
+        // ゲストの不正な手を断って、局面を送り直す
         [Test]
         public void IllegalGuestMove_IsRejectedAndResynced()
         {
@@ -139,6 +149,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(before, _guest.Snapshot.Ply);
         }
 
+        // 局面の文字に山札の並びは入らない
         [Test]
         public void Snapshots_DoNotContainDeckOrder()
         {
@@ -151,6 +162,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(CardCatalog.GhostCount - CenturyLogic.GhostRowSize, int.Parse(parts[11]));
         }
 
+        // 両者が希望すると再戦が始まる
         [Test]
         public void Rematch_StartsNewGameWhenBothAgree()
         {
@@ -169,6 +181,7 @@ namespace BoardGames.CenturyGhost.Tests
 
         // ---------- 補助 ----------
 
+        // ゲストの手番から始まる対局にする
         void StartWithGuestToMove()
         {
             for (int i = 0; i < 20; i++)
@@ -180,6 +193,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.Fail("guest never moved first");
         }
 
+        // ホストの手番から始まる対局にする
         void StartWithHostToMove()
         {
             for (int i = 0; i < 20; i++)
@@ -191,6 +205,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.Fail("host never moved first");
         }
 
+        // 最後まで指す
         void PlayToEnd()
         {
             _host.StartNewGame();

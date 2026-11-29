@@ -6,12 +6,14 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostReversa.Tests
 {
+    // ゴースト・リバーサの通信とオンライン対局のテスト
     public class ReversaOnlineTests
     {
         readonly ReversaRules _rules = new ReversaRules();
 
         // ---------- プロトコル ----------
 
+        // 1 局を通して、両者の見えている局面が文字にして戻しても同じになる
         [Test]
         public void Snapshot_RoundTrips_ForBothViewers_ThroughAWholeGame()
         {
@@ -38,6 +40,7 @@ namespace BoardGames.GhostReversa.Tests
             }
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -54,6 +57,7 @@ namespace BoardGames.GhostReversa.Tests
             }
         }
 
+        // 壊れた手のメッセージは受け付けない
         [TestCase("")]
         [TestCase("M|1|")]
         [TestCase("M|2|1,1,0,0,1")]
@@ -67,6 +71,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.IsFalse(ReversaNetProtocol.TryDecodeMove(message, out _));
         }
 
+        // 壊れた局面のメッセージは受け付けない
         [Test]
         public void BrokenSnapshots_AreRejected()
         {
@@ -79,6 +84,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.IsFalse(ReversaNetProtocol.TryDecodeSnapshot("garbage", out _));
         }
 
+        // 局面の文字に、伏せた情報がもれない
         [Test]
         public void Snapshot_DoesNotLeakHiddenInformation()
         {
@@ -105,6 +111,7 @@ namespace BoardGames.GhostReversa.Tests
 
         // ---------- OnlineMatch(ホスト権威) ----------
 
+        // ホストとゲストで 1 局通して、局面がずれない
         [Test]
         public void HostAndGuest_PlayAWholeGame_InSync()
         {
@@ -133,6 +140,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreNotEqual(TileKind.Unknown, guest.Snapshot.View.DiscardOf(0));
         }
 
+        // ゲストにはホストの伏せた情報が届かない
         [Test]
         public void GuestNeverReceivesTheHostsHiddenInformation()
         {
@@ -158,6 +166,7 @@ namespace BoardGames.GhostReversa.Tests
             }
         }
 
+        // ゲストの不正な手を、ホストが断って局面を送り直す
         [Test]
         public void HostRejectsIllegalGuestMove_AndResyncs()
         {
@@ -176,6 +185,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(plyBefore, guest.Snapshot.Ply);
         }
 
+        // 両者が希望すると再戦が始まる
         [Test]
         public void Rematch_StartsANewGame_WhenBothAsk()
         {
@@ -203,6 +213,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.IsFalse(guest.LocalWantsRematch);
         }
 
+        // サーバー対戦のゲストは、渡された席を使う
         [Test]
         public void ServerSeatGuest_UsesTheGivenSeat()
         {

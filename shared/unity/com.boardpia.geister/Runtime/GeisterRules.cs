@@ -4,14 +4,17 @@ using BoardGames.Core;
 
 namespace BoardGames.Geister
 {
+    // ガイスターと同じジャンルのルール（正体を隠したおばけを動かし、善玉を逃がすか取り合う）
     public sealed class GeisterRules : IGameRules<GeisterState, GeisterMove>
     {
+        // 指せる手の一覧（終わっていれば空）
         public IReadOnlyList<GeisterMove> GetLegalMoves(GeisterState state)
         {
             if (state.Result.IsOver) return Array.Empty<GeisterMove>();
             return GeisterBoard.GenerateMoves(state.Ghosts, state.CurrentPlayer);
         }
 
+        // 指せる手の一覧に入っていれば合法
         public bool IsLegal(GeisterState state, GeisterMove move)
         {
             foreach (var m in GetLegalMoves(state))
@@ -23,6 +26,7 @@ namespace BoardGames.Geister
         {
             if (!IsLegal(state, move)) throw new ArgumentException($"Illegal move: {move}");
 
+            // 手番の人と相手、おばけの写し、動かすおばけ
             int mover = state.CurrentPlayer;
             int opponent = 1 - mover;
             var ghosts = state.CopyGhosts();
@@ -31,6 +35,7 @@ namespace BoardGames.Geister
             GameResult result = GameResult.Ongoing;
             EndReason reason = EndReason.None;
 
+            // 脱出したら、その人の勝ち
             if (move.IsEscape)
             {
                 ghosts[moverIndex] = ghosts[moverIndex].WithStatus(GhostStatus.Escaped);
@@ -39,6 +44,7 @@ namespace BoardGames.Geister
             }
             else
             {
+                // 動いた先に相手のおばけがいれば取る
                 int target = GeisterBoard.FindAt(ghosts, move.ToX, move.ToY);
                 if (target >= 0)
                 {
@@ -47,6 +53,7 @@ namespace BoardGames.Geister
                 }
                 ghosts[moverIndex] = ghosts[moverIndex].MovedTo(move.ToX, move.ToY);
 
+                // 相手の善玉を全部取れば勝ち、相手の悪玉を全部取ってしまえば負け
                 if (GeisterBoard.Count(ghosts, opponent, GhostType.Good, GhostStatus.Captured) == GeisterBoard.GoodPerPlayer)
                 {
                     result = GameResult.WinFor(mover);
@@ -60,6 +67,7 @@ namespace BoardGames.Geister
             }
 
             int ply = state.Ply + 1;
+            // 相手に指せる手がなければ指した側の勝ち、手数の上限なら引き分け
             if (!result.IsOver)
             {
                 if (GeisterBoard.GenerateMoves(ghosts, opponent).Count == 0)
@@ -77,6 +85,7 @@ namespace BoardGames.Geister
             return new GeisterState(ghosts, opponent, ply, result, reason, move, capturedId);
         }
 
+        // 結果は局面が持っている
         public GameResult GetResult(GeisterState state) => state.Result;
     }
 }

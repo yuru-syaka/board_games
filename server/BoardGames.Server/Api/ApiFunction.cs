@@ -16,8 +16,10 @@ namespace BoardGames.Server.Api;
 /// </summary>
 public sealed class ApiFunction
 {
+    // Lambda の実行環境が使い回される間は、API の中身も使い回す
     static readonly Lazy<PlayerApi> Api = new(() =>
     {
+        // 環境変数を読む（なければ例外）
         string Env(string name) => Environment.GetEnvironmentVariable(name) ?? throw new InvalidOperationException(name + " is not set");
         var region = Env("AWS_REGION");
         var userPoolId = Env("USER_POOL_ID");
@@ -31,8 +33,10 @@ public sealed class ApiFunction
             line => Console.WriteLine(line));
     });
 
+    // HTTP の要求を API の形にして渡し、返事を HTTP の形に戻す
     public async Task<APIGatewayHttpApiV2ProxyResponse> HandleAsync(APIGatewayHttpApiV2ProxyRequest request, ILambdaContext context)
     {
+        // ログインのヘッダーと本文（Base64 なら戻す）
         string? authorization = null;
         request.Headers?.TryGetValue("authorization", out authorization);
         var body = request.Body;
@@ -44,6 +48,7 @@ public sealed class ApiFunction
             response = await Api.Value.HandleAsync(new ApiRequest(
                 request.RequestContext?.Http?.Method ?? "GET", request.RawPath ?? "/", authorization, body));
         }
+        // 思わぬ例外はログに書き、500 を返す
         catch (Exception e)
         {
             context.Logger.LogError($"api error {request.RequestContext?.Http?.Method} {request.RawPath}: {e.GetType().Name}: {e.Message}");

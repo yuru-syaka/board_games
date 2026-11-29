@@ -15,6 +15,7 @@ namespace BoardGames.Net.Tests
         List<string> _errors;
         double _now;
 
+        // 毎回、偽の通信と保存場所で接続を作る
         [SetUp]
         public void SetUp()
         {
@@ -32,6 +33,7 @@ namespace BoardGames.Net.Tests
             return (socket, server);
         }
 
+        // 時計を進めて、届いた出来事を処理する
         void Tick(double seconds = 0.1)
         {
             _now += seconds;
@@ -49,6 +51,7 @@ namespace BoardGames.Net.Tests
             Tick();
         }
 
+        // 合言葉はタブの中に覚える
         [Test]
         public void Token_IsRememberedInTheTab()
         {
@@ -57,6 +60,7 @@ namespace BoardGames.Net.Tests
             Assert.IsTrue(_server.HasSavedSession);
         }
 
+        // 対局中に切れたら、つなぎ直して席に戻る
         [Test]
         public void ConnectionDrop_InRoom_ReconnectsAndResumes()
         {
@@ -86,6 +90,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(ServerState.InRoom, _server.State);
         }
 
+        // つなぎ直す間隔を延ばし、しばらくしたらあきらめる
         [Test]
         public void Reconnect_BacksOffAndGivesUpAfterAWhile()
         {
@@ -113,6 +118,7 @@ namespace BoardGames.Net.Tests
             Assert.IsFalse(_server.HasSavedSession);
         }
 
+        // つなぎ直したときに対局がもうなければ、対局を終える
         [Test]
         public void Reconnect_WhenTheMatchIsGone_EndsTheMatch()
         {
@@ -129,6 +135,7 @@ namespace BoardGames.Net.Tests
             StringAssert.StartsWith("対局は終了しました。", _errors.Single());
         }
 
+        // 再読み込みのあとは、覚えていた対局に戻る
         [Test]
         public void AfterAReload_ConnectResumesTheSavedMatch()
         {
@@ -150,6 +157,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(ServerState.InRoom, _server.State);
         }
 
+        // 再読み込みのあと対局が終わっていれば、何も言わずにロビーへ行き、操作を続ける
         [Test]
         public void AfterAReload_AnExpiredMatchQuietlyGoesToTheLobbyAndContinues()
         {
@@ -166,6 +174,7 @@ namespace BoardGames.Net.Tests
             Assert.IsFalse(_server.HasSavedSession);
         }
 
+        // 相手の離席と戻りを画面に伝える
         [Test]
         public void OpponentAwayAndBack_AreReported()
         {
@@ -181,6 +190,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(1, back);
         }
 
+        // 申請を送り、勝ちが届いたら対局を終える
         [Test]
         public void Claim_SendsAndAWinEndsTheMatch()
         {
@@ -198,6 +208,7 @@ namespace BoardGames.Net.Tests
             Assert.IsFalse(_server.HasSavedSession);
         }
 
+        // 自分で抜けたら合言葉を忘れ、つなぎ直さない
         [Test]
         public void LeavingOnPurpose_ForgetsTheTokenAndDoesNotReconnect()
         {
@@ -211,6 +222,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(1, _socket.ConnectedUrls.Count);
         }
 
+        // 知らないロビーのメッセージは無視する
         [Test]
         public void UnknownLobbyMessages_AreIgnored()
         {

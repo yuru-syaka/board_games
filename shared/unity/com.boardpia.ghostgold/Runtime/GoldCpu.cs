@@ -11,6 +11,7 @@ namespace BoardGames.GhostGold
     /// </summary>
     public sealed class GoldCpu : ICpuPlayer<GoldPlayerView, GoldMove>
     {
+        // 乱数
         readonly Random _rng;
         /// <summary>手持ちを失う危険を、どれだけ重く見るか(性格)。</summary>
         readonly double _caution;
@@ -21,6 +22,7 @@ namespace BoardGames.GhostGold
 
         public GoldCpu(Random rng)
         {
+            // CPU ごとに性格（慎重さ・ほかの人の読み・粘り強さ）を乱数で決める
             _rng = rng ?? new Random();
             _caution = 0.4 + _rng.NextDouble() * 0.9;     // 0.4〜1.3
             _othersReturn = 0.2 + _rng.NextDouble() * 0.25; // 0.2〜0.45
@@ -29,6 +31,7 @@ namespace BoardGames.GhostGold
 
         public GoldMove ChooseMove(GoldPlayerView v)
         {
+            // 帰るべきなら帰り、そうでなければ進む
             var moves = v.GetLegalMoves();
             if (moves.Count == 0) throw new InvalidOperationException("no legal moves");
             return ShouldReturn(v) ? GoldMove.Return : GoldMove.Go;
@@ -36,6 +39,7 @@ namespace BoardGames.GhostGold
 
         bool ShouldReturn(GoldPlayerView v)
         {
+            // 自分の手持ちと、ほかに探検中の人の数
             int me = v.Viewer;
             int carry = v.Carry(me);
             int others = Math.Max(0, v.ExploringCount - 1);
@@ -47,7 +51,9 @@ namespace BoardGames.GhostGold
 
             // 進んだときの見込み(次の 1 枚)
             int deck = v.DeckCount;
+            // 山札がなければ帰る
             if (deck == 0) return true;
+            // おどかされる確率、金貨が出る確率と平均の枚数、残る人の数、お守りで守れる分
             double scare = v.ScareChance();
             var treasures = v.TreasuresInDeck();
             double treasureChance = Math.Min(1.0, (double)treasures.Count / deck);
@@ -55,6 +61,7 @@ namespace BoardGames.GhostGold
             double stayers = 1 + others * (1 - _othersReturn);
             int saved = v.HasAmulet(me) && carry >= 2 ? carry / 2 : 0;
 
+            // 進んだときの得と、おどかされたときの損を比べる（少しゆらぎを足す）
             double goGain = treasureChance * avgTreasure / stayers + (1 - scare) * _keepGoing;
             double risk = scare * (carry - saved) * _caution;
             double noise = (_rng.NextDouble() - 0.5) * 3.0;

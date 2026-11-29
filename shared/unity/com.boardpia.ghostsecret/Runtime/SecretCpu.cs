@@ -10,6 +10,7 @@ namespace BoardGames.GhostSecret
     /// </summary>
     public sealed class SecretCpu : ICpuPlayer<SecretPlayerView, SecretMove>
     {
+        // 乱数
         readonly Random _rng;
 
         public SecretCpu(Random rng)
@@ -21,6 +22,7 @@ namespace BoardGames.GhostSecret
         {
             var moves = v.GetLegalMoves();
             if (moves.Count == 0) throw new InvalidOperationException("no legal moves");
+            // 手が 1 つならそれを選ぶ
             if (moves.Count == 1) return moves[0];
 
             switch (v.Phase)
@@ -30,11 +32,13 @@ namespace BoardGames.GhostSecret
                     return SecretMove.FortuneOrder(SecretCards.ValueOf(v.Peek[1]) < SecretCards.ValueOf(v.Peek[0]));
                 case SecretPhase.Lamp:
                     {
+                        // アカリ: 相手の手札が自分より強ければ交換する
                         int mine = v.MyHand[0], theirs = v.KnownHandOf(v.PendingTarget);
                         return SecretMove.LampSwap(theirs >= 0 && SecretCards.ValueOf(theirs) > SecretCards.ValueOf(mine));
                     }
             }
 
+            // 手ごとに点を付け、一番高い手を選ぶ（相手の手札の確率は一度だけ計算して使い回す）
             var odds = new Dictionary<int, double[]>();
             SecretMove best = moves[0];
             double bestScore = double.NegativeInfinity;
@@ -53,6 +57,7 @@ namespace BoardGames.GhostSecret
         double Score(SecretPlayerView v, SecretMove m, Dictionary<int, double[]> odds)
         {
             int me = v.Viewer;
+            // 出さずに残すカード
             int keep = -1;
             foreach (int c in v.MyHand)
                 if (c != m.Card)
@@ -66,15 +71,19 @@ namespace BoardGames.GhostSecret
             double score = kv * keepWeight;
             if (kv == Ghost.Curse) score -= 2; // ノロイを残すと最後に弱い
 
+            // 出すカードごとの点
             switch (SecretCards.ValueOf(m.Card))
             {
+                // ヒミツは出さない
                 case Ghost.Secret:
                     return -1000;
 
+                // ササヤキ: 言った数字が当たる確率
                 case Ghost.Whisper:
                     if (m.Target < 0) return score;
                     return score + 10 * Odds(v, m.Target, odds)[m.Guess] - 0.5;
 
+                // クラベ: 勝つ確率と負ける確率の差
                 case Ghost.Compare:
                     {
                         if (m.Target < 0) return score;
@@ -88,6 +97,7 @@ namespace BoardGames.GhostSecret
                         return score + 9 * (win - lose);
                     }
 
+                // フキトバシ: 自分に使うなら引き直しの見込み、相手ならヒミツを持っていそうなほど得（ノロイは大損）
                 case Ghost.Blow:
                     {
                         if (m.Target == me)
@@ -99,6 +109,7 @@ namespace BoardGames.GhostSecret
                         return score + 12 * o[Ghost.Secret] - 20 * o[Ghost.Curse] + 0.3 * Expected(o);
                     }
 
+                // アカリ: 相手の手札が自分より強いと得
                 case Ghost.Lamp:
                     {
                         if (m.Target < 0) return score;
@@ -108,9 +119,11 @@ namespace BoardGames.GhostSecret
                         return score + 1 + gain * keepWeight;
                     }
 
+                // カクレ: 守られる値打ち
                 case Ghost.Hide:
                     return score + 2.5 + kv * 0.2;
 
+                // ウワサ: 前の人から届く手札の見込みと、今の手札の差
                 case Ghost.Rumor:
                     {
                         int from = PreviousParticipant(v);
@@ -119,6 +132,7 @@ namespace BoardGames.GhostSecret
                         return score + (incoming - kv) * keepWeight;
                     }
 
+                // ウラナイ: 少しだけ得
                 case Ghost.Fortune:
                     return score + 1.2;
             }
@@ -137,6 +151,7 @@ namespace BoardGames.GhostSecret
             return -1;
         }
 
+        // 数字の見込み（平均）
         static double Expected(double[] o)
         {
             double e = 0;
@@ -144,6 +159,7 @@ namespace BoardGames.GhostSecret
             return e;
         }
 
+        // まだ見えていないカードの数字の平均
         static double ExpectedUnseen(SecretPlayerView v)
         {
             var counts = v.UnseenCounts();

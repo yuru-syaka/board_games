@@ -4,6 +4,7 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostJewel.Tests
 {
+    // ゴースト・ジュエルの CPU のテスト
     public class JewelCpuTests
     {
         readonly JewelRules _rules = new JewelRules();
@@ -30,6 +31,7 @@ namespace BoardGames.GhostJewel.Tests
             }
         }
 
+        // CPU 対局では、人の番になるまで CPU が指す
         [Test]
         public void LocalCpuMatch_CpuPlaysUntilItIsTheHumansTurn()
         {

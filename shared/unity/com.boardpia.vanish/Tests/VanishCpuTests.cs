@@ -5,10 +5,12 @@ using NUnit.Framework;
 
 namespace BoardGames.Vanish.Tests
 {
+    // ゴースト・バニッシュの CPU のテスト
     public class VanishCpuTests
     {
         readonly VanishRules _rules = new VanishRules();
 
+        // すぐ勝てる手があれば指す
         [Test]
         public void TakesImmediateWin()
         {
@@ -21,6 +23,7 @@ namespace BoardGames.Vanish.Tests
             }
         }
 
+        // 相手がすぐ勝つ手をふさぐ
         [Test]
         public void BlocksOpponentsImmediateWin()
         {
@@ -34,6 +37,7 @@ namespace BoardGames.Vanish.Tests
             }
         }
 
+        // 次に消える自分の駒を当てにしない
         [Test]
         public void DoesNotRelyOnPieceThatWillVanish()
         {
@@ -47,6 +51,7 @@ namespace BoardGames.Vanish.Tests
             }
         }
 
+        // いつも指せる手だけを選ぶ
         [Test]
         public void ChoosesOnlyLegalMoves()
         {
@@ -64,6 +69,7 @@ namespace BoardGames.Vanish.Tests
             }
         }
 
+        // でたらめに指す相手には、ほとんど勝つ
         [Test]
         public void BeatsRandomPlayerMostOfTheTime()
         {
@@ -87,6 +93,7 @@ namespace BoardGames.Vanish.Tests
             Assert.GreaterOrEqual(cpuWins, games * 3 / 4);
         }
 
+        // 初手でも十分速く考える
         [Test]
         public void ThinksFastEnoughOnOpeningPosition()
         {
@@ -98,6 +105,7 @@ namespace BoardGames.Vanish.Tests
             Assert.Less(sw.ElapsedMilliseconds, 500);
         }
 
+        // 終わった局面で頼むと例外
         [Test]
         public void Throws_WhenGameIsOver()
         {
@@ -105,6 +113,7 @@ namespace BoardGames.Vanish.Tests
             Assert.Throws<InvalidOperationException>(() => new VanishCpu(new Random(0)).ChooseMove(s));
         }
 
+        // CPU 対局は CPU の手番のときだけ CPU が指す
         [Test]
         public void Match_PlaysCpuTurnOnlyOnCpuTurn()
         {

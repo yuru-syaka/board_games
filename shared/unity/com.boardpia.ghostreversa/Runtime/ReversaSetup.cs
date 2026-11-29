@@ -27,6 +27,7 @@ namespace BoardGames.GhostReversa
         public static ReversaState CreateCustom(IReadOnlyList<Tile?> cells, int[] blue, int[] red, TileKind[] discards,
             int firstPlayer, int currentPlayer, int ply, GamePhase phase = GamePhase.Play)
         {
+            // 大きさを確かめてから写して作る
             if (cells == null || cells.Count != ReversaBoard.CellCount) throw new ArgumentException("cells must have 9 entries");
             if (blue == null || blue.Length != 2 || red == null || red.Length != 2) throw new ArgumentException("hands");
             if (discards == null || discards.Length != 2) throw new ArgumentException("discards");

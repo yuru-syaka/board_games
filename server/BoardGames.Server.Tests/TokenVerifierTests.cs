@@ -18,6 +18,7 @@ public class TokenVerifierTests
     CognitoTokenVerifier _verifier = null!;
 
     [SetUp]
+    // 毎回、鍵と時計とトークンの確かめ役を作り直す
     public void SetUp()
     {
         _key = RSA.Create(2048);
@@ -30,12 +31,15 @@ public class TokenVerifierTests
         }, () => _now);
     }
 
+    // 鍵を片付ける
     [TearDown]
     public void TearDown() => _key.Dispose();
 
+    // base64url にする
     static string B64(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
     static string B64(string json) => B64(Encoding.UTF8.GetBytes(json));
 
+    // 公開鍵の一覧（JWKS）の JSON を作る
     static string Jwks(string kid, RSA rsa)
     {
         var p = rsa.ExportParameters(false);
@@ -57,6 +61,7 @@ public class TokenVerifierTests
         return header + "." + payload + "." + B64(sig);
     }
 
+    // 正しいトークンならユーザー ID を返す
     [Test]
     public async Task ValidToken_ReturnsTheUserId()
     {
@@ -65,20 +70,25 @@ public class TokenVerifierTests
         Assert.AreEqual(1, _fetches, "鍵は覚えておき、毎回は読まない");
     }
 
+    // 期限切れは断る
     [Test]
     public async Task Expired_IsRejected() =>
         Assert.IsNull(await _verifier.VerifyAsync(Token(exp: _now.AddSeconds(-1).ToUnixTimeSeconds())));
 
+    // ほかのクライアントあては断る
     [Test]
     public async Task OtherClient_IsRejected() => Assert.IsNull(await _verifier.VerifyAsync(Token(aud: "otherclient")));
 
+    // ほかの発行元は断る
     [Test]
     public async Task OtherIssuer_IsRejected() =>
         Assert.IsNull(await _verifier.VerifyAsync(Token(iss: "https://cognito-idp.us-east-1.amazonaws.com/us-east-1_EVIL")));
 
+    // アクセストークンは断る
     [Test]
     public async Task AccessToken_IsRejected() => Assert.IsNull(await _verifier.VerifyAsync(Token(use: "access")));
 
+    // 署名が違えば断る
     [Test]
     public async Task WrongSignature_IsRejected()
     {
@@ -86,6 +96,7 @@ public class TokenVerifierTests
         Assert.IsNull(await _verifier.VerifyAsync(Token(signer: other)));
     }
 
+    // 中身を書き換えたものは断る
     [Test]
     public async Task TamperedPayload_IsRejected()
     {
@@ -97,6 +108,7 @@ public class TokenVerifierTests
         Assert.IsNull(await _verifier.VerifyAsync(parts[0] + "." + forged + "." + parts[2]));
     }
 
+    // 知らない鍵なら読み直すが、5 分に 1 回まで
     [Test]
     public async Task UnknownKey_RefetchesAtMostEveryFiveMinutes()
     {
@@ -108,6 +120,7 @@ public class TokenVerifierTests
         Assert.AreEqual(2, _fetches);
     }
 
+    // 壊れたトークンは断る
     [TestCase("")]
     [TestCase("a.b")]
     [TestCase("not.a.jwt")]

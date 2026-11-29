@@ -12,10 +12,12 @@ using BoardGames.Vanish.Online;
 //   - 終局したら退出する。測るもの: 組めるまでの時間、手を送ってから次の局面が届くまでの時間、エラー
 // 引数: --pairs 組の数（既定 5）、--url 接続先、--think-min / --think-max 秒、--ramp 全員がつなぎ終えるまでの秒
 
+// 引数を読み、試験の条件を表示する
 var opts = Options.Parse(args);
 Console.WriteLine($"負荷試験: {opts.Pairs} 組（{opts.Pairs * 2} 人）→ {opts.Url}  考える時間 {opts.ThinkMin}〜{opts.ThinkMax} 秒");
 Console.WriteLine($"開始（UTC）: {DateTimeOffset.UtcNow:O}");
 
+// 全部の組を少しずつずらして始め、全部終わるまで待つ
 var stats = new Stats();
 var total = Stopwatch.StartNew();
 var tasks = Enumerable.Range(0, opts.Pairs).Select(async i =>
@@ -26,12 +28,15 @@ var tasks = Enumerable.Range(0, opts.Pairs).Select(async i =>
 await Task.WhenAll(tasks);
 total.Stop();
 
+// かかった時間と集計を表示し、全部の対局が最後まで打てたら 0 で終わる
 Console.WriteLine($"終了（UTC）: {DateTimeOffset.UtcNow:O}  かかった時間 {total.Elapsed.TotalSeconds:F1} 秒");
 stats.Print(opts.Pairs);
 return stats.Errors.IsEmpty && stats.Completed == opts.Pairs ? 0 : 1;
 
+// 試験の条件（組の数、接続先、考える時間の幅、全員がつなぎ終えるまでの秒）
 sealed record Options(int Pairs, string Url, double ThinkMin, double ThinkMax, double Ramp)
 {
+    // コマンドラインの「--名前 値」を読む（なければ既定の値）
     public static Options Parse(string[] args)
     {
         string Get(string name, string fallback)
@@ -47,20 +52,25 @@ sealed record Options(int Pairs, string Url, double ThinkMin, double ThinkMax, d
 /// <summary>集計（いくつもの組から同時に書かれる）。</summary>
 sealed class Stats
 {
+    // 手の往復の時間、組めるまでの時間、エラー、手数
     public ConcurrentBag<double> MoveRoundTripMs { get; } = new();
     public ConcurrentBag<double> MatchMs { get; } = new();
     public ConcurrentBag<string> Errors { get; } = new();
     public ConcurrentBag<int> Plies { get; } = new();
+    // 最後まで打てた対局の数、送った・受け取ったメッセージの数
     int _completed;
     long _sent;
     long _received;
+    // 数を数える（同時に呼ばれても大丈夫なように）
     public int Completed => _completed;
     public void Complete() => Interlocked.Increment(ref _completed);
     public void Sent() => Interlocked.Increment(ref _sent);
     public void Received() => Interlocked.Increment(ref _received);
 
+    // 集計を表示する
     public void Print(int pairs)
     {
+        // 件数・中央の値・95% の値・最大を文字にする
         static string P(IEnumerable<double> values)
         {
             var v = values.OrderBy(x => x).ToArray();
@@ -80,18 +90,22 @@ sealed class Stats
 /// <summary>2 人で 1 局。片方が部屋を作り、もう片方がそのルームコードで入る。</summary>
 static class Pair
 {
+    // 1 組の対局を動かす
     public static async Task RunAsync(int index, Options opts, Stats stats)
     {
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        // 部屋を作る人と入る人
         var host = new Player($"#{index}A", opts, stats, new Random(index * 2 + 1));
         var guest = new Player($"#{index}B", opts, stats, new Random(index * 2 + 2));
         try
         {
+            // 作る人がつないで部屋を作り、ルームコードを受け取る
             await host.ConnectAsync(timeout.Token);
             var created = Stopwatch.StartNew();
             await host.SendAsync(LobbyProtocol.Create("vanish"), timeout.Token);
             var code = await host.WaitForRoomCodeAsync(timeout.Token);
 
+            // 入る人がつないでコードで入り、2 人とも最後まで打つ
             await guest.ConnectAsync(timeout.Token);
             await guest.SendAsync(LobbyProtocol.Join("vanish", code), timeout.Token);
             var hostGame = host.PlayAsync(created, timeout.Token);
@@ -115,6 +129,7 @@ static class Pair
 /// <summary>試験用のプレイヤー 1 人。受け取りも打つのも 1 つの流れの中で順に行う（OnlineMatch は同時に触らない）。</summary>
 sealed class Player : IMatchTransport
 {
+    // 名前、条件、集計、乱数、ルール、WebSocket、送るときの鍵
     readonly string _name;
     readonly Options _opts;
     readonly Stats _stats;
@@ -123,11 +138,13 @@ sealed class Player : IMatchTransport
     readonly ClientWebSocket _ws = new();
     readonly SemaphoreSlim _sendLock = new(1, 1);
     readonly Queue<string> _pending = new(); // 部屋に入る前に届いた対局のメッセージ
+    // 受け取り中の処理と、部屋を作った側の席
     Task<string?>? _receiving;
     int _joinedSeat = -1; // 部屋を作った側は、WaitForRoomCodeAsync で席を受け取る
 
     public event Action<string>? MessageReceived;
 
+    // 値を覚える
     public Player(string name, Options opts, Stats stats, Random rng)
     {
         _name = name;
@@ -136,8 +153,10 @@ sealed class Player : IMatchTransport
         _rng = rng;
     }
 
+    // サーバーにつなぐ
     public Task ConnectAsync(CancellationToken ct) => _ws.ConnectAsync(new Uri(_opts.Url), ct);
 
+    // 1 通送る（同時に 2 つ送らないように鍵をかける）
     public async Task SendAsync(string message, CancellationToken ct)
     {
         await _sendLock.WaitAsync(ct);
@@ -249,6 +268,7 @@ sealed class Player : IMatchTransport
         }
     }
 
+    // 自分の席のオンライン対局を作る（局面が読めなければエラーに数える）
     OnlineMatch NewMatch(int seat)
     {
         var match = new OnlineMatch(this, seat);
@@ -259,6 +279,7 @@ sealed class Player : IMatchTransport
     /// <summary>1 つのメッセージを受け取る（切れたら null）。</summary>
     async Task<string?> ReceiveAsync(CancellationToken ct)
     {
+        // メッセージの終わりまで読み集める
         var buffer = new byte[8192];
         using var ms = new MemoryStream();
         while (true)
@@ -276,6 +297,7 @@ sealed class Player : IMatchTransport
         }
     }
 
+    // 接続を閉じる（もう切れていても気にしない）
     public async Task CloseAsync()
     {
         try

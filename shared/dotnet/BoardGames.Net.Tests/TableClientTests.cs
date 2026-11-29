@@ -8,6 +8,7 @@ namespace BoardGames.Net.Tests
     {
         // ---------- メッセージの形 ----------
 
+        // 2 人用のメッセージの形は変わらない
         [Test]
         public void TwoSeatMessages_KeepTheirFormat()
         {
@@ -25,6 +26,7 @@ namespace BoardGames.Net.Tests
             CollectionAssert.AreEqual(new[] { "a", null }, players.Names);
         }
 
+        // 多人数の部屋のメッセージは、文字にして戻すと同じになる
         [Test]
         public void TableMessages_RoundTrip()
         {
@@ -57,6 +59,7 @@ namespace BoardGames.Net.Tests
             CollectionAssert.AreEqual(ratings, five.Ratings);
         }
 
+        // 壊れたメッセージは受け付けない
         [Test]
         public void BrokenTableMessages_AreRejected()
         {
@@ -78,6 +81,7 @@ namespace BoardGames.Net.Tests
         ServerConnection _server;
         double _now;
 
+        // 毎回、偽の通信で接続を作る
         [SetUp]
         public void SetUp()
         {
@@ -86,12 +90,14 @@ namespace BoardGames.Net.Tests
             _now = 0;
         }
 
+        // 届いた出来事を処理する
         void Tick()
         {
             _now += 0.1;
             _server.Update(_now);
         }
 
+        // 多人数の部屋のその席に入った状態にする
         void EnterTable(int seat)
         {
             _server.Connect();
@@ -105,6 +111,7 @@ namespace BoardGames.Net.Tests
             Tick();
         }
 
+        // 部屋の様子で人数とホストが変わり、ホストだけがホストになる
         [Test]
         public void Table_UpdatesCountAndHost_AndOnlyTheHostIsHost()
         {
@@ -122,6 +129,7 @@ namespace BoardGames.Net.Tests
             CollectionAssert.AreEqual(new[] { (2, 5, 0), (1, 5, 1) }, tables);
         }
 
+        // 開始を送り、始まったら席が詰め直される
         [Test]
         public void StartTable_SendsStart_AndTheSeatIsRenumberedWhenTheGameStarts()
         {
@@ -136,6 +144,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(2, joinedCount);
         }
 
+        // 席の離席と CPU の交代を席つきで伝え、部屋からは出ない
         [Test]
         public void SeatAwayAndCpu_AreReportedWithTheSeat_AndDoNotLeaveTheRoom()
         {
@@ -155,6 +164,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(ServerState.InRoom, _server.State);
         }
 
+        // 名前とレートは全席分届く
         [Test]
         public void PlayersUpdated_CarriesEverySeat()
         {

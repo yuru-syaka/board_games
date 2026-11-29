@@ -5,16 +5,20 @@ namespace BoardGames.Geister
     /// <summary>人間(P0)対 CPU(P1)。CPU の手は View が演出を挟んでから PlayCpuTurn で進める。</summary>
     public sealed class LocalCpuMatch : IGeisterMatch
     {
+        // 人と CPU の席
         public const int Human = 0;
         public const int Cpu = 1;
 
+        // ルール、乱数、CPU、本当の局面
         readonly GeisterRules _rules = new GeisterRules();
         readonly Random _rng;
         GeisterCpu _cpu;
         GeisterState _state;
 
+        // 自分の席はいつも人の席
         public int LocalPlayer => Human;
         public MatchSnapshot Snapshot { get; private set; }
+        // 局面が変わったとき
         public event Action<MatchSnapshot> SnapshotChanged;
 
         public LocalCpuMatch(Random rng)
@@ -22,8 +26,10 @@ namespace BoardGames.Geister
             _rng = rng ?? new Random();
         }
 
+        // CPU の手番か
         public bool IsCpuTurn => _state != null && !_state.Result.IsOver && _state.CurrentPlayer == Cpu;
 
+        // 対局ごとに CPU を作り直し、最初の局面を配る
         public void StartNewGame()
         {
             _cpu = new GeisterCpu(new Random(_rng.Next()));
@@ -31,6 +37,7 @@ namespace BoardGames.Geister
             Publish();
         }
 
+        // 人の手番で、合法な手だけを指す
         public void SubmitLocalMove(GeisterMove move)
         {
             if (_state == null || _state.Result.IsOver || _state.CurrentPlayer != Human) return;
@@ -39,6 +46,7 @@ namespace BoardGames.Geister
             Publish();
         }
 
+        // CPU の手番なら、CPU にその席から見える局面だけを渡して手を選ばせる
         public void PlayCpuTurn()
         {
             if (!IsCpuTurn) return;
@@ -47,6 +55,7 @@ namespace BoardGames.Geister
             Publish();
         }
 
+        // 人から見た局面を画面に知らせる
         void Publish()
         {
             Snapshot = MatchSnapshot.For(_state, Human);

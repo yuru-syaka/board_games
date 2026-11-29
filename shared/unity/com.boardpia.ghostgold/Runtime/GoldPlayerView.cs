@@ -14,12 +14,15 @@ namespace BoardGames.GhostGold
         /// <summary>画面・通信に渡す出来事の数(新しいものから)。</summary>
         public const int RecentEventCount = 80;
 
+        // 合法手を調べるためのルールと、伏せ済みの局面
         static readonly GoldRules Rules = new GoldRules();
         readonly GoldState _state;
 
+        // だれから見たものか、新しい出来事
         public int Viewer { get; }
         public IReadOnlyList<GoldEvent> Events { get; }
 
+        // 伏せ済みの局面から作る
         GoldPlayerView(GoldState masked, int viewer, IReadOnlyList<GoldEvent> events)
         {
             _state = masked;
@@ -29,6 +32,7 @@ namespace BoardGames.GhostGold
 
         public static GoldPlayerView Create(GoldState state, int viewer)
         {
+            // 山札の中身と、ほかの人の決定を伏せ、出来事は新しいものだけにする
             if (viewer < 0 || viewer >= state.PlayerCount) throw new ArgumentOutOfRangeException(nameof(viewer));
             var s = state.Clone();
             for (int i = 0; i < s.Deck.Count; i++) s.Deck[i] = -1;
@@ -49,20 +53,24 @@ namespace BoardGames.GhostGold
         /// <summary>伏せ済みの局面(通信用)。書き換えないこと。</summary>
         public GoldState Masked => _state;
 
+        // 伏せ済みの局面の値をそのまま見せる近道
         public int PlayerCount => _state.PlayerCount;
         public int Night => _state.Night;
         public GoldPhase Phase => _state.Phase;
         public int CurrentPlayer => _state.CurrentPlayer;
         public int Ply => _state.Ply;
         public GameResult Result => _state.Result;
+        // 自分の番か
         public bool IsMyTurn => !_state.Result.IsOver && _state.CurrentPlayer == Viewer;
 
+        // 山札の枚数、通路、通路の余り、取り除かれた怪異、秘宝のありか
         public int DeckCount => _state.Deck.Count;
         public IReadOnlyList<int> Path => _state.Path;
         public int Leftover => _state.Leftover;
         public int HazardRemoved(int kind) => _state.HazardRemoved[kind];
         public RelicStatus RelicStatusOf(int night) => _state.Relics[night - 1];
 
+        // 席ごとの持ち物
         public bool IsExploring(int p) => _state.Players[p].Exploring;
         public int Carry(int p) => _state.Players[p].Carry;
         public int Safe(int p) => _state.Players[p].Safe;
@@ -72,6 +80,7 @@ namespace BoardGames.GhostGold
         public bool HasDecided(int p) => _state.Players[p].Decided;
         /// <summary>自分の決定(ほかの人の分は公開まで None)。</summary>
         public Choice MyChoice => _state.Players[Viewer].Choice;
+        // まだ館の中にいる人の数
         public int ExploringCount => _state.ExploringCount;
 
         /// <summary>この夜の通路にある、kind の怪異の枚数。</summary>
@@ -80,9 +89,11 @@ namespace BoardGames.GhostGold
         /// <summary>今の順位(0 = 1 位)。</summary>
         public int[] Ranking() => GoldRules.Ranking(_state);
 
+        // 自分の番の合法手
         public IReadOnlyList<GoldMove> GetLegalMoves() =>
             IsMyTurn ? Rules.GetLegalMoves(_state) : (IReadOnlyList<GoldMove>)Array.Empty<GoldMove>();
 
+        // 自分の番で、その手が合法か
         public bool IsLegal(GoldMove move) => IsMyTurn && Rules.IsLegal(_state, move);
 
         // ---------- 山札の内訳(見えているカードから数える) ----------

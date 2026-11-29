@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 
 namespace BoardGames.Net
 {
+    // 接続の状態（切れている・つないでいる途中・つながっている）
     public enum SocketState
     {
         Closed,
@@ -26,6 +27,7 @@ namespace BoardGames.Net
     /// </summary>
     public sealed class WebSocketConnection : ITextSocket
     {
+        // 今の接続の状態
         public SocketState State { get; private set; } = SocketState.Closed;
 
         public event Action Opened;
@@ -33,6 +35,7 @@ namespace BoardGames.Net
         /// <summary>切れた(理由。自分で閉じたときも呼ばれる)。</summary>
         public event Action<string> Closed;
 
+        // つなぎ始める（切れているときだけ）
         public void Connect(string url)
         {
             if (State != SocketState.Closed) return;
@@ -40,15 +43,19 @@ namespace BoardGames.Net
             ConnectNative(url);
         }
 
+        // つながっているときだけ送る
         public bool Send(string message) => State == SocketState.Open && SendNative(message);
 
+        // 自分から切る
         public void Close() => CloseNative();
 
+        // 後片付け（ブラウザ側の接続も捨てる）
         public void Dispose() => ReleaseNative();
 
         /// <summary>届いた出来事を通知する。持ち主の Update から毎フレーム呼ぶ。</summary>
         public void Update()
         {
+            // たまった出来事を 1 つずつ取り出す（先頭の 1 文字が種類: o=つながった、m=メッセージ、c=切れた）
             while (TryNextEvent(out var ev))
             {
                 switch (ev[0])
@@ -61,6 +68,7 @@ namespace BoardGames.Net
                         MessageReceived?.Invoke(ev.Substring(1));
                         break;
                     case 'c':
+                        // すでに切れたと知らせていれば、二度は知らせない
                         if (State == SocketState.Closed) break;
                         State = SocketState.Closed;
                         Closed?.Invoke(ev.Substring(1));
@@ -72,14 +80,17 @@ namespace BoardGames.Net
 #if UNITY_WEBGL && !UNITY_EDITOR
         // ---------- ブラウザ(jslib) ----------
 
+        // ブラウザ側の WebSocket を操作する関数（BoardPiaWebSocket.jslib）
         [DllImport("__Internal")] static extern int BoardPiaWs_Connect(string url);
         [DllImport("__Internal")] static extern int BoardPiaWs_Send(int id, string text);
         [DllImport("__Internal")] static extern void BoardPiaWs_Close(int id);
         [DllImport("__Internal")] static extern void BoardPiaWs_Release(int id);
         [DllImport("__Internal")] static extern string BoardPiaWs_Next(int id);
 
+        // ブラウザ側の接続の番号（0 はまだない）
         int _id;
 
+        // 前の接続を捨ててから、新しくつなぐ
         void ConnectNative(string url)
         {
             if (_id != 0) BoardPiaWs_Release(_id);
@@ -100,6 +111,7 @@ namespace BoardGames.Net
             State = SocketState.Closed;
         }
 
+        // ブラウザ側にたまった出来事を 1 つもらう
         bool TryNextEvent(out string ev)
         {
             ev = _id != 0 ? BoardPiaWs_Next(_id) : null;
@@ -113,6 +125,7 @@ namespace BoardGames.Net
         ClientWebSocket _socket;
         CancellationTokenSource _cancel;
 
+        // 前の接続を片付けてから、裏のスレッドで接続と受信を続ける
         void ConnectNative(string url)
         {
             ReleaseSocket();
@@ -125,10 +138,12 @@ namespace BoardGames.Net
             {
                 try
                 {
+                    // つながったら「o」を積む
                     await socket.ConnectAsync(new Uri(url), token);
                     events.Enqueue("o");
                     var buffer = new byte[8192];
                     var text = new StringBuilder();
+                    // 切れるまで受信を続け、メッセージの終わりまでそろったら「m」で積む
                     while (socket.State == WebSocketState.Open)
                     {
                         var result = await socket.ReceiveAsync(new ArraySegment<byte>(buffer), token);
@@ -142,6 +157,7 @@ namespace BoardGames.Net
                         events.Enqueue("m" + text);
                         text.Clear();
                     }
+                    // 受信ループを抜けたら「c」（切れた）を積む
                     events.Enqueue("c" + socket.State);
                 }
                 catch (Exception e)
@@ -151,6 +167,7 @@ namespace BoardGames.Net
             });
         }
 
+        // つながっていなければ送らない
         bool SendNative(string message)
         {
             var socket = _socket;
@@ -164,6 +181,7 @@ namespace BoardGames.Net
             return true;
         }
 
+        // 相手に「閉じる」と伝える（受信ループが終わり「c」が積まれる）
         void CloseNative()
         {
             var socket = _socket;
@@ -177,6 +195,7 @@ namespace BoardGames.Net
             State = SocketState.Closed;
         }
 
+        // 受信を止めて接続を捨て、出来事の列も新しくする
         void ReleaseSocket()
         {
             _cancel?.Cancel();
@@ -186,6 +205,7 @@ namespace BoardGames.Net
             _events = new ConcurrentQueue<string>();
         }
 
+        // 裏のスレッドが積んだ出来事を 1 つ取り出す
         bool TryNextEvent(out string ev) => _events.TryDequeue(out ev);
 #endif
     }

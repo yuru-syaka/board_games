@@ -8,6 +8,7 @@ namespace BoardGames.Server.Tests;
 sealed class InMemoryPlayerStore : IPlayerStore
 {
     public Dictionary<string, string> Names { get; } = new();
+    // 戦績を作る近道
     public List<PlayerStats> Stats { get; } = new();
     public List<string> Deleted { get; } = new();
 
@@ -38,6 +39,7 @@ sealed class InMemoryPlayerStore : IPlayerStore
     }
 }
 
+// 消したユーザーを覚えるだけのアカウント（テスト用）
 sealed class FakeAccounts : IAccountDirectory
 {
     public List<string> Deleted { get; } = new();
@@ -59,6 +61,7 @@ public class ApiTests
     static readonly string[] Games = { "vanish", "gobblet", "quarto", "geister", "battleline", "centuryghost" };
 
     [SetUp]
+    // 毎回、メモリの保存先と API を作り直す
     public void SetUp()
     {
         _store = new InMemoryPlayerStore();
@@ -78,6 +81,7 @@ public class ApiTests
 
     // ---------- ランキング ----------
 
+    // ランキングはレートの高い順で、同じレートは同じ順位、名前も付く
     [Test]
     public async Task Ranking_IsOrderedByRatingWithSharedRanksAndNames()
     {
@@ -102,6 +106,7 @@ public class ApiTests
         Assert.AreEqual(2, players[0].GetProperty("wins").GetInt32());
     }
 
+    // 知らないゲームのランキングは 400
     [Test]
     public async Task Ranking_UnknownGame_Is400()
     {
@@ -112,6 +117,7 @@ public class ApiTests
 
     // ---------- プロフィール ----------
 
+    // プロフィールに名前と戦績が出る
     [Test]
     public async Task Player_ShowsNameAndStats()
     {
@@ -125,6 +131,7 @@ public class ApiTests
         Assert.AreEqual(1516, player.GetProperty("games")[0].GetProperty("rating").GetInt32());
     }
 
+    // いないプレイヤーは 404 ではなく null
     [Test]
     public async Task Player_Unknown_IsNullNot404()
     {
@@ -133,11 +140,13 @@ public class ApiTests
         Assert.AreEqual(JsonValueKind.Null, json.GetProperty("player").ValueKind);
     }
 
+    // 形のおかしい ID は 400
     [Test]
     public async Task Player_BadId_Is400() => Assert.AreEqual(400, (await Call("GET", "/api/players/a%20b")).Status);
 
     // ---------- 自分 ----------
 
+    // トークンがない・おかしいときは 401
     [Test]
     public async Task Me_WithoutOrWithBadToken_Is401()
     {
@@ -147,6 +156,7 @@ public class ApiTests
         Assert.AreEqual(401, (await Call("DELETE", "/api/me")).Status);
     }
 
+    // 自分のプロフィールを返し、覚えさせない
     [Test]
     public async Task Me_ReturnsOwnProfileWithoutCaching()
     {
@@ -157,6 +167,7 @@ public class ApiTests
         Assert.AreEqual(JsonValueKind.Null, json.GetProperty("player").GetProperty("name").ValueKind);
     }
 
+    // 表示名を整えて保存する
     [Test]
     public async Task SetName_SavesTheCleanedName()
     {
@@ -166,6 +177,7 @@ public class ApiTests
         Assert.AreEqual("ゴースト 使い", _store.Names["alice"]);
     }
 
+    // だめな表示名は 400 と理由
     [TestCase("{\"name\":\"あ\"}")]
     [TestCase("{\"name\":\"1234567890123\"}")]
     [TestCase("{\"name\":\"運営チーム\"}")]
@@ -180,6 +192,7 @@ public class ApiTests
         Assert.IsFalse(_store.Names.ContainsKey("alice"));
     }
 
+    // 削除はデータを消してからアカウントを消す
     [Test]
     public async Task Delete_RemovesDataThenTheAccount()
     {
@@ -192,6 +205,7 @@ public class ApiTests
         Assert.IsEmpty(_store.Stats);
     }
 
+    // 知らない API は 400
     [Test]
     public async Task UnknownRoute_Is400()
     {
@@ -202,6 +216,7 @@ public class ApiTests
 
     // ---------- CSP の違反の報告（ステップ 6-3） ----------
 
+    // 古い形式の CSP の報告は、? 以降を除いてログに書く
     [Test]
     public async Task CspReport_Classic_IsLoggedWithoutQueryStrings()
     {
@@ -223,6 +238,7 @@ public class ApiTests
         StringAssert.DoesNotContain("token", line);
     }
 
+    // 新しい形式は 1 件ずつ、上限までログに書く
     [Test]
     public async Task CspReport_ReportingApi_LogsEachViolationUpToTheLimit()
     {
@@ -241,6 +257,7 @@ public class ApiTests
         StringAssert.Contains("directive=img-src", lines[0]);
     }
 
+    // 壊れた報告は捨てる
     [TestCase("")]
     [TestCase("not json")]
     [TestCase("{\"other\":1}")]
@@ -255,6 +272,7 @@ public class ApiTests
 
     // ---------- 名前の決まり ----------
 
+    // 使える名前と、整えたあとの形
     [TestCase("アリス", "アリス")]
     [TestCase("  ゴースト\t 使い ", "ゴースト 使い")]
     [TestCase("👨‍👩‍👧‍👦家族", "👨‍👩‍👧‍👦家族")] // 絵文字（ZWJ でつないだもの）は 1 文字
@@ -268,6 +286,7 @@ public class ApiTests
         Assert.AreEqual(expected, name);
     }
 
+    // 使えない名前
     [TestCase(null)]
     [TestCase("")]
     [TestCase("   ")]

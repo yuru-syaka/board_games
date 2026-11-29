@@ -8,7 +8,9 @@ namespace BoardGames.BattleLine.Online
     /// </summary>
     public interface IMatchTransport
     {
+        // メッセージを 1 通送る
         void Send(string message);
+        // メッセージが届いたとき
         event Action<string> MessageReceived;
     }
 }

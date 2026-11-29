@@ -5,12 +5,14 @@ using NUnit.Framework;
 
 namespace BoardGames.Vanish.Tests
 {
+    // ゴースト・バニッシュのルールのテスト
     public class VanishRulesTests
     {
         const int E = VanishState.Empty;
 
         readonly VanishRules _rules = new VanishRules();
 
+        // マスを順に置いていく
         VanishState Play(VanishState s, params int[] cells)
         {
             foreach (int c in cells) s = _rules.ApplyMove(s, VanishMove.Place(c));
@@ -19,6 +21,7 @@ namespace BoardGames.Vanish.Tests
 
         // ---------- 初期状態 ----------
 
+        // 最初の盤は空
         [Test]
         public void Initial_EmptyBoard()
         {
@@ -33,6 +36,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(GameStatus.Ongoing, _rules.GetResult(s).Status);
         }
 
+        // 先手の番号がおかしければ例外
         [Test]
         public void Initial_RejectsInvalidPlayer()
         {
@@ -40,6 +44,7 @@ namespace BoardGames.Vanish.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => VanishState.Initial(-1));
         }
 
+        // 最初は 9 マスすべてに置ける
         [Test]
         public void Initial_AllNineCellsAreLegal()
         {
@@ -47,6 +52,7 @@ namespace BoardGames.Vanish.Tests
             CollectionAssert.AreEquivalent(Enumerable.Range(0, 9), moves.Select(m => m.Cell));
         }
 
+        // おかしな盤からは局面を作れない
         [Test]
         public void FromOrder_RejectsInvalidBoards()
         {
@@ -58,6 +64,7 @@ namespace BoardGames.Vanish.Tests
 
         // ---------- 置く ----------
 
+        // 置くと駒が置かれ、手番が移る
         [Test]
         public void Place_PutsPieceAndPassesTurn()
         {
@@ -70,6 +77,7 @@ namespace BoardGames.Vanish.Tests
             CollectionAssert.AreEqual(new[] { 4 }, s.PiecesOf(0).ToArray());
         }
 
+        // 埋まっているマスには置けない
         [Test]
         public void Place_OnOccupiedCell_IsIllegal()
         {
@@ -79,6 +87,7 @@ namespace BoardGames.Vanish.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, VanishMove.Place(4)));
         }
 
+        // 盤の外には置けない
         [Test]
         public void Place_OutOfRange_IsIllegal()
         {
@@ -89,6 +98,7 @@ namespace BoardGames.Vanish.Tests
 
         // ---------- 消える ----------
 
+        // 次に消える駒は、3 体あるときだけ一番古い駒
         [Test]
         public void NextToVanish_IsOldestOnlyWhenThreePieces()
         {
@@ -98,6 +108,7 @@ namespace BoardGames.Vanish.Tests
         }
 
         [Test]
+        // 4 体目を置くと一番古い駒が消える
         public void FourthPiece_RemovesOldest()
         {
             // P0: 0 → 5 → 7 の順に置いてある(列にならない)
@@ -111,6 +122,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(3, next.PieceCount(0));
         }
 
+        // 一番古い駒のマスは、置く前はまだ選べない
         [Test]
         public void OldestCell_CannotBeChosenBeforePlacing()
         {
@@ -119,6 +131,7 @@ namespace BoardGames.Vanish.Tests
             CollectionAssert.AreEquivalent(new[] { 2, 3, 6, 8 }, _rules.GetLegalMoves(s).Select(m => m.Cell));
         }
 
+        // 駒は置いた順に消える
         [Test]
         public void PiecesVanishInPlacementOrder()
         {
@@ -138,6 +151,7 @@ namespace BoardGames.Vanish.Tests
             Assert.IsFalse(s.Result.IsOver);
         }
 
+        // 空きマスはいつも 3 つ以上ある
         [Test]
         public void ThereAreAlwaysAtLeastThreeEmptyCells()
         {
@@ -147,6 +161,7 @@ namespace BoardGames.Vanish.Tests
 
         // ---------- 勝敗 ----------
 
+        // 3 つ並べば勝ち
         [Test]
         public void ThreeInARow_Wins()
         {
@@ -158,6 +173,7 @@ namespace BoardGames.Vanish.Tests
             Assert.IsFalse(_rules.IsLegal(s, VanishMove.Place(5)));
         }
 
+        // 8 列すべてを見つける
         [Test]
         public void AllLines_AreDetected()
         {
@@ -169,6 +185,7 @@ namespace BoardGames.Vanish.Tests
             }
         }
 
+        // 後手の斜めの勝ち
         [Test]
         public void DiagonalWin_ForPlayer1()
         {
@@ -178,6 +195,7 @@ namespace BoardGames.Vanish.Tests
             CollectionAssert.AreEqual(new[] { 2, 4, 6 }, next.WinningLine.ToArray());
         }
 
+        // 消えた駒は列に数えない
         [Test]
         public void VanishedPiece_DoesNotCountForLine()
         {
@@ -189,6 +207,7 @@ namespace BoardGames.Vanish.Tests
             Assert.IsTrue(next.IsEmpty(0));
         }
 
+        // 消えたあとに残った駒でそろえば勝ち
         [Test]
         public void LineFromRemainingPieces_WinsEvenAfterVanish()
         {
@@ -199,6 +218,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(8, next.LastVanished);
         }
 
+        // 手数の上限で引き分け
         [Test]
         public void TurnLimit_IsDraw()
         {
@@ -209,6 +229,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(VanishState.MaxPlies, next.Ply);
         }
 
+        // 最後の手で列がそろえば、引き分けより勝ちが先
         [Test]
         public void WinOnLastPly_BeatsTurnLimit()
         {
@@ -217,6 +238,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(GameResult.WinFor(0), next.Result);
         }
 
+        // でたらめに指しても、必ず手数の上限までに終わる
         [Test]
         public void RandomGames_AlwaysEndWithinTurnLimit()
         {

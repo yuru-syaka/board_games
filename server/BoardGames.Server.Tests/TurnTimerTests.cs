@@ -16,6 +16,7 @@ public class TurnTimerTests
     readonly VanishRules _rules = new();
 
     [SetUp]
+    // 毎回、メモリの保存先・送信先・サーバーを作り直す
     public void SetUp()
     {
         _store = new InMemoryStore();
@@ -33,8 +34,10 @@ public class TurnTimerTests
         return (a, b);
     }
 
+    // 最後に届いた残り時間
     static LobbyMessage LastTurn(FakeClient c) => c.Lobby.Last(l => l.Kind == LobbyMessageKind.Turn);
 
+    // 最後に届いた局面
     static VanishState LastState(FakeClient c)
     {
         VanishNetProtocol.TryDecodeSnapshot(c.Received.Last(m => m.StartsWith("S|")), out var s);
@@ -44,6 +47,7 @@ public class TurnTimerTests
     /// <summary>手番の人と、待っている人。</summary>
     (FakeClient mover, FakeClient waiter) Sides(FakeClient a, FakeClient b) => LastState(a).CurrentPlayer == 0 ? (a, b) : (b, a);
 
+    // 始まると、両方の席に手番と残り時間を送る
     [Test]
     public void Start_SendsTheTurnAndTheFullTimeToBothSeats()
     {
@@ -57,6 +61,7 @@ public class TurnTimerTests
         }
     }
 
+    // センチュリーは制限時間が長い
     [Test]
     public void CenturyGhost_HasALongerLimit()
     {
@@ -64,6 +69,7 @@ public class TurnTimerTests
         Assert.AreEqual(180, LastTurn(a).Seconds);
     }
 
+    // 手を指すと、相手の時計が始まる
     [Test]
     public void AMove_RestartsTheClockForTheOtherSeat()
     {
@@ -76,6 +82,7 @@ public class TurnTimerTests
         Assert.AreEqual(90, turn.Seconds, "新しい手番は 90 秒から");
     }
 
+    // 時間内の申請は早すぎる
     [Test]
     public void Claim_BeforeTheLimit_IsTooEarly()
     {
@@ -87,6 +94,7 @@ public class TurnTimerTests
         Assert.AreEqual(1, _store.MatchCount);
     }
 
+    // 相手の手番で時間を過ぎたら、申請で時間切れ勝ち
     [Test]
     public void Claim_AfterTheLimit_OnTheOpponentsTurn_WinsByTimeout()
     {
@@ -105,6 +113,7 @@ public class TurnTimerTests
         Assert.AreEqual(0, _store.TokenCount);
     }
 
+    // 自分の手番では、時間を過ぎても申請できない
     [Test]
     public void Claim_OnYourOwnTurn_IsTooEarlyEvenAfterTheLimit()
     {
@@ -115,6 +124,7 @@ public class TurnTimerTests
         Assert.AreEqual(LobbyErrors.TooEarly, mover.LastLobby!.Value.ErrorCode);
     }
 
+    // 時間を過ぎた手でも、申請される前なら受け付ける
     [Test]
     public void ALateMove_BeforeAnyClaim_IsAccepted()
     {
@@ -127,6 +137,7 @@ public class TurnTimerTests
         Assert.AreEqual(LobbyErrors.TooEarly, waiter.LastLobby!.Value.ErrorCode);
     }
 
+    // 終局したら時計は止まる
     [Test]
     public void AfterTheGameEnds_TheClockStops()
     {
@@ -146,6 +157,7 @@ public class TurnTimerTests
         Assert.AreEqual(LobbyErrors.TooEarly, a.LastLobby!.Value.ErrorCode);
     }
 
+    // 戻ったときに残り時間を知らせる
     [Test]
     public void Resume_TellsHowMuchOfTheTurnIsLeft()
     {
@@ -159,6 +171,7 @@ public class TurnTimerTests
         Assert.AreEqual(60, LastTurn(b2).Seconds, "手番が始まってから 30 秒たっている");
     }
 
+    // 再戦で時計が始まり直す
     [Test]
     public void Rematch_RestartsTheClock()
     {

@@ -11,6 +11,7 @@ namespace BoardGames.CenturyGhost
         /// <summary>山札をシャッフルし、先手をランダムに決める。</summary>
         public static CenturyState CreateRandom(Random rng)
         {
+            // 市場とおばけの山札を作ってシャッフルする
             var market = CardCatalog.MarketCardIds().ToList();
             var ghosts = Enumerable.Range(0, CardCatalog.GhostCount).ToList();
             Shuffle(market, rng);
@@ -22,11 +23,13 @@ namespace BoardGames.CenturyGhost
         public static CenturyState Create(IList<int> marketOrder, IList<int> ghostOrder, int firstPlayer)
         {
             if (firstPlayer != 0 && firstPlayer != 1) throw new ArgumentOutOfRangeException(nameof(firstPlayer));
+            // 市場とおばけの列を山札の先頭から並べ、コインを置く
             int m = Math.Min(CenturyLogic.MarketSize, marketOrder.Count);
             int g = Math.Min(CenturyLogic.GhostRowSize, ghostOrder.Count);
             var table = new Table(marketOrder.Take(m), Enumerable.Repeat(Spirits.Empty, m), ghostOrder.Take(g),
                 CenturyLogic.InitialGold, CenturyLogic.InitialSilver);
 
+            // 両者に初期手札を配る（先手は黄色 3 個、後手は 4 個）
             var players = new PlayerData[2];
             for (int p = 0; p < 2; p++)
             {
@@ -43,6 +46,7 @@ namespace BoardGames.CenturyGhost
             new CenturyState(new[] { p0, p1 }, table, marketDeck ?? new int[0], ghostDeck ?? new int[0], firstPlayer, currentPlayer,
                 ply, finalRound, GameResult.Ongoing, EndReason.None, null);
 
+        // ばらばらに並べ替える
         static void Shuffle<T>(IList<T> list, Random rng)
         {
             for (int i = list.Count - 1; i > 0; i--)

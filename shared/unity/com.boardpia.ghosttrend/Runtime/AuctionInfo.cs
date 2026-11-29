@@ -9,6 +9,7 @@ namespace BoardGames.GhostTrend
     /// </summary>
     public sealed class AuctionInfo
     {
+        // まだ決めていない印と、決めたが額は秘密の印
         public const int NotSubmitted = -1;
         public const int Hidden = -2;
 
@@ -20,6 +21,7 @@ namespace BoardGames.GhostTrend
         public int Originator { get; }
         /// <summary>競りの種類(ダブルに添えるかを聞いている間は Double)。</summary>
         public AuctionType Type { get; }
+        // 競りにかかっているカード
         public IReadOnlyList<int> Cards { get; }
         /// <summary>今の最高額(公開・一巡)。値が付いていなければ 0。</summary>
         public int HighBid { get; }
@@ -36,6 +38,7 @@ namespace BoardGames.GhostTrend
         /// <summary>Order の何番目の人の番か。</summary>
         public int Step { get; }
 
+        // 値を覚える
         public AuctionInfo(int number, int auctioneer, int originator, AuctionType type, IEnumerable<int> cards, int highBid,
             int highBidder, int price, IEnumerable<bool> passed, IEnumerable<int> bids, IEnumerable<int> order, int step)
         {
@@ -56,6 +59,7 @@ namespace BoardGames.GhostTrend
         /// <summary>競っている画家。</summary>
         public int Artist => TrendCards.ArtistOf(Cards[0]);
 
+        // 一部の値だけを変えた写しを作る
         public AuctionInfo With(int? auctioneer = null, AuctionType? type = null, IEnumerable<int> cards = null, int? highBid = null,
             int? highBidder = null, int? price = null, IEnumerable<bool> passed = null, IEnumerable<int> bids = null,
             IEnumerable<int> order = null, int? step = null) =>

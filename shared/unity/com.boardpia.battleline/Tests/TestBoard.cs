@@ -8,6 +8,7 @@ namespace BoardGames.BattleLine.Tests
     {
         public const int R = 0, O = 1, Y = 2, G = 3, B = 4, P = 5;
 
+        // 色と数字から部隊カードを作る近道
         public static int T(int color, int value) => Card.Troop(color, value);
 
         /// <summary>山札を Id 順に並べ、P0 先手で配った局面。</summary>
@@ -30,6 +31,7 @@ namespace BoardGames.BattleLine.Tests
             return s;
         }
 
+        // カードを山札・手札・捨て札・フラッグから取り除く
         public static void Take(BattleLineState s, int card)
         {
             for (int p = 0; p < 2; p++) s.Hand(p).Remove(card);
@@ -39,6 +41,7 @@ namespace BoardGames.BattleLine.Tests
             foreach (var f in s.Flags) s.FlagAt(f.Index).Remove(card);
         }
 
+        // player の隊列にカードを置く
         public static void Put(BattleLineState s, int player, int flag, params int[] cards)
         {
             foreach (int c in cards)
@@ -49,6 +52,7 @@ namespace BoardGames.BattleLine.Tests
             UpdateSeq(s, flag);
         }
 
+        // 環境戦術をフラッグに置く
         public static void Env(BattleLineState s, int player, int flag, int card)
         {
             Take(s, card);
@@ -56,6 +60,7 @@ namespace BoardGames.BattleLine.Tests
             UpdateSeq(s, flag);
         }
 
+        // player の手札にする
         public static void Hand(BattleLineState s, int player, params int[] cards)
         {
             foreach (int c in s.Hand(player).ToList())
@@ -68,6 +73,7 @@ namespace BoardGames.BattleLine.Tests
             }
         }
 
+        // 捨て札にする
         public static void Discard(BattleLineState s, params int[] cards)
         {
             foreach (int c in cards)
@@ -77,6 +83,7 @@ namespace BoardGames.BattleLine.Tests
             }
         }
 
+        // フラッグを player の確保にする
         public static void Claim(BattleLineState s, int player, params int[] flags)
         {
             foreach (int f in flags) s.FlagAt(f).SetClaimer(player);
@@ -93,6 +100,7 @@ namespace BoardGames.BattleLine.Tests
             }
         }
 
+        // 局面にあるカードの総数（70 枚のはず）
         public static int CountAll(BattleLineState s)
         {
             var all = new List<int>();

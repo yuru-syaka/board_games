@@ -3,6 +3,7 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostSecret
 {
+    // 手番の段階
     public enum SecretPhase
     {
         /// <summary>手番の人がカードを 1 枚出す。</summary>
@@ -24,17 +25,20 @@ namespace BoardGames.GhostSecret
         public readonly List<int> Played = new List<int>();
         /// <summary>Known[q] = この人が知っている、q の今の手札(知らなければ -1)。</summary>
         public readonly int[] Known;
+        // 脱落したか、カクレで守られているか
         public bool Out;
         public bool Protected;
         /// <summary>秘密のかけらの数。</summary>
         public int Tokens;
 
+        // 知っている手札はすべて「知らない」から始める
         public SecretPlayer(int playerCount)
         {
             Known = new int[playerCount];
             for (int i = 0; i < playerCount; i++) Known[i] = -1;
         }
 
+        // 出したカードの数字の合計（山札が尽きたときの比べ方に使う）
         public int PlayedSum
         {
             get
@@ -45,6 +49,7 @@ namespace BoardGames.GhostSecret
             }
         }
 
+        // 写しを作る
         public SecretPlayer Clone()
         {
             var p = new SecretPlayer(Known.Length) { Out = Out, Protected = Protected, Tokens = Tokens };
@@ -60,6 +65,7 @@ namespace BoardGames.GhostSecret
     /// </summary>
     public sealed class SecretState
     {
+        // 人数と、それぞれの持ち物
         public int PlayerCount { get; }
         public SecretPlayer[] Players { get; }
         /// <summary>山札(末尾がいちばん上)。見えないカードは -1。</summary>
@@ -68,25 +74,31 @@ namespace BoardGames.GhostSecret
         public List<int> FaceUpAside { get; }
         /// <summary>ウラナイで見ている 2 枚(上にくる順。見ているあいだだけ)。</summary>
         public List<int> Peek { get; }
+        // 画面に見せる出来事
         public List<SecretEvent> Events { get; }
 
         /// <summary>伏せて脇に置いた 1 枚(見えなければ -1。フキトバシで引かれたら -2)。</summary>
         public int SetAside = -1;
+        // 手番の人
         public int CurrentPlayer;
         /// <summary>このラウンドの最初の手番の人。</summary>
         public int RoundStarter;
         /// <summary>ラウンドの番号(1..)。</summary>
         public int Round;
+        // 段階
         public SecretPhase Phase;
         /// <summary>アカリで選んだ相手(Lamp のときだけ)。</summary>
         public int PendingTarget = -1;
         /// <summary>ラウンドごとのシャッフルの種。</summary>
         public int Seed;
+        // 手数、結果
         public int Ply;
         public GameResult Result = GameResult.Ongoing;
 
+        // 伏せて脇に置いたカードが引かれた印
         public const int SetAsideTaken = -2;
 
+        // 人数分の持ち物と、山札などを用意する
         public SecretState(int playerCount)
         {
             PlayerCount = playerCount;
@@ -98,8 +110,10 @@ namespace BoardGames.GhostSecret
             Events = new List<SecretEvent>();
         }
 
+        // 手番の人の持ち物
         public SecretPlayer Current => Players[CurrentPlayer];
 
+        // まだ脱落していない人の数
         public int ActiveCount
         {
             get
@@ -111,6 +125,7 @@ namespace BoardGames.GhostSecret
             }
         }
 
+        // 写しを作る（出来事の一覧も写す）
         public SecretState Clone()
         {
             var s = new SecretState(PlayerCount)
@@ -133,6 +148,7 @@ namespace BoardGames.GhostSecret
             return s;
         }
 
+        // 出来事を足す（通し番号は一覧の長さ）
         public void AddEvent(EventKind kind, int player, int target = -1, int card = -1, int card2 = -1, int guess = -1, int amount = 0,
             int viewers = SecretEvent.Everyone)
         {

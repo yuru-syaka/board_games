@@ -6,6 +6,7 @@ using static BoardGames.BattleLine.Tests.TestBoard;
 
 namespace BoardGames.BattleLine.Tests
 {
+    // ゴースト・バトルラインの通信とオンライン対局のテスト
     public class BattleLineOnlineTests
     {
         LoopbackTransport _hostLink;
@@ -14,6 +15,7 @@ namespace BoardGames.BattleLine.Tests
         OnlineMatch _guest;
 
         [SetUp]
+        // ホストとゲストをつないだ 2 つの対局を用意する
         public void SetUp()
         {
             LoopbackTransport.CreatePair(out _hostLink, out _guestLink);
@@ -21,10 +23,12 @@ namespace BoardGames.BattleLine.Tests
             _guest = new OnlineMatch(_guestLink, false);
         }
 
+        // たまったメッセージを届ける
         void Pump() => _hostLink.Pump();
 
         // ---------- プロトコル ----------
 
+        // 局面を文字にして戻すと同じになる
         [Test]
         public void Snapshot_RoundTrips()
         {
@@ -58,6 +62,7 @@ namespace BoardGames.BattleLine.Tests
             CollectionAssert.AreEquivalent(original.View.GetLegalMoves(), decoded.View.GetLegalMoves());
         }
 
+        // 行動を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -74,6 +79,7 @@ namespace BoardGames.BattleLine.Tests
             }
         }
 
+        // 形のおかしいメッセージは受け付けない
         [Test]
         public void MalformedMessages_AreRejected()
         {
@@ -84,6 +90,7 @@ namespace BoardGames.BattleLine.Tests
             }
         }
 
+        // 同じカードが 2 回出てくる局面は受け付けない
         [Test]
         public void Snapshot_WithDuplicateCard_IsRejected()
         {
@@ -97,6 +104,7 @@ namespace BoardGames.BattleLine.Tests
 
         // ---------- 対局の進行 ----------
 
+        // 始めると、ゲストには自分の手札だけが届く
         [Test]
         public void StartNewGame_GivesGuestItsOwnHandOnly()
         {
@@ -111,6 +119,7 @@ namespace BoardGames.BattleLine.Tests
             CollectionAssert.IsEmpty(_guest.Snapshot.View.Hand.Intersect(_host.Snapshot.View.Hand));
         }
 
+        // 終わるまで、ゲストにはホストの手札が届かない
         [Test]
         public void Guest_NeverReceivesHostHandBeforeGameOver()
         {
@@ -137,6 +146,7 @@ namespace BoardGames.BattleLine.Tests
             }
         }
 
+        // 最後まで指しても、両者の結果が同じ
         [Test]
         public void FullGame_BothSidesAgreeOnResult()
         {
@@ -149,6 +159,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(_host.Snapshot.Step, _guest.Snapshot.Step);
         }
 
+        // 改造されたゲストの不正な行動を、ホストが断って局面を送り直す
         [Test]
         public void Host_RejectsIllegalMoveFromTamperedGuestAndResyncs()
         {
@@ -177,6 +188,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(2, guestUpdates, "host should resend the current snapshot after each rejected move");
         }
 
+        // 再戦は両者が希望したときだけ始まる
         [Test]
         public void Rematch_StartsOnlyWhenBothRequest()
         {
@@ -196,6 +208,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.IsFalse(_guest.LocalWantsRematch);
         }
 
+        // ゲストは自分あてでない局面を受け付けない
         [Test]
         public void GuestRejectsSnapshotForWrongViewer()
         {
@@ -211,6 +224,7 @@ namespace BoardGames.BattleLine.Tests
 
         // ---------- CPU 戦 ----------
 
+        // CPU 対局は最後まで進む
         [Test]
         public void LocalCpuMatch_PlaysToTheEnd()
         {
@@ -233,6 +247,7 @@ namespace BoardGames.BattleLine.Tests
 
         // ---------- 補助 ----------
 
+        // 両者がでたらめに指して最後まで進める
         void PlayRandomGame(Random rng)
         {
             int guard = 0;

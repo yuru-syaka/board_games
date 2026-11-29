@@ -5,12 +5,14 @@ using NUnit.Framework;
 
 namespace BoardGames.Quarto.Tests
 {
+    // クアルトのルールのテスト
     public class QuartoRulesTests
     {
         const int E = QuartoBoard.Empty;
 
         readonly QuartoRules _rules = new QuartoRules();
 
+        // 空の盤を作る
         static int[] EmptyCells() => Enumerable.Repeat(E, QuartoBoard.CellCount).ToArray();
 
         /// <summary>行 y を上から順に並べた見た目どおりの配列から盤を作る(rows[0] が y=3)。</summary>
@@ -25,6 +27,7 @@ namespace BoardGames.Quarto.Tests
 
         // ---------- 初期状態 ----------
 
+        // 最初は盤が空で、渡す番から始まる
         [Test]
         public void Setup_StartsWithEmptyBoardAndGivePhase()
         {
@@ -39,12 +42,14 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(GameStatus.Ongoing, _rules.GetResult(s).Status);
         }
 
+        // 先手の番号がおかしければ例外
         [Test]
         public void Setup_RejectsInvalidFirstPlayer()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => QuartoSetup.Create(2));
         }
 
+        // 16 体の駒で特徴の組み合わせがすべてそろう
         [Test]
         public void Pieces_CoverAllTraitCombinations()
         {
@@ -56,6 +61,7 @@ namespace BoardGames.Quarto.Tests
             }
         }
 
+        // 列は 10 本ある
         [Test]
         public void Board_HasTenLines()
         {
@@ -68,6 +74,7 @@ namespace BoardGames.Quarto.Tests
 
         // ---------- 合法手 ----------
 
+        // 渡す番の合法手は、渡せる駒すべて
         [Test]
         public void GivePhase_LegalMovesAreAllAvailablePieces()
         {
@@ -81,6 +88,7 @@ namespace BoardGames.Quarto.Tests
             Assert.IsFalse(moves.Any(m => m.Piece == 3 || m.Piece == 7));
         }
 
+        // 置く番の合法手は、空きマスすべて
         [Test]
         public void PlacePhase_LegalMovesAreAllEmptyCells()
         {
@@ -92,6 +100,7 @@ namespace BoardGames.Quarto.Tests
             Assert.IsTrue(moves.All(m => m.IsPlace && m.Cell != 0));
         }
 
+        // 使った駒・手もちの駒は渡せない
         [Test]
         public void CannotGivePieceAlreadyUsedOrInHand()
         {
@@ -104,6 +113,7 @@ namespace BoardGames.Quarto.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, QuartoMove.Give(3)));
         }
 
+        // 埋まっているマス・盤の外には置けない
         [Test]
         public void CannotPlaceOnOccupiedCellOrOffBoard()
         {
@@ -116,6 +126,7 @@ namespace BoardGames.Quarto.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, QuartoMove.Place(2, 1)));
         }
 
+        // 番に合わない行動は不正
         [Test]
         public void WrongActionForPhase_IsIllegal()
         {
@@ -127,6 +138,7 @@ namespace BoardGames.Quarto.Tests
 
         // ---------- 進行 ----------
 
+        // 渡すと手番と駒が相手に移る
         [Test]
         public void Give_PassesTurnAndPieceToOpponent()
         {
@@ -139,6 +151,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(QuartoMove.Give(6), s.LastMove);
         }
 
+        // 置いたあとは、同じ人が渡す番になる
         [Test]
         public void Place_KeepsTurnAndAsksSamePlayerToGive()
         {
@@ -152,6 +165,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(15, s.AvailablePieces().Count);
         }
 
+        // 指しても元の局面は変わらない
         [Test]
         public void ApplyMove_DoesNotMutateOriginal()
         {
@@ -163,6 +177,7 @@ namespace BoardGames.Quarto.Tests
 
         // ---------- 勝敗 ----------
 
+        // 特徴を共有する列を作ったら、置いた人の勝ち
         [Test]
         public void Quarto_RowSharingTrait_PlacerWins()
         {
@@ -181,6 +196,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(0, _rules.GetLegalMoves(s).Count);
         }
 
+        // 「持っていない特徴」の共有でも勝ち
         [Test]
         public void Quarto_SharedZeroTrait_AlsoWins()
         {
@@ -196,6 +212,7 @@ namespace BoardGames.Quarto.Tests
             CollectionAssert.AreEqual(new[] { 6 }, s.WinningLines.ToArray());
         }
 
+        // 斜め 2 本でも勝ち
         [Test]
         public void Quarto_BothDiagonals()
         {
@@ -217,6 +234,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(1, s.Result.Winner);
         }
 
+        // 共通の特徴がない 4 つは勝ちにならない
         [Test]
         public void FourPiecesWithNoSharedTrait_DoNotWin()
         {
@@ -231,6 +249,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(0, s.WinningLines.Count);
         }
 
+        // 3 つ並んだだけでは勝ちにならない
         [Test]
         public void ThreeInLine_DoesNotWin()
         {
@@ -241,6 +260,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(GameStatus.Ongoing, s.Result.Status);
         }
 
+        // 一度に 2 列そろえば、両方とも知らせる
         [Test]
         public void Quarto_TwoLinesAtOnce_AreBothReported()
         {
@@ -256,6 +276,7 @@ namespace BoardGames.Quarto.Tests
             CollectionAssert.AreEqual(new[] { 0, 7 }, s.WinningLines.ToArray());
         }
 
+        // 最後の駒でもそろわなければ引き分け
         [Test]
         public void LastPieceWithoutQuarto_IsDraw()
         {
@@ -279,6 +300,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(0, _rules.GetLegalMoves(s).Count);
         }
 
+        // 矛盾した局面は作れない
         [Test]
         public void CreateCustom_RejectsInconsistentPositions()
         {
@@ -294,6 +316,7 @@ namespace BoardGames.Quarto.Tests
             Assert.Throws<ArgumentException>(() => QuartoSetup.CreateCustom(cells, 0, TurnPhase.Give, 4));
         }
 
+        // でたらめに指しても、16 個置くまでに必ず終わる
         [Test]
         public void RandomGames_AlwaysEndWithinSixteenPlacements()
         {

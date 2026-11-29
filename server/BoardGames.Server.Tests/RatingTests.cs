@@ -19,6 +19,7 @@ public class RatingTests
     readonly VanishRules _rules = new();
 
     [SetUp]
+    // 毎回、メモリの保存先・送信先・サーバーを作り直す
     public void SetUp()
     {
         _store = new InMemoryStore();
@@ -27,6 +28,7 @@ public class RatingTests
         _server = new GameServer(_store, _push, GameRegistry.Default(), new Random(11), () => _now, verifier: new FakeVerifier());
     }
 
+    // テスト用のブラウザを 1 つつなぐ（user を渡すとログイン済み）
     FakeClient Client(string id, string? user)
     {
         var c = new FakeClient(_server, _push, id);
@@ -56,6 +58,7 @@ public class RatingTests
         return (a, b, ma, mb);
     }
 
+    // 2 人で最後まで指す
     void PlayToTheEnd(OnlineMatch ma, OnlineMatch mb)
     {
         while (!ma.State.Result.IsOver)
@@ -67,6 +70,7 @@ public class RatingTests
 
     // ---------- ログイン ----------
 
+    // ログインが受け付けられたら表示名を返す
     [Test]
     public void Auth_Accepted_RepliesWithTheDisplayName()
     {
@@ -80,6 +84,7 @@ public class RatingTests
         Assert.IsNull(b.LastLobby!.Value.Name);
     }
 
+    // ログインが断られたら知らせ、ゲストとして遊べる
     [Test]
     public void Auth_Rejected_RepliesAuthFailedAndPlaysAsGuest()
     {
@@ -94,6 +99,7 @@ public class RatingTests
         Assert.AreEqual("bob", match.Users[1]);
     }
 
+    // 確かめ役がなければログインは断る
     [Test]
     public void Auth_WithoutVerifier_IsRejected()
     {
@@ -103,6 +109,7 @@ public class RatingTests
         Assert.AreEqual(LobbyErrors.AuthFailed, a.LastLobby!.Value.ErrorCode);
     }
 
+    // 対局の始まりに両者の名前とレートを送る
     [Test]
     public void GameStart_SendsBothNamesAndRatings()
     {
@@ -118,6 +125,7 @@ public class RatingTests
 
     // ---------- 戦績とレート ----------
 
+    // レート戦はレートを動かし、1 回だけ数える
     [Test]
     public void RankedGame_UpdatesRatingsAndCountsOnce()
     {
@@ -152,6 +160,7 @@ public class RatingTests
         Assert.AreEqual(1, _store.Stats("alice", "vanish")!.Games);
     }
 
+    // 再戦は新しいレートで始まる
     [Test]
     public void Rematch_StartsFromTheNewRatings()
     {
@@ -165,6 +174,7 @@ public class RatingTests
         Assert.AreEqual(aliceAfter, players.Ratings[0]);
     }
 
+    // ルームコードの対局は勝敗だけ数え、レートは動かさない
     [Test]
     public void RoomCodeGame_CountsWinsButKeepsRatings()
     {
@@ -180,6 +190,7 @@ public class RatingTests
         Assert.IsFalse(b.Lobby.Any(m => m.Kind == LobbyMessageKind.Rated));
     }
 
+    // 相手がゲストなら、ログインした人の勝敗だけ数えてレートは動かさない
     [Test]
     public void GuestOpponent_CountsOnlyTheSignedInPlayerWithoutRating()
     {
@@ -192,6 +203,7 @@ public class RatingTests
         Assert.AreEqual((1500, 1), (_store.Stats("alice", "vanish")!.Rating, _store.Stats("alice", "vanish")!.Games));
     }
 
+    // 同じアカウントが両方の席にいたら何も数えない
     [Test]
     public void SameAccountOnBothSeats_CountsNothing()
     {
@@ -203,6 +215,7 @@ public class RatingTests
         Assert.IsNull(_store.Stats("alice", "vanish"));
     }
 
+    // 途中で抜けるとレートでも負け
     [Test]
     public void LeavingMidGame_IsALossForTheRating()
     {
@@ -220,6 +233,7 @@ public class RatingTests
         Assert.That(rated, Is.GreaterThan(left));
     }
 
+    // 時間切れもレートでは負け
     [Test]
     public void Timeout_IsALossForTheRating()
     {
@@ -240,6 +254,7 @@ public class RatingTests
         Assert.IsTrue(waiterClient.Lobby.Any(m => m.Kind == LobbyMessageKind.Rated && m.Delta == 16));
     }
 
+    // 戦績の書き込みがぶつかったらやり直す
     [Test]
     public void ConflictingStatsWrite_IsRetried()
     {
@@ -251,6 +266,7 @@ public class RatingTests
         Assert.AreEqual(1, _store.Stats("alice", "vanish")!.Games);
     }
 
+    // 戻ったときに名前とレートを送り直す
     [Test]
     public void Resume_SendsPlayersAgain()
     {
@@ -267,6 +283,7 @@ public class RatingTests
 
     // ---------- Elo ----------
 
+    // Elo の増減の計算
     [TestCase(1500, 1500, 1.0, 16)]
     [TestCase(1500, 1500, 0.5, 0)]
     [TestCase(1500, 1500, 0.0, -16)]
@@ -281,6 +298,7 @@ public class RatingTests
 
     // ---------- メッセージの形 ----------
 
+    // 新しいメッセージを文字にして戻すと同じになる
     [Test]
     public void Protocol_RoundTripsNewMessages()
     {

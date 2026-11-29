@@ -18,6 +18,7 @@ public class ReconnectTests
     DateTimeOffset _now;
 
     [SetUp]
+    // 毎回、メモリの保存先・送信先・サーバーを作り直す
     public void SetUp()
     {
         _store = new InMemoryStore();
@@ -28,6 +29,7 @@ public class ReconnectTests
 
     FakeClient Client(string id) => new FakeClient(_server, _push, id);
 
+    // 最後に届いた合言葉
     static string TokenOf(FakeClient c) => c.Lobby.Last(l => l.Kind == LobbyMessageKind.Token).Token;
 
     (FakeClient a, FakeClient b) Pair()
@@ -39,6 +41,7 @@ public class ReconnectTests
         return (a, b);
     }
 
+    // 両方の席に違う合言葉が届く
     [Test]
     public void BothSeats_GetDifferentTokens()
     {
@@ -49,6 +52,7 @@ public class ReconnectTests
         Assert.AreEqual(2, _store.TokenCount);
     }
 
+    // 待ち時間のうちなら、同じ席に今の局面で戻れる
     [Test]
     public void Resume_WithinTheGrace_ReturnsToTheSameSeatWithTheCurrentState()
     {
@@ -83,6 +87,7 @@ public class ReconnectTests
         }
     }
 
+    // 自分で抜けたあとは戻れない
     [Test]
     public void Resume_AfterThePlayerLeftOnPurpose_IsExpired()
     {
@@ -95,6 +100,7 @@ public class ReconnectTests
         Assert.AreEqual(0, _store.TokenCount, "抜けたら合言葉も消す");
     }
 
+    // 知らない合言葉では戻れない
     [Test]
     public void Resume_WithAnUnknownToken_IsExpired()
     {
@@ -103,6 +109,7 @@ public class ReconnectTests
         Assert.AreEqual(LobbyErrors.SessionExpired, c.LastLobby!.Value.ErrorCode);
     }
 
+    // 古い接続を新しい接続に置き換える
     [Test]
     public void Resume_ReplacesAStaleConnection()
     {
@@ -120,6 +127,7 @@ public class ReconnectTests
         Assert.IsNull(_store.PeekMatch()!.AwaySince[1]);
     }
 
+    // 待ち時間のうちの申請は早すぎる
     [Test]
     public void Claim_BeforeTheGraceEnds_IsTooEarly()
     {
@@ -131,6 +139,7 @@ public class ReconnectTests
         Assert.AreEqual(1, _store.MatchCount);
     }
 
+    // 待ち時間を過ぎた申請は勝ちになり、部屋を閉じる
     [Test]
     public void Claim_AfterTheGrace_WinsAndClosesTheRoom()
     {
@@ -152,6 +161,7 @@ public class ReconnectTests
         Assert.AreEqual(LobbyErrors.SessionExpired, b2.LastLobby!.Value.ErrorCode);
     }
 
+    // 相手がつながっているときの申請は早すぎる
     [Test]
     public void Claim_WhileTheOpponentIsConnected_IsTooEarly()
     {
@@ -161,6 +171,7 @@ public class ReconnectTests
         Assert.AreEqual(LobbyErrors.TooEarly, a.LastLobby!.Value.ErrorCode);
     }
 
+    // 待ち時間を過ぎても、申請される前なら戻れる
     [Test]
     public void ResumeLate_ButBeforeAnyClaim_IsStillAllowed()
     {
@@ -173,6 +184,7 @@ public class ReconnectTests
         Assert.AreEqual(LobbyMessageKind.Resumed, b2.Lobby.Single(l => l.Kind == LobbyMessageKind.Resumed).Kind);
     }
 
+    // 戻ったときに相手が離席中なら、残りの待ち時間を知らせる
     [Test]
     public void WhenTheReturningPlayersOpponentIsAway_TheyAreToldHowLongIsLeft()
     {
@@ -188,6 +200,7 @@ public class ReconnectTests
         Assert.AreEqual(70, away.Seconds, "相手（B）が切れてから 20 秒たっている");
     }
 
+    // 相手を待っている間に切れたら、抜けたことにする
     [Test]
     public void Disconnect_WhileWaitingForAnOpponent_StillLeaves()
     {
@@ -198,6 +211,7 @@ public class ReconnectTests
         Assert.AreEqual(0, _store.TokenCount);
     }
 
+    // 終局後に切れたら、抜けたことにする
     [Test]
     public void Disconnect_AfterTheGameEnded_StillLeaves()
     {

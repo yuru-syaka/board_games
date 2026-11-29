@@ -1,5 +1,6 @@
 namespace BoardGames.GhostSecret
 {
+    // 出来事の種類
     public enum EventKind
     {
         /// <summary>ラウンドが始まった(Player = 最初の手番、Amount = ラウンドの番号 1..)。</summary>
@@ -43,6 +44,7 @@ namespace BoardGames.GhostSecret
     /// <summary>脱落の理由(EventKind.Eliminated の Amount)。</summary>
     public static class EliminationReason
     {
+        // 当てられた・比べて負けた・ヒミツを手放した・ノロイを捨てさせた
         public const int Guessed = 0;
         public const int Compared = 1;
         public const int SecretLost = 2;
@@ -52,8 +54,10 @@ namespace BoardGames.GhostSecret
     /// <summary>画面に見せる出来事。Card・Card2 は Viewers(席のビット。-1 は全員)の人だけに見える。</summary>
     public readonly struct SecretEvent
     {
+        // 全員に見えるときの印
         public const int Everyone = -1;
 
+        // 通し番号、種類、だれの、相手、カード 2 枚、言った数字、数、見える人
         public readonly int Seq;
         public readonly EventKind Kind;
         public readonly int Player;
@@ -64,6 +68,7 @@ namespace BoardGames.GhostSecret
         public readonly int Amount;
         public readonly int Viewers;
 
+        // 値を覚える
         public SecretEvent(int seq, EventKind kind, int player, int target = -1, int card = -1, int card2 = -1, int guess = -1,
             int amount = 0, int viewers = Everyone)
         {
@@ -78,12 +83,14 @@ namespace BoardGames.GhostSecret
             Viewers = viewers;
         }
 
+        // viewer に見えるか
         public bool VisibleTo(int viewer) => Viewers == Everyone || (viewer >= 0 && (Viewers & (1 << viewer)) != 0);
 
         /// <summary>viewer に見せない部分(Card・Card2)を -1 にしたもの。</summary>
         public SecretEvent MaskedFor(int viewer) =>
             VisibleTo(viewer) ? this : new SecretEvent(Seq, Kind, Player, Target, -1, -1, Guess, Amount, Viewers);
 
+        // 席の並びから、見える人のビットを作る
         public static int Only(params int[] seats)
         {
             int mask = 0;
@@ -92,6 +99,7 @@ namespace BoardGames.GhostSecret
             return mask;
         }
 
+        // ログやテストで読みやすい文字にする
         public override string ToString() => $"#{Seq} {Kind} p{Player} t{Target} c{Card}/{Card2} g{Guess} a{Amount} v{Viewers}";
     }
 }

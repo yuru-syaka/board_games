@@ -8,6 +8,7 @@ namespace BoardGames.BattleLine
     /// </summary>
     public sealed class BattleLinePlayerView
     {
+        // フラッグ、自分の手札、捨て札、使った戦術の数、リーダーを出したか、相手の手札（公開時だけ）
         readonly Flag[] _flags;
         readonly List<int> _hand;
         readonly List<int> _discard;
@@ -15,14 +16,17 @@ namespace BoardGames.BattleLine
         readonly bool[] _leaderPlayed;
         readonly List<int> _opponentHand;
 
+        // だれから見たものか、相手
         public int Viewer { get; }
         public int Opponent => 1 - Viewer;
+        // 手番の人、段階、偵察の残り、手番の数、行動の通し番号、続けてパスした回数
         public int CurrentPlayer { get; }
         public TurnPhase Phase { get; }
         public int PendingCount { get; }
         public int Turn { get; }
         public int Step { get; }
         public int ConsecutivePasses { get; }
+        // 山札の残り枚数、相手の手札の内訳（枚数だけ）、直前の行動
         public int TroopDeckCount { get; }
         public int TacticsDeckCount { get; }
         public int OpponentHandTroops { get; }
@@ -30,6 +34,7 @@ namespace BoardGames.BattleLine
         public BattleLineMove? LastMove { get; }
         public int LastMover { get; }
 
+        // 読み取り用の見せ方
         public IReadOnlyList<Flag> Flags => _flags;
         public IReadOnlyList<int> Hand => _hand;
         public IReadOnlyList<int> Discard => _discard;
@@ -68,10 +73,12 @@ namespace BoardGames.BattleLine
 
         public static BattleLinePlayerView Create(BattleLineState state, int viewer, bool revealOpponent = false)
         {
+            // フラッグは写して渡す（画面や CPU が書き換えても本物に影響しない）
             int opp = 1 - viewer;
             var flags = new Flag[state.Flags.Count];
             for (int i = 0; i < flags.Length; i++) flags[i] = state.Flags[i].Clone();
 
+            // 相手の手札は部隊・戦術の枚数だけ数える
             int oppTroops = 0, oppTactics = 0;
             foreach (int c in state.HandOf(opp))
             {
@@ -100,6 +107,7 @@ namespace BoardGames.BattleLine
                 _tacticsPlayed[Viewer], _tacticsPlayed[Opponent], _leaderPlayed[Viewer]);
         }
 
+        // player が確保したフラッグの数
         public int ClaimedCount(int player)
         {
             int n = 0;

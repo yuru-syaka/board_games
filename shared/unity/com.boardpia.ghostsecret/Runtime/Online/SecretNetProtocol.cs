@@ -7,8 +7,10 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostSecret.Online
 {
+    // 通信メッセージの種類
     public enum NetMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
         /// <summary>サーバー → 画面: 局面(その席の視点に伏せ済み)。</summary>
         Snapshot,
@@ -31,14 +33,19 @@ namespace BoardGames.GhostSecret.Online
     /// </summary>
     public static class SecretNetProtocol
     {
+        // メッセージの形の版（形を変えたら上げる）
         public const int Version = 1;
+        // 局面のメッセージの区切りの数
         const int SnapshotFields = 18;
 
+        // 先頭の 1 文字と版から、メッセージの種類を見分ける
         public static NetMessageKind KindOf(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length < 3 || message[1] != '|') return NetMessageKind.Invalid;
+            // 「|」で区切り、版が合うか確かめる
             var parts = message.Split('|');
             if (parts.Length < 2 || parts[1] != Version.ToString(CultureInfo.InvariantCulture)) return NetMessageKind.Invalid;
+            // 先頭の 1 文字が種類（S=局面、M=手、R=再戦）
             switch (message[0])
             {
                 case 'S': return NetMessageKind.Snapshot;
@@ -50,11 +57,13 @@ namespace BoardGames.GhostSecret.Online
 
         // ---------- Snapshot ----------
 
+        // 局面を「|」区切りの文字にする
         public static string EncodeSnapshot(MatchSnapshot snapshot)
         {
             var v = snapshot.View;
             var s = v.Masked;
             var sb = new StringBuilder(1024);
+            // 数の値、山札の枚数、脇のカード、ウラナイの 2 枚、席ごとの持ち物、出来事を順に並べる
             sb.Append("S|").Append(Version)
                 .Append('|').Append(v.Viewer)
                 .Append('|').Append(s.PlayerCount)
@@ -75,16 +84,20 @@ namespace BoardGames.GhostSecret.Online
             return sb.ToString();
         }
 
+        // 1 人ぶんの持ち物を「:」区切りにする
         static string EncodePlayer(SecretPlayer p) =>
             string.Join(":", Join(p.Hand, '/'), Join(p.Played, '/'), Join(p.Known, '/'), p.Out ? "1" : "0", p.Protected ? "1" : "0",
                 p.Tokens.ToString(CultureInfo.InvariantCulture));
 
+        // 出来事を「番号,種類,席,カード,数,数」にする
         static string EncodeEvent(SecretEvent e) =>
             string.Join(",", e.Seq, (int)e.Kind, e.Player, e.Target, e.Card, e.Card2, e.Guess, e.Amount, e.Viewers);
 
+        // 局面の文字を読み、値の範囲を確かめながら局面に戻す（おかしければ false）
         public static bool TryDecodeSnapshot(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
+            // 読み取り中の例外は「形がおかしい」として扱う
             try
             {
                 return TryDecodeSnapshotCore(message, out snapshot);
@@ -97,6 +110,7 @@ namespace BoardGames.GhostSecret.Online
             }
         }
 
+        // 局面の文字を読む本体（形がおかしければ false）
         static bool TryDecodeSnapshotCore(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
@@ -115,6 +129,7 @@ namespace BoardGames.GhostSecret.Online
             if (!Ints(p[14], ',', out var faceUp) || faceUp.Length > SecretLogic.FaceUpAsideForTwo || !faceUp.All(SecretCards.IsCard)) return false;
             if (!Ints(p[15], ',', out var peek) || peek.Length > 2 || peek.Any(c => c != -1 && !SecretCards.IsCard(c))) return false;
 
+            // 席ごとの持ち物を読んで、伏せ済みの局面を組み立てる
             var players = p[16].Split(';');
             if (players.Length != n) return false;
             var state = new SecretState(n)
@@ -129,10 +144,12 @@ namespace BoardGames.GhostSecret.Online
             };
             for (int i = 0; i < n; i++)
                 if (!TryDecodePlayer(players[i], state.Players[i], n, i == viewer)) return false;
+            // 山札は枚数だけ届くので、中身の分からないカードで埋める
             for (int k = 0; k < deck; k++) state.Deck.Add(-1);
             state.FaceUpAside.AddRange(faceUp);
             state.Peek.AddRange(peek);
 
+            // 結果（勝ち・引き分け・続いている）を戻す
             switch ((GameStatus)status)
             {
                 case GameStatus.Win:
@@ -147,6 +164,7 @@ namespace BoardGames.GhostSecret.Online
                     break;
             }
 
+            // 出来事の一覧を読む
             var events = new List<SecretEvent>();
             if (p[17].Length > 0)
                 foreach (var e in p[17].Split(';'))
@@ -159,6 +177,7 @@ namespace BoardGames.GhostSecret.Online
             return true;
         }
 
+        // 1 人ぶんの持ち物を読む（ほかの人の手札は伏せてあるはず）
         static bool TryDecodePlayer(string body, SecretPlayer p, int n, bool isViewer)
         {
             var f = body.Split(':');
@@ -180,6 +199,7 @@ namespace BoardGames.GhostSecret.Online
             return true;
         }
 
+        // 出来事を読む（種類・席・カードの範囲も確かめる）
         static bool TryDecodeEvent(string body, int n, out SecretEvent ev)
         {
             ev = default;
@@ -197,9 +217,11 @@ namespace BoardGames.GhostSecret.Online
 
         // ---------- Move ----------
 
+        // 手を文字にする
         public static string EncodeMove(SecretMove m) =>
             string.Format(CultureInfo.InvariantCulture, "M|{0}|{1},{2},{3},{4},{5}", Version, (int)m.Kind, m.Card, m.Target, m.Guess, m.Choice);
 
+        // 手の文字を読む（形がおかしければ false）
         public static bool TryDecodeMove(string message, out SecretMove move)
         {
             move = default;
@@ -213,13 +235,16 @@ namespace BoardGames.GhostSecret.Online
 
         // ---------- Rematch ----------
 
+        // 再戦の希望の文字
         public static string EncodeRematch() => $"R|{Version}";
 
         // ---------- 内部 ----------
 
+        // 数の並びを区切り文字でつなぐ
         static string Join(IEnumerable<int> values, char sep) =>
             string.Join(sep.ToString(), values.Select(x => x.ToString(CultureInfo.InvariantCulture)));
 
+        // 区切り文字で並んだ数を読む（空なら長さ 0）
         static bool Ints(string s, char sep, out int[] values)
         {
             if (s.Length == 0)
@@ -234,9 +259,11 @@ namespace BoardGames.GhostSecret.Online
             return true;
         }
 
+        // 数字を読む（マイナスも読む）
         static bool Int(string s, out int value) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+        // 席の番号として正しいか
         static bool IsPlayer(int p, int n) => p >= 0 && p < n;
     }
 }

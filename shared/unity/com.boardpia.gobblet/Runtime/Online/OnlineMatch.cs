@@ -9,27 +9,34 @@ namespace BoardGames.Gobblet.Online
     /// </summary>
     public sealed class OnlineMatch : IGobbletMatch, IDisposable
     {
+        // ホストとゲストの席の番号
         public const int HostPlayer = 0;
         public const int GuestPlayer = 1;
 
+        // 通信、ルール、新しい対局に使う乱数、ゲストの席
         readonly IMatchTransport _transport;
         readonly GobbletRules _rules = new GobbletRules();
         readonly Random _rng;
         readonly int _guestPlayer = GuestPlayer;
 
+        // ホストか（サーバー対戦ではいつもゲスト）
         public bool IsHost { get; }
         /// <summary>この画面で操作するプレイヤー(ホスト = 0、ゲスト = 1)。</summary>
         public int LocalPlayer => IsHost ? HostPlayer : _guestPlayer;
+        // 今の局面（隠し情報がないので、両者とも同じものを持つ）
         public GobbletState State { get; private set; }
 
+        // 自分・相手が再戦を希望しているか
         public bool LocalWantsRematch { get; private set; }
         public bool OpponentWantsRematch { get; private set; }
 
+        // 局面が変わったとき・再戦の希望が変わったとき
         public event Action<GobbletState> StateChanged;
         public event Action RematchStateChanged;
         /// <summary>壊れた・想定外のメッセージを受け取った(内容は破棄される)。</summary>
         public event Action<string> ProtocolError;
 
+        // ホストとゲストの 2 人で直接つなぐときに作る
         public OnlineMatch(IMatchTransport transport, bool isHost, Random rng = null)
         {
             _transport = transport ?? throw new ArgumentNullException(nameof(transport));
@@ -45,22 +52,26 @@ namespace BoardGames.Gobblet.Online
         public OnlineMatch(IMatchTransport transport, int localPlayer)
             : this(transport, false)
         {
+            // 席は 0 か 1 だけ
             if (localPlayer != 0 && localPlayer != 1) throw new ArgumentOutOfRangeException(nameof(localPlayer));
             _guestPlayer = localPlayer;
         }
 
+        // メッセージの受け取りをやめる
         public void Dispose() => _transport.MessageReceived -= OnMessage;
 
         /// <summary>ホストが新しい対局を始める(先手はランダム)。</summary>
         public void StartNewGame()
         {
             if (!IsHost) throw new InvalidOperationException("Only the host can start a game");
+            // 再戦の希望を消して、新しい局面を両者に配る
             LocalWantsRematch = false;
             OpponentWantsRematch = false;
             Publish(GobbletState.Initial(_rng.Next(2)));
             RematchStateChanged?.Invoke();
         }
 
+        // 自分の手を指す（指せない手なら false）。ホストはその場で指し、ゲストはホストへ送る
         public bool SubmitMove(GobbletMove move)
         {
             if (State == null || State.Result.IsOver || State.CurrentPlayer != LocalPlayer) return false;
@@ -81,16 +92,19 @@ namespace BoardGames.Gobblet.Online
             if (IsHost && OpponentWantsRematch) StartNewGame();
         }
 
+        // 届いたメッセージを種類ごとに扱う
         void OnMessage(string message)
         {
             switch (GobbletNetProtocol.KindOf(message))
             {
+                // ゲスト: 届いた局面を表示する
                 case NetMessageKind.Snapshot when !IsHost:
                     if (!GobbletNetProtocol.TryDecodeSnapshot(message, out var state))
                     {
                         ProtocolError?.Invoke("invalid snapshot");
                         return;
                     }
+                    // 手数 0 の局面は新しい対局なので、再戦の希望を消す
                     if (state.Ply == 0 && state.LastMove == null)
                     {
                         LocalWantsRematch = false;
@@ -101,6 +115,7 @@ namespace BoardGames.Gobblet.Online
                     StateChanged?.Invoke(state);
                     break;
 
+                // ホスト: ゲストの手を確かめて指す
                 case NetMessageKind.Move when IsHost:
                     if (!GobbletNetProtocol.TryDecodeMove(message, out var move))
                     {
@@ -117,6 +132,7 @@ namespace BoardGames.Gobblet.Online
                     Publish(_rules.ApplyMove(State, move));
                     break;
 
+                // 相手が再戦を希望した（両者そろえばホストが始める）
                 case NetMessageKind.Rematch:
                     if (State == null || !State.Result.IsOver) return;
                     OpponentWantsRematch = true;
@@ -124,6 +140,7 @@ namespace BoardGames.Gobblet.Online
                     if (IsHost && LocalWantsRematch) StartNewGame();
                     break;
 
+                // 知らない・役割に合わないメッセージ
                 default:
                     ProtocolError?.Invoke("unexpected message");
                     break;

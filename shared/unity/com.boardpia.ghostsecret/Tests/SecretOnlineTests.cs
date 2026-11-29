@@ -6,6 +6,7 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostSecret.Tests
 {
+    // ゴースト・シークレットの通信とサーバーの 1 対局のテスト
     public class SecretOnlineTests
     {
         readonly SecretRules _rules = new SecretRules();
@@ -34,6 +35,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.Greater(checks, players * 10);
         }
 
+        // 2 つの見えている局面が同じか確かめる
         static void AssertSameView(SecretPlayerView a, SecretPlayerView b)
         {
             Assert.AreEqual(a.Viewer, b.Viewer);
@@ -58,6 +60,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(a.Events.Count, b.Events.Count);
         }
 
+        // 局面の文字に、伏せたカードがもれない
         [Test]
         public void Snapshot_DoesNotLeakHiddenCards()
         {
@@ -81,6 +84,7 @@ namespace BoardGames.GhostSecret.Tests
             }
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Moves_RoundTrip()
         {
@@ -96,6 +100,7 @@ namespace BoardGames.GhostSecret.Tests
             }
         }
 
+        // 壊れたメッセージは受け付けない
         [Test]
         public void BrokenMessages_AreRejected()
         {
@@ -136,6 +141,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsTrue(table.SeatResult.IsOver);
         }
 
+        // 手番でない席の手は断る
         [Test]
         public void Table_RejectsMovesOutOfTurn()
         {
@@ -166,6 +172,7 @@ namespace BoardGames.GhostSecret.Tests
             for (int viewer = 0; viewer < 3; viewer++) Assert.AreEqual(a.SnapshotFor(viewer), b.SnapshotFor(viewer));
         }
 
+        // 送ったメッセージを覚えるだけの通信（テスト用）
         sealed class Loopback : IMatchTransport
         {
             public readonly List<string> Sent = new List<string>();
@@ -174,6 +181,7 @@ namespace BoardGames.GhostSecret.Tests
             public void Deliver(string message) => MessageReceived?.Invoke(message);
         }
 
+        // オンライン対局は合法な手と再戦の希望だけを送る
         [Test]
         public void OnlineMatch_SendsOnlyLegalMovesAndRematch()
         {

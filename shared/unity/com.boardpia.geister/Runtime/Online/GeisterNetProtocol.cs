@@ -6,8 +6,10 @@ using BoardGames.Core;
 
 namespace BoardGames.Geister.Online
 {
+    // 通信メッセージの種類
     public enum NetMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
         /// <summary>ホスト → ゲスト: 局面(ゲスト視点に伏せ済み)。</summary>
         Snapshot,
@@ -27,13 +29,17 @@ namespace BoardGames.Geister.Online
     /// </summary>
     public static class GeisterNetProtocol
     {
+        // メッセージの形の版（形を変えたら上げる）
         public const int Version = 1;
 
+        // 先頭の 1 文字と版から、メッセージの種類を見分ける
         public static NetMessageKind KindOf(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length < 3 || message[1] != '|') return NetMessageKind.Invalid;
+            // 「|」で区切り、版が合うか確かめる
             var parts = message.Split('|');
             if (parts.Length < 2 || parts[1] != Version.ToString(CultureInfo.InvariantCulture)) return NetMessageKind.Invalid;
+            // 先頭の 1 文字が種類（S=局面、M=手、R=再戦）
             switch (message[0])
             {
                 case 'S': return NetMessageKind.Snapshot;
@@ -45,6 +51,7 @@ namespace BoardGames.Geister.Online
 
         // ---------- Snapshot ----------
 
+        // 局面を「|」区切りの文字にする
         public static string EncodeSnapshot(MatchSnapshot s)
         {
             var sb = new StringBuilder(256);
@@ -58,6 +65,7 @@ namespace BoardGames.Geister.Online
                 .Append('|').Append(s.LastCapturedId)
                 .Append('|').Append(s.LastMove.HasValue ? EncodeMoveBody(s.LastMove.Value) : "-")
                 .Append('|');
+            // おばけを「番号,持ち主,種類,x,y,居場所」で並べる（相手の種類は伏せたまま送る）
             var ghosts = s.View.Ghosts;
             for (int i = 0; i < ghosts.Count; i++)
             {
@@ -69,6 +77,7 @@ namespace BoardGames.Geister.Online
             return sb.ToString();
         }
 
+        // 局面の文字を読み、値の範囲を確かめながら局面に戻す（おかしければ false）
         public static bool TryDecodeSnapshot(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
@@ -82,6 +91,7 @@ namespace BoardGames.Geister.Online
             if (!IsPlayer(viewer) || !IsPlayer(current) || ply < 0 || ply > GeisterBoard.MaxPlies) return false;
             if (!Enum.IsDefined(typeof(GameStatus), status) || !Enum.IsDefined(typeof(EndReason), reason)) return false;
 
+            // 直前の手（「-」ならなし）
             GeisterMove? lastMove = null;
             if (p[9] != "-")
             {
@@ -89,6 +99,7 @@ namespace BoardGames.Geister.Online
                 lastMove = m;
             }
 
+            // おばけ 16 体を読む（盤上のおばけが盤の外にいたらおかしい）
             var ghosts = new List<Ghost>(16);
             foreach (var entry in p[10].Split(';'))
             {
@@ -106,6 +117,7 @@ namespace BoardGames.Geister.Online
             if (ghosts.Count != GeisterBoard.GhostsPerPlayer * 2) return false;
 
             GameResult result;
+            // 結果（勝ち・引き分け・続いている）を戻す
             switch ((GameStatus)status)
             {
                 case GameStatus.Win:
@@ -120,6 +132,7 @@ namespace BoardGames.Geister.Online
                     break;
             }
 
+            // 見えている局面を組み立てる
             var view = GeisterPlayerView.FromParts(ghosts, viewer, current, ply, lastMove);
             snapshot = new MatchSnapshot(view, result, (EndReason)reason, capturedId);
             return true;
@@ -127,8 +140,10 @@ namespace BoardGames.Geister.Online
 
         // ---------- Move ----------
 
+        // 手を文字にする
         public static string EncodeMove(GeisterMove m) => $"M|{Version}|{EncodeMoveBody(m)}";
 
+        // 手の文字を読む（形がおかしければ false）
         public static bool TryDecodeMove(string message, out GeisterMove move)
         {
             move = default;
@@ -139,13 +154,16 @@ namespace BoardGames.Geister.Online
 
         // ---------- Rematch ----------
 
+        // 再戦の希望の文字
         public static string EncodeRematch() => $"R|{Version}";
 
         // ---------- 内部 ----------
 
+        // 手の本体「番号,元x,元y,先x,先y,脱出」
         static string EncodeMoveBody(GeisterMove m) =>
             string.Join(",", m.GhostId, m.FromX, m.FromY, m.ToX, m.ToY, m.IsEscape ? 1 : 0);
 
+        // 手の本体を読む
         static bool TryDecodeMoveBody(string body, out GeisterMove move)
         {
             move = default;
@@ -159,9 +177,11 @@ namespace BoardGames.Geister.Online
             return true;
         }
 
+        // 数字を読む（マイナスも読む）
         static bool Int(string s, out int value) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+        // 席の番号として正しいか
         static bool IsPlayer(int p) => p == 0 || p == 1;
     }
 }

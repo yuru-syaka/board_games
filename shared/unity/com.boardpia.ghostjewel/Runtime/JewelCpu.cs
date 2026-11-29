@@ -13,6 +13,7 @@ namespace BoardGames.GhostJewel
     /// </summary>
     public sealed class JewelCpu : ICpuPlayer<JewelPlayerView, JewelMove>
     {
+        // 乱数
         readonly Random _rng;
 
         public JewelCpu(Random rng)
@@ -22,14 +23,17 @@ namespace BoardGames.GhostJewel
 
         public JewelMove ChooseMove(JewelPlayerView v)
         {
+            // 手が 1 つならそれを選ぶ
             var legal = v.GetLegalMoves();
             if (legal.Count == 0) return JewelMove.Pass();
             if (legal.Count == 1) return legal[0];
 
+            // 目標にするカードと、色ごとの欲しさ
             var me = v.Me;
             var targets = RankTargets(v);
             var need = NeedOf(me, targets);
 
+            // 返す段階なら返す宝石を選ぶ
             if (v.Phase == JewelPhase.Return) return ChooseReturn(legal, me, need);
 
             // 1. 買う
@@ -63,6 +67,7 @@ namespace BoardGames.GhostJewel
                     break;
                 }
             }
+            // どれも選べなければ、買う・取る・予約の順に残りから選ぶ
             if (bestBuy.HasValue) return bestBuy.Value;
             if (take.HasValue) return take.Value;
             foreach (var m in legal)
@@ -70,6 +75,7 @@ namespace BoardGames.GhostJewel
             return legal[_rng.Next(legal.Count)];
         }
 
+        // 一覧にその手があるか
         static bool Contains(IReadOnlyList<JewelMove> list, JewelMove move)
         {
             foreach (var m in list)
@@ -112,6 +118,7 @@ namespace BoardGames.GhostJewel
             return demand;
         }
 
+        // 場と自分の予約のカード（見えているもの）
         static List<int> Visible(JewelPlayerView v)
         {
             var list = new List<int>();
@@ -159,6 +166,7 @@ namespace BoardGames.GhostJewel
             return need;
         }
 
+        // 目標に要る色の宝石を取る手を選ぶ（要らない色はほとんど点にしない）
         JewelMove? ChooseTake(JewelPlayerView v, IReadOnlyList<JewelMove> legal, double[] need)
         {
             JewelMove? best = null;
@@ -199,6 +207,7 @@ namespace BoardGames.GhostJewel
             return cost[color] - v.Me.Bonus[color] - v.Me.Gems[color];
         }
 
+        // 返す宝石を選ぶ
         static JewelMove ChooseReturn(IReadOnlyList<JewelMove> legal, JewelPlayer me, double[] need)
         {
             JewelMove best = legal[0];

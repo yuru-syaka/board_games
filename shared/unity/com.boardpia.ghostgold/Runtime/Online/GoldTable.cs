@@ -16,6 +16,7 @@ namespace BoardGames.GhostGold.Online
         /// <summary>時間切れの自動の手が続いて、この回数になったら CPU に代わる。</summary>
         public const int TimeoutStrikesToTakeover = 3;
 
+        // ルール、乱数の種、CPU が代わった席
         readonly GoldRules _rules = new GoldRules();
         readonly int _seed;
         readonly bool[] _cpu;
@@ -23,6 +24,7 @@ namespace BoardGames.GhostGold.Online
         readonly List<int> _takeoverOrder = new List<int>();
         GoldState _state;
 
+        // 人数と種から最初の局面を作る
         public GoldTable(int playerCount, int seed)
         {
             if (!GoldLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));
@@ -31,6 +33,7 @@ namespace BoardGames.GhostGold.Online
             _state = GoldSetup.CreateRandom(new Random(seed), playerCount);
         }
 
+        // 今の局面、人数、終わったか
         public GoldState State => _state;
         public int PlayerCount => _state.PlayerCount;
         public bool IsOver => _state.Result.IsOver;
@@ -38,8 +41,10 @@ namespace BoardGames.GhostGold.Online
         /// <summary>今の手番の席(人間の番だけになる。終局後は -1)。</summary>
         public int CurrentSeat => IsOver ? -1 : _state.CurrentPlayer;
 
+        // その席を CPU が代わっているか
         public bool IsCpu(int seat) => seat >= 0 && seat < _cpu.Length && _cpu[seat];
 
+        // 人の席の数
         public int HumanCount => _cpu.Count(c => !c);
 
         /// <summary>
@@ -104,15 +109,18 @@ namespace BoardGames.GhostGold.Online
         /// <summary>seat の席に送る局面(NetProtocol の "S|…")。</summary>
         public string SnapshotFor(int seat) => GoldNetProtocol.EncodeSnapshot(MatchSnapshot.For(_state, seat));
 
+        // CPU の手を選ぶ（乱数は「種 + 手数」から作るので、作り直しても同じ手になる）
         GoldMove CpuMove()
         {
             var cpu = new GoldCpu(new Random(unchecked(_seed * 486187739 + _state.Ply * 7919 + 17)));
             return cpu.ChooseMove(GoldPlayerView.Create(_state, _state.CurrentPlayer));
         }
 
+        // 点が多いか、同じなら秘宝が多いか
         static bool Better(GoldPlayer a, GoldPlayer b) =>
             a.Score > b.Score || (a.Score == b.Score && a.Relics.Count > b.Relics.Count);
 
+        // CPU の席の番が続くあいだ、CPU に指させる
         void RunCpus()
         {
             while (!_state.Result.IsOver && _state.CurrentPlayer >= 0 && _cpu[_state.CurrentPlayer])

@@ -5,6 +5,7 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostTrend
 {
+    // 手番の段階
     public enum TrendPhase
     {
         /// <summary>出品者がカードを選ぶ。</summary>
@@ -25,11 +26,13 @@ namespace BoardGames.GhostTrend
     /// </summary>
     public sealed class TrendState
     {
+        // 人数、所持金、手札
         public int PlayerCount { get; }
         public IReadOnlyList<int> Money { get; }
         public IReadOnlyList<IReadOnlyList<int>> Hands { get; }
         /// <summary>このラウンドに買った絵。</summary>
         public IReadOnlyList<IReadOnlyList<int>> Bought { get; }
+        // 山札
         public IReadOnlyList<int> Deck { get; }
         /// <summary>今のラウンド(0..3)。終局後は 4。</summary>
         public int Round { get; }
@@ -37,6 +40,7 @@ namespace BoardGames.GhostTrend
         public IReadOnlyList<int> Counts { get; }
         /// <summary>[ラウンド][画家] に足された価値(30 / 20 / 10 / 0)。</summary>
         public IReadOnlyList<IReadOnlyList<int>> Values { get; }
+        // 段階
         public TrendPhase Phase { get; }
         /// <summary>手を指す人(終局後は -1)。</summary>
         public int CurrentPlayer { get; }
@@ -44,6 +48,7 @@ namespace BoardGames.GhostTrend
         public AuctionInfo Auction { get; }
         /// <summary>これまでに始まった競りの数。</summary>
         public int AuctionCount { get; }
+        // 手数、出来事、ラウンドごとの精算、結果、直前の手
         public int Ply { get; }
         public IReadOnlyList<TrendEvent> Events { get; }
         public IReadOnlyList<RoundSummary> Summaries { get; }
@@ -55,6 +60,7 @@ namespace BoardGames.GhostTrend
             IEnumerable<IEnumerable<int>> values, TrendPhase phase, int currentPlayer, AuctionInfo auction, int auctionCount,
             int ply, IEnumerable<TrendEvent> events, IEnumerable<RoundSummary> summaries, GameResult result, TrendMove? lastMove)
         {
+            // 配列にして覚え、長さが合っているか確かめる
             if (!TrendLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));
             PlayerCount = playerCount;
             Money = money.ToArray();
@@ -86,6 +92,7 @@ namespace BoardGames.GhostTrend
     /// <summary>手の合法性と一覧。完全な局面(TrendState)とプレイヤー視点(TrendPlayerView)で共通に使う。</summary>
     public static class TrendMoves
     {
+        // ラウンド 0 から throughRound までの、その画家の価値の合計
         public static int CumulativeValue(IReadOnlyList<IReadOnlyList<int>> values, int artist, int throughRound)
         {
             int sum = 0;
@@ -96,6 +103,7 @@ namespace BoardGames.GhostTrend
         /// <summary>手番の人(hand / money はその人のもの)にとって move が合法か。</summary>
         public static bool IsLegal(TrendPhase phase, AuctionInfo auction, IReadOnlyList<int> hand, int money, TrendMove move)
         {
+            // 手の種類ごとに、段階・競りの種類・手札・所持金に合っているか確かめる
             switch (move.Kind)
             {
                 case MoveKind.Play:
@@ -126,6 +134,7 @@ namespace BoardGames.GhostTrend
         public static List<TrendMove> LegalMoves(TrendPhase phase, AuctionInfo auction, IReadOnlyList<int> hand, int money)
         {
             var moves = new List<TrendMove>();
+            // 段階ごとに、指せる手をすべて並べる
             switch (phase)
             {
                 case TrendPhase.Play:
@@ -172,6 +181,7 @@ namespace BoardGames.GhostTrend
             return 0;
         }
 
+        // 一覧にその値があるか
         static bool Contains(IReadOnlyList<int> list, int value)
         {
             for (int i = 0; i < list.Count; i++)

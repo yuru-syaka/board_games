@@ -6,6 +6,7 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostGold.Tests
 {
+    // ゴースト・ゴールドの通信とサーバーの 1 対局のテスト
     public class GoldOnlineTests
     {
         readonly GoldRules _rules = new GoldRules();
@@ -34,6 +35,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.Greater(checks, players * 10);
         }
 
+        // 2 つの見えている局面が同じか確かめる
         static void AssertSameView(GoldPlayerView a, GoldPlayerView b)
         {
             Assert.AreEqual(a.Viewer, b.Viewer);
@@ -60,6 +62,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(a.Events.Count, b.Events.Count);
         }
 
+        // 局面の文字に、山札やほかの人の決定がもれない
         [Test]
         public void Snapshot_DoesNotLeakTheDeckOrOtherPlayersChoices()
         {
@@ -83,6 +86,7 @@ namespace BoardGames.GhostGold.Tests
             }
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Moves_RoundTrip()
         {
@@ -93,6 +97,7 @@ namespace BoardGames.GhostGold.Tests
             }
         }
 
+        // 壊れたメッセージは受け付けない
         [Test]
         public void BrokenMessages_AreRejected()
         {
@@ -143,6 +148,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.IsTrue(table.SeatResult.IsOver);
         }
 
+        // 手番でない席の手は断る
         [Test]
         public void Table_RejectsMovesOutOfTurn()
         {
@@ -173,6 +179,7 @@ namespace BoardGames.GhostGold.Tests
             for (int viewer = 0; viewer < 3; viewer++) Assert.AreEqual(a.SnapshotFor(viewer), b.SnapshotFor(viewer));
         }
 
+        // 送ったメッセージを覚えるだけの通信（テスト用）
         sealed class Loopback : IMatchTransport
         {
             public readonly List<string> Sent = new List<string>();
@@ -181,6 +188,7 @@ namespace BoardGames.GhostGold.Tests
             public void Deliver(string message) => MessageReceived?.Invoke(message);
         }
 
+        // オンライン対局は合法な手と再戦の希望だけを送る
         [Test]
         public void OnlineMatch_SendsOnlyLegalMovesAndRematch()
         {

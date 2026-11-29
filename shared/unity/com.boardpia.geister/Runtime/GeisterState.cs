@@ -3,8 +3,10 @@ using BoardGames.Core;
 
 namespace BoardGames.Geister
 {
+    // 終わった理由
     public enum EndReason
     {
+        // まだ終わっていない
         None,
         /// <summary>勝者が相手の善玉を全て取った。</summary>
         CapturedAllGood,
@@ -21,9 +23,11 @@ namespace BoardGames.Geister
     /// <summary>完全情報の対局状態(不変)。CPU には渡さず GeisterPlayerView を経由する。</summary>
     public sealed class GeisterState
     {
+        // 全員のおばけ
         readonly Ghost[] _ghosts;
 
         public IReadOnlyList<Ghost> Ghosts => _ghosts;
+        // 手番の人、手数、結果、終わった理由、直前の手
         public int CurrentPlayer { get; }
         public int Ply { get; }
         public GameResult Result { get; }
@@ -44,8 +48,10 @@ namespace BoardGames.Geister
             LastCapturedId = lastCapturedId;
         }
 
+        // おばけの一覧の写し
         internal Ghost[] CopyGhosts() => (Ghost[])_ghosts.Clone();
 
+        // 番号からおばけを探す
         public Ghost GetGhost(int id) => _ghosts[GeisterBoard.FindById(_ghosts, id)];
 
         /// <summary>(x, y) にいる駒。いなければ null。</summary>

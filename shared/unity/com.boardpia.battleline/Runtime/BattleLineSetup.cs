@@ -8,6 +8,7 @@ namespace BoardGames.BattleLine
         /// <summary>シャッフルして 7 枚ずつ配り、先手をランダムに決める。</summary>
         public static BattleLineState CreateRandom(Random rng)
         {
+            // 部隊 60 枚・戦術 10 枚の山札を作ってシャッフルする
             var troops = new List<int>(Card.TroopCount);
             for (int i = 0; i < Card.TroopCount; i++) troops.Add(i);
             var tactics = new List<int>(Card.TacticsCount);
@@ -24,6 +25,7 @@ namespace BoardGames.BattleLine
         {
             if (troopDeck.Count != Card.TroopCount || tacticsDeck.Count != Card.TacticsCount)
                 throw new ArgumentException("Deck size mismatch");
+            // 山札の中身が正しいか確かめる
             var seen = new bool[Card.Total];
             foreach (int c in troopDeck)
             {
@@ -37,6 +39,7 @@ namespace BoardGames.BattleLine
             }
             if (firstPlayer != 0 && firstPlayer != 1) throw new ArgumentOutOfRangeException(nameof(firstPlayer));
 
+            // 山札を積み、上から交互に 7 枚ずつ配る
             var s = new BattleLineState();
             s.Deck(DeckKind.Troop).AddRange(troopDeck);
             s.Deck(DeckKind.Tactics).AddRange(tacticsDeck);
@@ -51,6 +54,7 @@ namespace BoardGames.BattleLine
             return s;
         }
 
+        // ばらばらに並べ替える
         static void Shuffle(List<int> list, Random rng)
         {
             for (int i = list.Count - 1; i > 0; i--)

@@ -9,16 +9,19 @@ namespace BoardGames.Geister
     /// </summary>
     public sealed class MatchSnapshot
     {
+        // 見えている局面、結果、終わった理由
         public GeisterPlayerView View { get; }
         public GameResult Result { get; }
         public EndReason EndReason { get; }
         /// <summary>直前の手で取られた駒の Id(無ければ -1)。</summary>
         public int LastCapturedId { get; }
 
+        // 見えている局面の値をそのまま見せる近道
         public int Viewer => View.Viewer;
         public int CurrentPlayer => View.CurrentPlayer;
         public int Ply => View.Ply;
         public GeisterMove? LastMove => View.LastMove;
+        // 新しい対局の最初の局面か
         public bool IsNewGame => Ply == 0 && LastMove == null;
 
         public MatchSnapshot(GeisterPlayerView view, GameResult result, EndReason endReason, int lastCapturedId)
@@ -29,6 +32,7 @@ namespace BoardGames.Geister
             LastCapturedId = lastCapturedId;
         }
 
+        // 終わっていれば全部の正体を明かし、対局中なら相手の正体を伏せる
         public static MatchSnapshot For(GeisterState state, int viewer)
         {
             var view = state.Result.IsOver

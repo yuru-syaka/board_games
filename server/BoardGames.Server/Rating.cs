@@ -9,6 +9,7 @@ public static class Elo
     /// <summary>席 0 の得点（scoreA: 1 / 0.5 / 0）から、2 人の増減を求める。</summary>
     public static (int DeltaA, int DeltaB) Deltas(int ratingA, int ratingB, double scoreA, int k)
     {
+        // 期待勝率と、席 0 の増減（席 1 は逆向き）
         double expectedA = 1.0 / (1.0 + Math.Pow(10, (ratingB - ratingA) / 400.0));
         int deltaA = (int)Math.Round(k * (scoreA - expectedA), MidpointRounding.AwayFromZero);
         return (deltaA, -deltaA);
@@ -26,9 +27,11 @@ public static class MultiElo
     {
         int n = ratings.Count;
         if (n != ranks.Count) throw new ArgumentException("ratings and ranks must have the same length");
+        // 人数 1 人以下なら動かない
         var deltas = new int[n];
         if (n < 2) return deltas;
         double kEach = (double)k / (n - 1);
+        // ほかの全員との 1 対 1 の結果を足し合わせる
         for (int i = 0; i < n; i++)
         {
             double sum = 0;
@@ -59,6 +62,7 @@ public sealed record PlayerStats(
     int RatedGames,
     long Version)
 {
+    // 新しいプレイヤーの戦績（初期レート、すべて 0）
     public static PlayerStats New(string userId, string game, int initialRating) =>
         new(userId, game, initialRating, 0, 0, 0, 0, 0, 0);
 }

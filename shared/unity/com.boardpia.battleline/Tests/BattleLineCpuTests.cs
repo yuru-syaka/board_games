@@ -6,6 +6,7 @@ using static BoardGames.BattleLine.Tests.TestBoard;
 
 namespace BoardGames.BattleLine.Tests
 {
+    // ゴースト・バトルラインの CPU のテスト
     public class BattleLineCpuTests
     {
         readonly BattleLineRules _rules = new BattleLineRules();
@@ -40,6 +41,7 @@ namespace BoardGames.BattleLine.Tests
             }
         }
 
+        // CPU 同士でも対局が終わる
         [Test]
         public void CpuVsCpu_GamesFinish()
         {
@@ -59,6 +61,7 @@ namespace BoardGames.BattleLine.Tests
             }
         }
 
+        // でたらめに指す相手には、ほとんど勝つ
         [Test]
         public void Cpu_BeatsRandomMostOfTheTime()
         {
@@ -85,6 +88,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.GreaterOrEqual(wins, 8, $"CPU wins {wins}/{games}");
         }
 
+        // 勝てる行動があれば選ぶ
         [Test]
         public void Cpu_TakesWinningMove()
         {
@@ -96,6 +100,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(BattleLineMove.Place(T(R, 10), 4), move);
         }
 
+        // 隊列を伸ばすカードを出す
         [Test]
         public void Cpu_ExtendsFormation()
         {
@@ -107,6 +112,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(BattleLineMove.Place(T(G, 8), 2), move);
         }
 
+        // 十分速く考える
         [Test]
         public void Cpu_ThinksFastEnough()
         {

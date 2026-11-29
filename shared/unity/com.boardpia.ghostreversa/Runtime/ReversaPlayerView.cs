@@ -10,14 +10,17 @@ namespace BoardGames.GhostReversa
     /// </summary>
     public sealed class ReversaPlayerView
     {
+        // 見えない数の印
         public const int Hidden = -1;
 
+        // 盤、手駒（青・赤・合計）、捨てた色
         readonly Tile?[] _cells;
         readonly int[] _blue;     // 相手の分は Hidden
         readonly int[] _red;      // 相手の分は Hidden
         readonly int[] _total;
         readonly TileKind[] _discards; // 見えない分は Unknown
 
+        // だれから見たものか、先手、手番の人、手数、段階、直前の手
         public int Viewer { get; }
         public int FirstPlayer { get; }
         public int CurrentPlayer { get; }
@@ -48,6 +51,7 @@ namespace BoardGames.GhostReversa
         /// <summary>決着後の視点(全て公開)。</summary>
         public static ReversaPlayerView CreateRevealed(ReversaState state, int viewer) => Build(state, viewer, true);
 
+        // 盤の相手の裏の駒は色を伏せる
         static ReversaPlayerView Build(ReversaState state, int viewer, bool revealed)
         {
             if (viewer != 0 && viewer != 1) throw new ArgumentOutOfRangeException(nameof(viewer));
@@ -60,6 +64,7 @@ namespace BoardGames.GhostReversa
                 cells[i] = t;
             }
 
+            // 手駒の内訳と捨てた色は、相手の分を伏せる（合計数は見える）
             var blue = new[] { state.HandOf(0, TileKind.Blue), state.HandOf(1, TileKind.Blue) };
             var red = new[] { state.HandOf(0, TileKind.Red), state.HandOf(1, TileKind.Red) };
             var total = new[] { state.HandCount(0), state.HandCount(1) };
@@ -90,18 +95,22 @@ namespace BoardGames.GhostReversa
                 (TileKind[])discards.Clone(), viewer, firstPlayer, currentPlayer, ply, phase, lastMove);
         }
 
+        // (x, y) の駒（空きは null）
         public Tile? At(int x, int y) => _cells[ReversaBoard.Index(x, y)];
 
         /// <summary>手駒の kind の数。見えない(相手の内訳)なら Hidden。</summary>
         public int HandOf(int player, TileKind kind) => kind == TileKind.Blue ? _blue[player] : kind == TileKind.Red ? _red[player] : 0;
 
+        // 手駒の合計（相手の分も見える）
         public int HandCount(int player) => _total[player];
 
         /// <summary>捨てた色。まだ捨てていない・見えないなら Unknown。</summary>
         public TileKind DiscardOf(int player) => _discards[player];
 
+        // ポルターガイストが盤上にあるか
         public bool PoltergeistOnBoard => ReversaBoard.PoltergeistOnBoard(_cells);
 
+        // player の表向きの kind の駒の数
         public int FaceUpCount(int player, TileKind kind) => ReversaBoard.FaceUpCount(_cells, player, kind);
 
         /// <summary>Viewer の合法手(Viewer の手番でなければ空)。</summary>

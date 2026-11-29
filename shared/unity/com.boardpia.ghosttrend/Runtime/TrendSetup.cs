@@ -5,12 +5,14 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostTrend
 {
+    // 対局の準備
     public static class TrendSetup
     {
         /// <summary>山札をシャッフルし、最初の出品者をランダムに決めて 1 ラウンド目を配る。</summary>
         public static TrendState CreateRandom(Random rng, int playerCount)
         {
             if (rng == null) throw new ArgumentNullException(nameof(rng));
+            // 山札を作ってシャッフルする
             var deck = TrendCards.AllCards().ToList();
             for (int i = deck.Count - 1; i > 0; i--)
             {
@@ -25,6 +27,7 @@ namespace BoardGames.GhostTrend
         {
             if (!TrendLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));
             if (firstPlayer < 0 || firstPlayer >= playerCount) throw new ArgumentOutOfRangeException(nameof(firstPlayer));
+            // 空の局面を作り、最初のラウンドを配る
             var w = TrendWork.Empty(playerCount, deck);
             w.StartRound(firstPlayer);
             return w.ToState(null);
@@ -37,6 +40,7 @@ namespace BoardGames.GhostTrend
         public static TrendState CreateCustom(int[][] hands, int[] money = null, int current = 0, int round = 0,
             int[] counts = null, int[][] values = null, int[][] bought = null, IEnumerable<int> deck = null)
         {
+            // 手札・買った絵・お金・ラウンド・枚数・価値を指定どおりに入れる
             int n = hands.Length;
             var w = TrendWork.Empty(n, deck ?? Enumerable.Empty<int>());
             for (int p = 0; p < n; p++)

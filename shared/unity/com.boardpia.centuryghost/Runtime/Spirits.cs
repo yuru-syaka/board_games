@@ -8,10 +8,12 @@ namespace BoardGames.CenturyGhost
     /// </summary>
     public readonly struct Spirits : IEquatable<Spirits>
     {
+        // 魂のランクは 4 段階。文字の並び
         public const int Ranks = 4;
         public const int TopRank = Ranks - 1;
         const string Letters = "YCMV";
 
+        // ランクごとの個数
         readonly int _y;
         readonly int _c;
         readonly int _m;
@@ -26,8 +28,10 @@ namespace BoardGames.CenturyGhost
             _v = v;
         }
 
+        // 魂なし
         public static Spirits Empty => default;
 
+        // ランクごとの個数を番号で引く
         public int this[int rank]
         {
             get
@@ -43,6 +47,7 @@ namespace BoardGames.CenturyGhost
             }
         }
 
+        // 全部の個数、空か
         public int Total => _y + _c + _m + _v;
         public bool IsEmpty => Total == 0;
 
@@ -62,12 +67,15 @@ namespace BoardGames.CenturyGhost
             return FromArray(counts);
         }
 
+        // 配列との変換
         public static Spirits FromArray(int[] counts) => new Spirits(counts[0], counts[1], counts[2], counts[3]);
 
         public int[] ToArray() => new[] { _y, _c, _m, _v };
 
+        // あるランクの魂 1 個
         public static Spirits One(int rank) => Empty.With(rank, 1);
 
+        // あるランクの個数を増減した組
         public Spirits With(int rank, int delta)
         {
             var a = ToArray();
@@ -75,9 +83,11 @@ namespace BoardGames.CenturyGhost
             return FromArray(a);
         }
 
+        // other を全部含んでいるか（払えるか）
         public bool Contains(Spirits other) =>
             _y >= other._y && _c >= other._c && _m >= other._m && _v >= other._v;
 
+        // 足し算・引き算・k 倍
         public Spirits Plus(Spirits o) => new Spirits(_y + o._y, _c + o._c, _m + o._m, _v + o._v);
 
         public Spirits Minus(Spirits o) => new Spirits(_y - o._y, _c - o._c, _m - o._m, _v - o._v);
@@ -117,9 +127,13 @@ namespace BoardGames.CenturyGhost
             throw new ArgumentOutOfRangeException(nameof(index));
         }
 
+        // ランクごとの個数が同じなら同じ組
         public bool Equals(Spirits o) => _y == o._y && _c == o._c && _m == o._m && _v == o._v;
+        // 同じ型で中身が同じなら等しい
         public override bool Equals(object obj) => obj is Spirits s && Equals(s);
+        // 辞書やセットで使う番号
         public override int GetHashCode() => ((_y * 31 + _c) * 31 + _m) * 31 + _v;
+        // == と != でも比べられるようにする
         public static bool operator ==(Spirits a, Spirits b) => a.Equals(b);
         public static bool operator !=(Spirits a, Spirits b) => !a.Equals(b);
 

@@ -24,9 +24,11 @@ namespace BoardGames.GhostPush
     /// </summary>
     public sealed class PushState
     {
+        // 盤と、両者が失ったおばけの数
         readonly Cell[] _cells;
         readonly int[] _lost;
 
+        // 盤、墓穴、先手、手番の人、手数、結果、終わった理由、直前の手
         public IReadOnlyList<Cell> Cells => _cells;
         public int Hole { get; }
         public int FirstPlayer { get; }
@@ -43,6 +45,7 @@ namespace BoardGames.GhostPush
         public PushState(IReadOnlyList<Cell> cells, int hole, int[] lost, int firstPlayer, int currentPlayer, int ply,
             GameResult result, EndReason endReason, PushMove? lastMove, Cell lastFallen, string backKey)
         {
+            // 形を確かめてから写して覚える
             if (cells == null || cells.Count != PushBoard.CellCount) throw new ArgumentException("cells");
             if (!PushBoard.IsCell(hole) || cells[hole] != Cell.Empty) throw new ArgumentException("hole");
             if (lost == null || lost.Length != 2) throw new ArgumentException("lost");
@@ -59,15 +62,19 @@ namespace BoardGames.GhostPush
             BackKey = backKey ?? "";
         }
 
+        // (x, y) の中身
         public Cell At(int x, int y) => _cells[PushBoard.Index(x, y)];
 
         /// <summary>失ったおばけの数。</summary>
         public int LostOf(int player) => _lost[player];
 
+        // 親分がまだ盤上にいるか
         public bool BossAlive(int player) => PushBoard.BossCell(_cells, player) >= 0;
 
+        // 今の局面の鍵
         public string Key => PushBoard.Key(_cells, Hole);
 
+        // 失った数の写し
         internal int[] CopyLost() => (int[])_lost.Clone();
 
         /// <summary>手番の人の合法手(決着後や手番でなければ空)。</summary>
@@ -75,6 +82,7 @@ namespace BoardGames.GhostPush
         {
             var moves = new List<PushMove>();
             if (Result.IsOver || player != CurrentPlayer) return moves;
+            // 自分のおばけと墓穴について、4 方向の手を試す
             for (int i = 0; i < PushBoard.CellCount; i++)
             {
                 bool mine = PushBoard.OwnerOf(_cells[i]) == player;
@@ -90,6 +98,7 @@ namespace BoardGames.GhostPush
             return moves;
         }
 
+        // 手番の人にとって合法か
         public bool IsLegal(PushMove move) => GetLegalMoves(CurrentPlayer).Contains(move);
     }
 }

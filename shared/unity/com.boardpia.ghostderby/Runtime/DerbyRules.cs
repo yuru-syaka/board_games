@@ -12,6 +12,7 @@ namespace BoardGames.GhostDerby
     /// </summary>
     public sealed class DerbyRules : IGameRules<DerbyState, DerbyMove>
     {
+        // 今の段階で手番の人が指せる手
         public IReadOnlyList<DerbyMove> GetLegalMoves(DerbyState s)
         {
             var moves = new List<DerbyMove>();
@@ -19,10 +20,12 @@ namespace BoardGames.GhostDerby
             var p = s.Players[s.CurrentPlayer];
             switch (s.Phase)
             {
+                // 先賭け: どのおばけにも、1 枚から上限まで賭けられる
                 case DerbyPhase.Bet:
                     for (int r = 0; r < DerbyLogic.Runners; r++)
                         for (int a = 1; a <= Math.Min(DerbyLogic.MaxBet, p.Coins); a++) moves.Add(DerbyMove.Bet(r, a));
                     break;
+                // いたずら: 手札のいたずら札を、相手のおばけを選んで（追い風は選ばずに）出す
                 case DerbyPhase.Trick:
                     foreach (int c in p.Hand)
                     {
@@ -31,6 +34,7 @@ namespace BoardGames.GhostDerby
                         else for (int r = 0; r < DerbyLogic.Runners; r++) moves.Add(DerbyMove.Trick(c, r));
                     }
                     break;
+                // 追い賭け: パスか、ゴールしていないおばけに賭ける
                 case DerbyPhase.Chase:
                     moves.Add(DerbyMove.Pass);
                     for (int r = 0; r < DerbyLogic.Runners; r++)
@@ -43,6 +47,7 @@ namespace BoardGames.GhostDerby
             return moves;
         }
 
+        // 段階と手の種類が合い、値が範囲内なら合法
         public bool IsLegal(DerbyState s, DerbyMove m)
         {
             if (s.Result.IsOver || s.CurrentPlayer < 0) return false;
@@ -64,11 +69,13 @@ namespace BoardGames.GhostDerby
             }
         }
 
+        // 結果は局面が持っている
         public GameResult GetResult(DerbyState s) => s.Result;
 
         public DerbyState ApplyMove(DerbyState state, DerbyMove m)
         {
             if (!IsLegal(state, m)) throw new ArgumentException($"Illegal move: {m}");
+            // 手番の人の決定を覚える
             var s = state.Clone();
             int seat = s.CurrentPlayer;
             var p = s.Players[seat];
@@ -92,6 +99,7 @@ namespace BoardGames.GhostDerby
                     p.ChaseOdds = DerbyCards.ChaseOdds(s.RankOf(m.A));
                     break;
             }
+            // 決めたことにして次の人へ。全員決めたら公開して進める
             p.Decided = true;
             s.AddEvent(EventKind.Decided, seat);
             s.Ply++;
@@ -103,6 +111,7 @@ namespace BoardGames.GhostDerby
 
         // ---------- 対局の始まり ----------
 
+        // 対局の始まり: いたずら札の山を作って手札を配り、1 レース目を始める
         public static void Begin(DerbyState s)
         {
             for (int i = 0; i < DerbyLogic.TrickCount; i++) s.DrawPile.Add(DerbyLogic.FirstTrick + i);
@@ -112,6 +121,7 @@ namespace BoardGames.GhostDerby
             StartRace(s, 1);
         }
 
+        // いたずら札の山から 1 枚引く
         static void Draw(DerbyState s, DerbyPlayer p)
         {
             int top = s.DrawPile.Count - 1;
@@ -119,6 +129,7 @@ namespace BoardGames.GhostDerby
             s.DrawPile.RemoveAt(top);
         }
 
+        // レースの始まり: 位置・山札・金縛りを片付け、配当をおばけに配る
         static void StartRace(DerbyState s, int race)
         {
             s.Race = race;
@@ -137,6 +148,7 @@ namespace BoardGames.GhostDerby
             odds.CopyTo(s.Odds);
 
             s.AddEvent(EventKind.RaceStart, amount: race);
+            // 全員の賭けを消し、手札を補充し、コインが少ない人は補充する
             for (int i = 0; i < s.PlayerCount; i++)
             {
                 var p = s.Players[i];
@@ -155,6 +167,7 @@ namespace BoardGames.GhostDerby
 
         // ---------- 決定の公開 ----------
 
+        // まだ決めていない人のうち、席の番号が一番小さい人
         static int NextToDecide(DerbyState s)
         {
             for (int i = 0; i < s.PlayerCount; i++)
@@ -162,6 +175,7 @@ namespace BoardGames.GhostDerby
             return -1;
         }
 
+        // 全員の「決めた」を消す
         static void ClearDecided(DerbyState s)
         {
             foreach (var p in s.Players) p.Decided = false;
@@ -169,8 +183,10 @@ namespace BoardGames.GhostDerby
 
         static void Resolve(DerbyState s)
         {
+            // 段階ごとに公開して次へ進める
             switch (s.Phase)
             {
+                // 先賭けを公開して、いたずらの段階へ
                 case DerbyPhase.Bet:
                     for (int i = 0; i < s.PlayerCount; i++)
                         s.AddEvent(EventKind.BetShown, i, s.Players[i].BetRunner, s.Players[i].BetAmount);
@@ -178,6 +194,7 @@ namespace BoardGames.GhostDerby
                     s.Phase = DerbyPhase.Trick;
                     s.CurrentPlayer = NextToDecide(s);
                     break;
+                // いたずら札の入った山札に走る札を混ぜて走り始める
                 case DerbyPhase.Trick:
                     ClearDecided(s);
                     for (int r = 0; r < DerbyLogic.Runners; r++)
@@ -186,6 +203,7 @@ namespace BoardGames.GhostDerby
                     s.AddEvent(EventKind.RunStart, amount: s.Deck.Count);
                     Run(s);
                     break;
+                // 追い賭けを公開して、走りの続きへ
                 case DerbyPhase.Chase:
                     for (int i = 0; i < s.PlayerCount; i++)
                     {
@@ -201,8 +219,10 @@ namespace BoardGames.GhostDerby
 
         // ---------- レース ----------
 
+        // 山札を混ぜる乱数（種・レース・作り直した回数から作る）
         static Random DeckRng(DerbyState s) => new Random(unchecked(s.Seed * 1000003 + s.Race * 7919 + s.Rebuilds * 104729 + 13));
 
+        // 3 体ゴールするまでカードをめくり続ける（先頭が追い賭けの線を越えたら追い賭けで止まる）
         static void Run(DerbyState s)
         {
             while (s.Finish.Count < DerbyLogic.Finishers)
@@ -220,6 +240,7 @@ namespace BoardGames.GhostDerby
             EndRace(s);
         }
 
+        // 追い賭けを始める（だれもコインがなければ始めない）
         static bool TryStartChase(DerbyState s)
         {
             if (s.Players.All(p => p.Coins <= 0))
@@ -234,6 +255,7 @@ namespace BoardGames.GhostDerby
             return true;
         }
 
+        // 山札が尽きたら、ゴールしていないおばけの走る札で作り直す
         static void Rebuild(DerbyState s)
         {
             s.Rebuilds++;
@@ -247,6 +269,7 @@ namespace BoardGames.GhostDerby
             s.AddEvent(EventKind.Reshuffled, amount: s.Deck.Count);
         }
 
+        // 走る札: 金縛りなら休み、そうでなければ歩数だけ進む
         static void FlipRun(DerbyState s, int card)
         {
             s.Seen.Add(card);
@@ -263,6 +286,7 @@ namespace BoardGames.GhostDerby
             MoveTo(s, r, s.Position[r] + steps);
         }
 
+        // いたずら札: 種類ごとの効果を出す（ゴールしたおばけには効かない）
         static void FlipTrick(DerbyState s, int card)
         {
             int i = card - DerbyLogic.FirstTrick;
@@ -293,6 +317,7 @@ namespace BoardGames.GhostDerby
             }
         }
 
+        // 入れ替え: すぐ前のおばけと場所を入れ替える
         static void SwapAhead(DerbyState s, int runner)
         {
             int ahead = -1;
@@ -307,6 +332,7 @@ namespace BoardGames.GhostDerby
             MoveTo(s, ahead, mine);
         }
 
+        // 追い風: 一番後ろのおばけ（何体でも）が 2 マス進む
         static void Tailwind(DerbyState s)
         {
             int last = int.MaxValue;
@@ -316,6 +342,7 @@ namespace BoardGames.GhostDerby
                 if (!s.IsFinished(r) && s.Position[r] == last) MoveTo(s, r, last + 2);
         }
 
+        // おばけを動かす（ゴールを越えたらゴールにして着順を記録する）
         static void MoveTo(DerbyState s, int r, int to)
         {
             if (s.Finish.Count >= DerbyLogic.Finishers) return;
@@ -330,6 +357,7 @@ namespace BoardGames.GhostDerby
             }
         }
 
+        // レースの終わり: 払い戻しをして、次のレースか対局の終わりへ
         static void EndRace(DerbyState s)
         {
             int first = s.Finish[0], second = s.Finish[1];
@@ -356,6 +384,7 @@ namespace BoardGames.GhostDerby
             return runner == second ? amount : 0;
         }
 
+        // 対局の終わり: 1 位が 1 人ならその人の勝ち、並んだら引き分け
         static void Finish(DerbyState s)
         {
             s.Phase = DerbyPhase.Over;
@@ -378,6 +407,7 @@ namespace BoardGames.GhostDerby
             return ranks;
         }
 
+        // ばらばらに並べ替える
         static void Shuffle<T>(List<T> list, Random rng)
         {
             for (int i = list.Count - 1; i > 0; i--)
@@ -388,8 +418,10 @@ namespace BoardGames.GhostDerby
         }
     }
 
+    // 対局の準備
     public static class DerbySetup
     {
+        // 種 seed で、playerCount 人の対局を始める
         public static DerbyState Create(int playerCount, int seed)
         {
             if (!DerbyLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));
@@ -398,6 +430,7 @@ namespace BoardGames.GhostDerby
             return s;
         }
 
+        // 乱数で種を決めて始める
         public static DerbyState CreateRandom(Random rng, int playerCount) => Create(playerCount, (rng ?? new Random()).Next());
     }
 }

@@ -3,10 +3,13 @@ using static BoardGames.BattleLine.Tests.TestBoard;
 
 namespace BoardGames.BattleLine.Tests
 {
+    // 隊列の役のテスト
     public class FormationTests
     {
+        // 霧なしで隊列を評価する近道
         static FormationRank Eval(params int[] cards) => Formation.Evaluate(cards, false);
 
+        // 役を正しく見分ける
         [Test]
         public void Types_AreRecognized()
         {
@@ -17,6 +20,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(FormationType.Host, Eval(T(R, 1), T(B, 5), T(G, 9)).Type);
         }
 
+        // 置いた順に関係なく同じ役
         [Test]
         public void Order_IsIndependentOfPlayOrder()
         {
@@ -24,6 +28,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(24, Eval(T(Y, 9), T(Y, 7), T(Y, 8)).Sum);
         }
 
+        // 上の役は合計に関係なく強い
         [Test]
         public void HigherType_BeatsHigherSum()
         {
@@ -36,6 +41,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.Greater(lowBattalion.Score, highSkirmish.Score);
         }
 
+        // 同じ役なら合計で比べる
         [Test]
         public void SameType_ComparesSum()
         {
@@ -43,6 +49,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(Eval(T(R, 8), T(R, 9), T(R, 10)).Score, Eval(T(B, 8), T(B, 9), T(B, 10)).Score);
         }
 
+        // 連番は 10 から 1 へつながらない
         [Test]
         public void Run_DoesNotWrapAround()
         {
@@ -50,6 +57,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(FormationType.Host, Eval(T(R, 9), T(B, 10), T(G, 1)).Type);
         }
 
+        // リーダーは一番強くなるように数字と色を選ぶ
         [Test]
         public void Leader_IsBestWildcard()
         {
@@ -65,6 +73,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(FormationType.Phalanx, phalanx.Type);
         }
 
+        // 騎兵はいつも 8
         [Test]
         public void Cavalry_IsAlwaysEight()
         {
@@ -74,6 +83,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(15, Eval(T(G, 2), T(G, 5), Card.Cavalry).Sum);
         }
 
+        // 盾兵は 1〜3
         [Test]
         public void Shield_IsOneToThree()
         {
@@ -84,6 +94,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(FormationType.Phalanx, Eval(T(B, 3), T(R, 3), Card.Shield).Type);
         }
 
+        // 霧なら合計だけで比べる
         [Test]
         public void Fog_UsesSumOnly()
         {
@@ -92,6 +103,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.Greater(host.Score, wedge.Score);
         }
 
+        // 泥沼なら 4 枚の役
         [Test]
         public void Mud_FourCardFormations()
         {
@@ -100,6 +112,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(FormationType.Skirmish, Eval(T(P, 3), T(R, 4), T(B, 5), T(G, 6)).Type);
         }
 
+        // 足りない分を pool から補って最強の役を求める
         [Test]
         public void TryBest_UsesPool()
         {

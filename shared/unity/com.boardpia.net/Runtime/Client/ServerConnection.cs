@@ -32,6 +32,7 @@ namespace BoardGames.Net
     /// </summary>
     public sealed class ServerConnection : IDisposable
     {
+        // 本番の対戦サーバーの住所
         public const string DefaultUrl = "wss://ws.boardgamepia.com";
         /// <summary>合図を送る間隔(秒)。API Gateway は 10 分間何も届かないと切る。</summary>
         public const double PingInterval = 300;
@@ -42,8 +43,10 @@ namespace BoardGames.Net
         /// <summary>ID トークンの受け取りと、サーバーの返事を待つ時間(秒)。過ぎたらログインしていない扱いで進む。</summary>
         public const double AuthTimeout = 5;
 
+        // ログインの確認の進み具合（何もしていない・トークン待ち・サーバーの返事待ち）
         enum AuthStep { Idle, WaitingToken, WaitingReply }
 
+        // 部品（通信・合言葉の保存・ID トークンの受け取り）
         readonly ITextSocket _socket;
         readonly ISessionStore _sessions;
         readonly IIdTokenSource _tokens;
@@ -51,27 +54,34 @@ namespace BoardGames.Net
         double _authDeadline;
         /// <summary>つながったが、ログインの確認が終わるまでロビーに入るのを待っているところ。</summary>
         bool _lobbyPending;
+        // つなぐ先、ゲームの ID、合言葉を覚えるときの名前
         readonly string _url;
         readonly string _gameId;
         readonly string _sessionKey;
+        // つながったあとに続ける操作（ランダムマッチなど）
         Action _afterConnect;
+        // 今の時刻（秒）と、次に合図を送る時刻
         double _now;
         double _nextPingAt;
+        // 対局に戻るための合言葉
         string _token;
         /// <summary>対局中に切れて、つなぎ直しているところ。</summary>
         bool _reconnecting;
+        // 次につなぎ直す時刻、あきらめる時刻、試した回数
         double _reconnectAt;
         double _reconnectDeadline;
         int _reconnectTries;
         /// <summary>ページを開いた直後で、覚えていた合言葉で戻ろうとしているところ。</summary>
         bool _resumingSaved;
 
+        // 今の接続の状態（画面の表示に使う）
         public ServerState State { get; private set; } = ServerState.Offline;
         /// <summary>
         /// サーバーが割り当てた席。2 人用は 0 か 1(0 = 部屋を作った・先に待っていた側)。
         /// 多人数の部屋は 0〜4 で、対局が始まるときに 0 から詰め直される(JoinedRoom がもう一度起きる)。
         /// </summary>
         public int LocalSeat { get; private set; }
+        // 相手が部屋にいるか
         public bool OpponentPresent { get; private set; }
         /// <summary>ルームコード(ランダムマッチのときは null)。</summary>
         public string RoomCode { get; private set; }
@@ -86,6 +96,7 @@ namespace BoardGames.Net
         /// <summary>自分の表示名(ログインしていない・まだ決めていなければ null)。</summary>
         public string DisplayName { get; private set; }
 
+        // 画面に知らせる出来事
         public event Action StateChanged;
         public event Action JoinedRoom;
         public event Action OpponentJoined;
@@ -126,6 +137,7 @@ namespace BoardGames.Net
         /// <summary>自分がホスト(始まる前の部屋で「開始」を押せる人)か。</summary>
         public bool IsTableHost => TableCapacity > 0 && TableHost == LocalSeat;
 
+        // 部品を省くと本物（WebSocket・ブラウザの保存場所・ブラウザのログイン）を使う
         public ServerConnection(string gameId, string url = DefaultUrl, ITextSocket socket = null, ISessionStore sessions = null,
             IIdTokenSource tokens = null)
         {
@@ -141,6 +153,7 @@ namespace BoardGames.Net
             _socket.Closed += OnClosed;
         }
 
+        // 出来事の登録を外して、接続を捨てる
         public void Dispose()
         {
             _socket.Opened -= OnOpened;
@@ -154,8 +167,10 @@ namespace BoardGames.Net
         {
             _now = now;
             _socket.Update();
+            // しばらく何も送っていなければ合図を送る
             if (_socket.State == SocketState.Open && _now >= _nextPingAt) SendRaw(LobbyProtocol.Ping());
             UpdateAuth();
+            // 切れていて、次に試す時刻が来たら、つなぎ直す（期限を過ぎたらあきらめる）
             if (_reconnecting && _socket.State == SocketState.Closed && _now >= _reconnectAt)
             {
                 if (_now >= _reconnectDeadline) GiveUpReconnecting();
@@ -168,6 +183,7 @@ namespace BoardGames.Net
         /// <summary>サーバーにつなぐ。このタブに対局の合言葉が残っていれば、その対局に戻ろうとする。</summary>
         public void Connect()
         {
+            // もうつながっているなら、状態を戻すだけ
             if (_socket.State == SocketState.Open)
             {
                 if (_lobbyPending) return; // ログインの確認が終わったらロビーに入る
@@ -175,6 +191,7 @@ namespace BoardGames.Net
                 return;
             }
             if (_socket.State == SocketState.Connecting || _reconnecting) return;
+            // 合言葉が残っていれば、それを使って前の対局に戻ろうとする
             var saved = _sessions.Load(_sessionKey);
             _resumingSaved = State == ServerState.Offline && LobbyProtocol.IsToken(saved);
             if (_resumingSaved) _token = saved;
@@ -182,10 +199,13 @@ namespace BoardGames.Net
             _socket.Connect(_url);
         }
 
+        // ランダムマッチを申し込む（つながっていなければ、つないでから）
         public void JoinRandom() => InLobby(() => SendLobby(LobbyProtocol.Quick(_gameId)));
 
+        // ルームコードの部屋を作る
         public void CreateCodeRoom() => InLobby(() => SendLobby(LobbyProtocol.Create(_gameId)));
 
+        // ルームコードの部屋に入る（数字 4 桁か先に確かめる）
         public void JoinCodeRoom(string code)
         {
             if (!LobbyProtocol.IsRoomCode(code))
@@ -196,6 +216,7 @@ namespace BoardGames.Net
             InLobby(() => SendLobby(LobbyProtocol.Join(_gameId, code)));
         }
 
+        // 部屋を出てロビーに戻る（合言葉も忘れる）
         public void LeaveRoom()
         {
             _afterConnect = null;
@@ -234,9 +255,11 @@ namespace BoardGames.Net
 
         void OnOpened()
         {
+            // つながったら合図の時計を始め、ログインを確かめ直す
             _nextPingAt = _now + PingInterval;
             // 接続のたびにログインを確かめ直す(つなぎ直すと接続が新しくなり、サーバーは前の接続のログインを知らない)
             StartAuth();
+            // つなぎ直し・再読み込みのあとなら、合言葉で同じ席に戻る
             if (_reconnecting || _resumingSaved)
             {
                 SendRaw(LobbyProtocol.Resume(_token)); // 席のユーザーは部屋に入ったときに決まっているので、戻るのは待たない
@@ -247,6 +270,7 @@ namespace BoardGames.Net
 
         // ---------- ログイン ----------
 
+        // ログインの確認を始める（まず ID トークンをブラウザに頼む）
         void StartAuth()
         {
             SignedIn = false;
@@ -256,6 +280,7 @@ namespace BoardGames.Net
             _authDeadline = _now + AuthTimeout;
         }
 
+        // ログインの確認を進める（毎フレーム）
         void UpdateAuth()
         {
             if (_authStep == AuthStep.WaitingToken)
@@ -278,6 +303,7 @@ namespace BoardGames.Net
             }
         }
 
+        // 確認を終えて、ロビーに入れるなら入る
         void FinishAuth()
         {
             _authStep = AuthStep.Idle;
@@ -291,6 +317,7 @@ namespace BoardGames.Net
             TryEnterLobby();
         }
 
+        // 待っていて、確認も終わっていればロビーに入り、押されていた操作を続ける
         void TryEnterLobby()
         {
             if (!_lobbyPending || _authStep != AuthStep.Idle) return;
@@ -301,6 +328,7 @@ namespace BoardGames.Net
 
         void OnSocketMessage(string message)
         {
+            // 「@」で始まらないものは対局のメッセージなので、そのまま画面へ渡す
             if (!LobbyProtocol.IsLobbyMessage(message))
             {
                 GameMessage?.Invoke(message);
@@ -309,6 +337,7 @@ namespace BoardGames.Net
             if (!LobbyProtocol.TryParse(message, out var lobby)) return; // 知らない種類は読み飛ばす
             switch (lobby.Kind)
             {
+                // 部屋に入った（席とルームコードが決まる）
                 case LobbyMessageKind.Joined:
                     LocalSeat = lobby.Seat;
                     RoomCode = lobby.Code;
@@ -316,6 +345,7 @@ namespace BoardGames.Net
                     SetState(ServerState.InRoom);
                     JoinedRoom?.Invoke();
                     break;
+                // 合言葉が届いたので、タブの中にも覚える
                 case LobbyMessageKind.Token:
                     _token = lobby.Token;
                     _sessions.Save(_sessionKey, lobby.Token);
@@ -323,10 +353,12 @@ namespace BoardGames.Net
                 case LobbyMessageKind.Resumed:
                     OnResumed(lobby);
                     break;
+                // 相手が来た
                 case LobbyMessageKind.OpponentJoined:
                     OpponentPresent = true;
                     OpponentJoined?.Invoke();
                     break;
+                // 相手が出ていった
                 case LobbyMessageKind.OpponentLeft:
                     ForgetSession();
                     OpponentPresent = false;
@@ -334,10 +366,12 @@ namespace BoardGames.Net
                     SetState(ServerState.Lobby);
                     OpponentLeft?.Invoke();
                     break;
+                // だれかの通信が切れた（多人数の部屋は席の番号つき）
                 case LobbyMessageKind.OpponentAway:
                     if (lobby.Seat >= 0) SeatAway?.Invoke(lobby.Seat, lobby.Seconds);
                     else OpponentAway?.Invoke(lobby.Seconds);
                     break;
+                // 始まる前の部屋の人数が変わった
                 case LobbyMessageKind.Table:
                     TableCount = lobby.Count;
                     TableCapacity = lobby.Capacity;
@@ -345,27 +379,33 @@ namespace BoardGames.Net
                     OpponentPresent = lobby.Count > 1;
                     TableUpdated?.Invoke(lobby.Count, lobby.Capacity, lobby.Host);
                     break;
+                // 席を CPU が代わった
                 case LobbyMessageKind.CpuSeat:
                     SeatTakenOver?.Invoke(lobby.Seat);
                     break;
                 case LobbyMessageKind.OpponentBack:
                     OpponentBack?.Invoke();
                     break;
+                // 手番の残り時間
                 case LobbyMessageKind.Turn:
                     TurnTimer?.Invoke(lobby.Seat, lobby.Seconds);
                     break;
+                // 勝ち・負けが決まった（相手が戻らない・時間切れ）
                 case LobbyMessageKind.Won:
                 case LobbyMessageKind.Lost:
                     EndMatch(EndText(lobby.Kind == LobbyMessageKind.Won, lobby.Reason));
                     break;
+                // ログインが受け付けられた
                 case LobbyMessageKind.Authed:
                     SignedIn = true;
                     DisplayName = lobby.Name;
                     if (_authStep == AuthStep.WaitingReply) FinishAuth();
                     break;
+                // 両者の名前とレート
                 case LobbyMessageKind.Players:
                     PlayersUpdated?.Invoke(lobby.Names, lobby.Ratings);
                     break;
+                // レートが動いた
                 case LobbyMessageKind.Rated:
                     RatingChanged?.Invoke(lobby.Rating, lobby.Delta);
                     break;
@@ -375,11 +415,13 @@ namespace BoardGames.Net
             }
         }
 
+        // 合言葉で同じ席に戻れた
         void OnResumed(LobbyMessage lobby)
         {
             LocalSeat = lobby.Seat;
             RoomCode = lobby.Code;
             OpponentPresent = lobby.OpponentPresent;
+            // 通信が切れてつなぎ直した場合
             if (_reconnecting)
             {
                 _reconnecting = false;
@@ -395,6 +437,7 @@ namespace BoardGames.Net
             IsResuming = false;
         }
 
+        // サーバーからのエラーを、種類ごとに扱う
         void OnServerError(string code)
         {
             if (code == LobbyErrors.TooEarly) return; // まだ申請できない: 画面の残り時間のとおりに待つ
@@ -404,6 +447,7 @@ namespace BoardGames.Net
                 if (_authStep == AuthStep.WaitingReply) FinishAuth();
                 return;
             }
+            // 対局がもう残っていなかった
             if (code == LobbyErrors.SessionExpired)
             {
                 ForgetSession();
@@ -421,6 +465,7 @@ namespace BoardGames.Net
                     return;
                 }
             }
+            // ほかのエラーは日本語にして画面に知らせる
             if (State == ServerState.Matching) SetState(ServerState.Lobby);
             Error?.Invoke(ErrorText(code));
         }
@@ -441,6 +486,7 @@ namespace BoardGames.Net
                 return;
             }
 
+            // それ以外で切れた: 状態を全部戻して、オフラインにする
             bool wasInRoom = State == ServerState.InRoom;
             bool wasConnecting = State == ServerState.Connecting;
             _authStep = AuthStep.Idle;
@@ -454,6 +500,7 @@ namespace BoardGames.Net
             else if (wasConnecting) Error?.Invoke("サーバーに接続できませんでした。");
         }
 
+        // つなぎ直しをあきらめた
         void GiveUpReconnecting()
         {
             _reconnecting = false;
@@ -478,6 +525,7 @@ namespace BoardGames.Net
             Connect();
         }
 
+        // 待たせていた操作があれば実行する
         void RunAfterConnect()
         {
             var next = _afterConnect;
@@ -485,6 +533,7 @@ namespace BoardGames.Net
             next?.Invoke();
         }
 
+        // ロビーの申し込みを送り、相手を待つ状態にする
         void SendLobby(string message)
         {
             SetState(ServerState.Matching);
@@ -505,24 +554,28 @@ namespace BoardGames.Net
             Error?.Invoke(text);
         }
 
+        // 合言葉を忘れる（メモリからもタブの中からも）
         void ForgetSession()
         {
             _token = null;
             _sessions.Delete(_sessionKey);
         }
 
+        // サーバーに送る（送るたびに次の合図を先に延ばす）
         bool SendRaw(string message)
         {
             _nextPingAt = _now + PingInterval;
             return _socket.Send(message);
         }
 
+        // 状態を変えて画面に知らせる
         void SetState(ServerState s)
         {
             State = s;
             StateChanged?.Invoke();
         }
 
+        // 勝ち負けの理由を文にする
         static string EndText(bool won, string reason)
         {
             if (reason == LobbyEndReasons.Timeout)
@@ -530,6 +583,7 @@ namespace BoardGames.Net
             return won ? "相手が戻らなかったため、あなたの勝ちです。" : "通信が切れたまま戻れなかったため、あなたの負けです。";
         }
 
+        // サーバーのエラーの種類を、利用者に見せる文にする
         static string ErrorText(string code)
         {
             switch (code)

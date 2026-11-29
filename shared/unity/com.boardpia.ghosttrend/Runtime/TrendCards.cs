@@ -24,6 +24,7 @@ namespace BoardGames.GhostTrend
     /// </summary>
     public static class TrendCards
     {
+        // 画家は 5 人、競りの種類は 5 つ
         public const int ArtistCount = 5;
         public const int AuctionTypeCount = 5;
 
@@ -38,11 +39,14 @@ namespace BoardGames.GhostTrend
             { 4, 3, 3, 3, 3 }, // 4 ネオ   16
         };
 
+        // カード番号から画家と競りの種類を引く表
         static readonly int[] ArtistOfCard;
         static readonly AuctionType[] TypeOfCard;
 
+        // カードの枚数（70 枚）
         public static int Count => ArtistOfCard.Length;
 
+        // 枚数の表のとおりに、画家の順・種類の順でカードを並べる
         static TrendCards()
         {
             var artists = new List<int>();
@@ -58,14 +62,17 @@ namespace BoardGames.GhostTrend
             TypeOfCard = types.ToArray();
         }
 
+        // カードの番号として正しいか
         public static bool IsValid(int card) => card >= 0 && card < ArtistOfCard.Length;
 
+        // カードの画家
         public static int ArtistOf(int card)
         {
             if (!IsValid(card)) throw new ArgumentOutOfRangeException(nameof(card));
             return ArtistOfCard[card];
         }
 
+        // カードの競りの種類
         public static AuctionType TypeOf(int card)
         {
             if (!IsValid(card)) throw new ArgumentOutOfRangeException(nameof(card));
@@ -91,6 +98,7 @@ namespace BoardGames.GhostTrend
             throw new ArgumentException($"no card artist={artist} type={type}");
         }
 
+        // 全カードの番号
         public static IEnumerable<int> AllCards()
         {
             for (int c = 0; c < ArtistOfCard.Length; c++) yield return c;
@@ -100,6 +108,7 @@ namespace BoardGames.GhostTrend
     /// <summary>ゲーム全体の決まった数。</summary>
     public static class TrendLogic
     {
+        // 遊べる人数（3〜5 人）、ラウンドの数、最初のお金
         public const int MinPlayers = 3;
         public const int MaxPlayers = 5;
         public const int Rounds = 4;
@@ -109,6 +118,7 @@ namespace BoardGames.GhostTrend
         /// <summary>順位ごとに足される価値(1 位, 2 位, 3 位)。</summary>
         public static readonly int[] RankValues = { 30, 20, 10 };
 
+        // 人数とラウンドごとの、配る枚数の表
         static readonly int[][] DealTable =
         {
             new[] { 10, 6, 6, 0 }, // 3 人
@@ -116,6 +126,7 @@ namespace BoardGames.GhostTrend
             new[] { 8, 3, 3, 0 },  // 5 人
         };
 
+        // 遊べる人数か
         public static bool IsValidPlayerCount(int n) => n >= MinPlayers && n <= MaxPlayers;
 
         /// <summary>そのラウンドの始めに 1 人に配る枚数。</summary>

@@ -6,6 +6,7 @@ using NUnit.Framework;
 
 namespace BoardGames.Vanish.Tests
 {
+    // ゴースト・バニッシュの通信とオンライン対局のテスト
     public class VanishOnlineTests
     {
         LoopbackTransport _hostLink;
@@ -15,6 +16,7 @@ namespace BoardGames.Vanish.Tests
         readonly VanishRules _rules = new VanishRules();
 
         [SetUp]
+        // ホストとゲストをつないだ 2 つの対局を用意する
         public void SetUp()
         {
             LoopbackTransport.CreatePair(out _hostLink, out _guestLink);
@@ -22,10 +24,12 @@ namespace BoardGames.Vanish.Tests
             _guest = new OnlineMatch(_guestLink, false);
         }
 
+        // たまったメッセージを届ける
         void Pump() => _hostLink.Pump();
 
         // ---------- プロトコル ----------
 
+        // 最初の局面を文字にして戻すと同じになる
         [Test]
         public void Snapshot_RoundTripsInitialState()
         {
@@ -34,6 +38,7 @@ namespace BoardGames.Vanish.Tests
             AssertSameState(state, decoded);
         }
 
+        // 駒が消えたあとの局面も同じに戻る
         [Test]
         public void Snapshot_RoundTripsAfterVanish()
         {
@@ -45,6 +50,7 @@ namespace BoardGames.Vanish.Tests
             AssertSameState(state, decoded);
         }
 
+        // 列がそろって終わった局面も同じに戻る
         [Test]
         public void Snapshot_RoundTripsFinishedGameWithWinningLine()
         {
@@ -57,6 +63,7 @@ namespace BoardGames.Vanish.Tests
             CollectionAssert.AreEqual(state.WinningLine.ToArray(), decoded.WinningLine.ToArray());
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -68,6 +75,7 @@ namespace BoardGames.Vanish.Tests
             }
         }
 
+        // 形のおかしいメッセージは受け付けない
         [Test]
         public void MalformedMessages_AreRejected()
         {
@@ -90,6 +98,7 @@ namespace BoardGames.Vanish.Tests
 
         // ---------- 対局の進行 ----------
 
+        // 始めると、両者が同じ局面を持つ
         [Test]
         public void StartNewGame_GivesBothSidesTheSameState()
         {
@@ -102,6 +111,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(1, _guest.LocalPlayer);
         }
 
+        // 先手は対局ごとにランダム
         [Test]
         public void FirstPlayer_IsRandomAcrossGames()
         {
@@ -114,6 +124,7 @@ namespace BoardGames.Vanish.Tests
             Assert.IsTrue(seen[0] && seen[1]);
         }
 
+        // 最後まで指しても、両者の局面がいつも同じ
         [Test]
         public void FullGame_BothSidesAgreeOnEveryState()
         {
@@ -132,6 +143,7 @@ namespace BoardGames.Vanish.Tests
             Assert.IsTrue(_guest.State.Result.IsOver);
         }
 
+        // 手番でないときの手は、送る前に断る
         [Test]
         public void MoveOutOfTurn_IsRefusedLocally()
         {
@@ -144,6 +156,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(0, _guest.State.Ply);
         }
 
+        // 改造されたゲストの不正な手を、ホストが断って局面を送り直す
         [Test]
         public void Host_RejectsIllegalMoveFromTamperedGuestAndResyncs()
         {
@@ -175,6 +188,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(ply, _guest.State.Ply);
         }
 
+        // ホストはゲストから届いた局面を無視する
         [Test]
         public void Host_IgnoresSnapshotFromGuest()
         {
@@ -188,6 +202,7 @@ namespace BoardGames.Vanish.Tests
             Assert.AreEqual(0, _host.State.Ply);
         }
 
+        // 再戦は両者が希望したときだけ始まる
         [Test]
         public void Rematch_StartsOnlyWhenBothRequest()
         {
@@ -208,6 +223,7 @@ namespace BoardGames.Vanish.Tests
             Assert.IsFalse(_host.OpponentWantsRematch);
         }
 
+        // 対局中の再戦の希望は無視する
         [Test]
         public void RematchRequest_DuringGame_IsIgnored()
         {
@@ -221,6 +237,7 @@ namespace BoardGames.Vanish.Tests
 
         // ---------- サーバー対戦のゲスト(席をサーバーが決める) ----------
 
+        // サーバー対戦のゲストは、サーバーが決めた席を使う
         [Test]
         public void ServerGuest_UsesTheSeatGivenByTheServer()
         {
@@ -231,6 +248,7 @@ namespace BoardGames.Vanish.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => new OnlineMatch(client, 2));
         }
 
+        // 席 0 のサーバー対戦のゲストは、自分の手番のときだけ手を送る
         [Test]
         public void ServerGuest_OnSeat0_SendsMovesOnlyOnItsTurn()
         {
@@ -253,6 +271,7 @@ namespace BoardGames.Vanish.Tests
 
         // ---------- 補助 ----------
 
+        // 両者がでたらめに指して最後まで進める
         void PlayRandomGame(Random rng)
         {
             int guard = 0;
@@ -266,6 +285,7 @@ namespace BoardGames.Vanish.Tests
             Assert.IsTrue(_host.State.Result.IsOver);
         }
 
+        // 2 つの局面が同じか確かめる
         static void AssertSameState(VanishState expected, VanishState actual)
         {
             Assert.AreEqual(expected.CurrentPlayer, actual.CurrentPlayer);

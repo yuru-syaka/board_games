@@ -16,6 +16,7 @@ public class AllGamesTests
     GameServer _server = null!;
 
     [SetUp]
+    // 毎回、メモリの保存先・送信先・サーバーを作り直す
     public void SetUp()
     {
         _store = new InMemoryStore();
@@ -38,10 +39,12 @@ public class AllGamesTests
     /// <summary>OnlineMatch を作ってから、届いていた最初の局面を渡し直す。</summary>
     static void Replay(FakeClient client) => client.Deliver(client.Received.Last(m => m.StartsWith("S|")));
 
+    // 最後に届いた局面のメッセージ
     static string LastSnapshot(FakeClient client) => client.Received.Last(m => m.StartsWith("S|"));
 
     const int Guard = 2000;
 
+    // ゴブレットを最後まで遊べる
     [Test]
     public void Gobblet_PlaysToTheEnd()
     {
@@ -62,6 +65,7 @@ public class AllGamesTests
         Assert.IsTrue(ma.State.Result.IsOver && mb.State.Result.IsOver);
     }
 
+    // クアルトを最後まで遊べる
     [Test]
     public void Quarto_PlaysToTheEnd()
     {
@@ -84,6 +88,7 @@ public class AllGamesTests
         Assert.AreEqual(ma.Snapshot.Result.Winner, mb.Snapshot.Result.Winner);
     }
 
+    // ガイスターを最後まで遊べ、相手のおばけの正体は伏せられる
     [Test]
     public void Geister_PlaysToTheEnd_AndHidesTheOpponentsGhosts()
     {
@@ -107,6 +112,7 @@ public class AllGamesTests
         Assert.AreEqual(ma.Snapshot.Result.Winner, mb.Snapshot.Result.Winner);
     }
 
+    // バトルラインを最後まで遊べ、相手の手札は伏せられる
     [Test]
     public void BattleLine_PlaysToTheEnd_AndHidesTheOpponentsHand()
     {
@@ -130,6 +136,7 @@ public class AllGamesTests
         Assert.AreEqual(ma.Snapshot.Result.Winner, mb.Snapshot.Result.Winner);
     }
 
+    // センチュリーを最後まで遊べる
     [Test]
     public void CenturyGhost_PlaysToTheEnd()
     {
@@ -152,6 +159,7 @@ public class AllGamesTests
         Assert.AreEqual(ma.Snapshot.Result.Winner, mb.Snapshot.Result.Winner);
     }
 
+    // リバーサを最後まで遊べ、相手の裏の駒は伏せられる
     [Test]
     public void GhostReversa_PlaysToTheEnd_AndHidesTheOpponentsPieces()
     {
@@ -178,6 +186,7 @@ public class AllGamesTests
         Assert.AreEqual(ma.Snapshot.Result.Winner, mb.Snapshot.Result.Winner);
     }
 
+    // プッシュを最後まで遊べる
     [Test]
     public void GhostPush_PlaysToTheEnd()
     {
@@ -202,6 +211,7 @@ public class AllGamesTests
 
     // ゴースト・トレンド（多人数の部屋）は TableTests で確かめる
 
+    // 同じ種なら同じ始まりになる
     [TestCase("gobblet")]
     [TestCase("quarto")]
     [TestCase("geister")]
@@ -219,6 +229,7 @@ public class AllGamesTests
                 Assert.AreEqual(engine.Start(seed).SnapshotFor(seat), engine.Start(seed).SnapshotFor(seat));
     }
 
+    // 壊れた手は断り、送った人にだけ局面を送り直す
     [TestCase("gobblet")]
     [TestCase("quarto")]
     [TestCase("geister")]

@@ -8,8 +8,10 @@ namespace BoardGames.Geister
     /// </summary>
     public sealed class GeisterPlayerView
     {
+        // おばけの一覧（相手の盤上のおばけは種類を伏せてある）
         readonly Ghost[] _ghosts;
 
+        // だれから見たものか、手番の人、手数、直前の手
         public int Viewer { get; }
         public int CurrentPlayer { get; }
         public int Ply { get; }
@@ -27,6 +29,7 @@ namespace BoardGames.Geister
 
         public static GeisterPlayerView Create(GeisterState state, int viewer)
         {
+            // 相手の盤上のおばけだけ、種類を「分からない」にする
             var ghosts = new Ghost[state.Ghosts.Count];
             for (int i = 0; i < ghosts.Length; i++)
             {
@@ -54,6 +57,7 @@ namespace BoardGames.Geister
             return new GeisterPlayerView(copy, viewer, currentPlayer, ply, lastMove);
         }
 
+        // 番号からおばけを探す
         public Ghost GetGhost(int id) => _ghosts[GeisterBoard.FindById(_ghosts, id)];
 
         /// <summary>(x, y) にいる駒。いなければ null。</summary>
@@ -67,6 +71,7 @@ namespace BoardGames.Geister
         public List<GeisterMove> GetLegalMoves() =>
             CurrentPlayer == Viewer ? GeisterBoard.GenerateMoves(_ghosts, Viewer) : new List<GeisterMove>();
 
+        // owner の取られたおばけのうち、その種類の数
         public int CapturedCount(int owner, GhostType type) =>
             GeisterBoard.Count(_ghosts, owner, type, GhostStatus.Captured);
     }

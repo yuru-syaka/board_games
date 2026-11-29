@@ -2,6 +2,7 @@ using System;
 
 namespace BoardGames.GhostTrend
 {
+    // 手の種類
     public enum MoveKind
     {
         /// <summary>手札から 1 枚出品する(Card)。</summary>
@@ -23,10 +24,12 @@ namespace BoardGames.GhostTrend
     /// <summary>1 手。種類ごとに Card / Amount のどちらかを使う(使わないほうは -1 / 0)。</summary>
     public readonly struct TrendMove : IEquatable<TrendMove>
     {
+        // 種類、カード、額
         public readonly MoveKind Kind;
         public readonly int Card;
         public readonly int Amount;
 
+        // 値を覚える
         TrendMove(MoveKind kind, int card, int amount)
         {
             Kind = kind;
@@ -34,6 +37,7 @@ namespace BoardGames.GhostTrend
             Amount = amount;
         }
 
+        // 手を作る近道
         public static TrendMove Play(int card) => new TrendMove(MoveKind.Play, card, 0);
         public static TrendMove AddDouble(int card) => new TrendMove(MoveKind.AddDouble, card, 0);
         public static TrendMove Decline() => new TrendMove(MoveKind.Decline, -1, 0);
@@ -58,12 +62,17 @@ namespace BoardGames.GhostTrend
             }
         }
 
+        // 中身がすべて同じなら同じ手
         public bool Equals(TrendMove other) => Kind == other.Kind && Card == other.Card && Amount == other.Amount;
+        // 同じ型で中身が同じなら等しい
         public override bool Equals(object obj) => obj is TrendMove m && Equals(m);
+        // 辞書やセットで使う番号
         public override int GetHashCode() => ((int)Kind * 397 + Card) * 397 + Amount;
+        // == と != でも比べられるようにする
         public static bool operator ==(TrendMove a, TrendMove b) => a.Equals(b);
         public static bool operator !=(TrendMove a, TrendMove b) => !a.Equals(b);
 
+        // ログやテストで読みやすい文字にする
         public override string ToString()
         {
             switch (Kind)

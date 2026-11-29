@@ -4,6 +4,7 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostGold.Tests
 {
+    // ゴースト・ゴールドの CPU のテスト
     public class GoldCpuTests
     {
         readonly GoldRules _rules = new GoldRules();
@@ -43,6 +44,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.Greater(scared, 0);
         }
 
+        // 失うものがなければ進む
         [Test]
         public void Cpu_GoesOnWhenThereIsNothingToLose()
         {
@@ -52,6 +54,7 @@ namespace BoardGames.GhostGold.Tests
                 Assert.AreEqual(GoldMove.Go, cpu.ChooseMove(GoldPlayerView.Create(s, 0)));
         }
 
+        // 失うものが多く危ないときは帰る
         [Test]
         public void Cpu_ReturnsWithALotToLoseAndHighRisk()
         {
@@ -66,6 +69,7 @@ namespace BoardGames.GhostGold.Tests
                 Assert.AreEqual(GoldMove.Return, cpu.ChooseMove(GoldPlayerView.Create(s, 0)));
         }
 
+        // カードの枚数が合っているか確かめる
         static void AssertCardsAddUp(GoldState s, int seed)
         {
             var all = s.Deck.Concat(s.Path).ToList();

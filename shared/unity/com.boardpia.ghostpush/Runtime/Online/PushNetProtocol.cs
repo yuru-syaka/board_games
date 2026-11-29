@@ -5,8 +5,10 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostPush.Online
 {
+    // 通信メッセージの種類
     public enum NetMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
         /// <summary>サーバー(ホスト) → プレイヤー: 局面。</summary>
         Snapshot,
@@ -28,13 +30,17 @@ namespace BoardGames.GhostPush.Online
     /// </summary>
     public static class PushNetProtocol
     {
+        // メッセージの形の版（形を変えたら上げる）
         public const int Version = 1;
 
+        // 先頭の 1 文字と版から、メッセージの種類を見分ける
         public static NetMessageKind KindOf(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length < 3 || message[1] != '|') return NetMessageKind.Invalid;
+            // 「|」で区切り、版が合うか確かめる
             var parts = message.Split('|');
             if (parts.Length < 2 || parts[1] != Version.ToString(CultureInfo.InvariantCulture)) return NetMessageKind.Invalid;
+            // 先頭の 1 文字が種類（S=局面、M=手、R=再戦）
             switch (message[0])
             {
                 case 'S': return NetMessageKind.Snapshot;
@@ -46,6 +52,7 @@ namespace BoardGames.GhostPush.Online
 
         // ---------- Snapshot ----------
 
+        // 局面を「|」区切りの文字にする
         public static string EncodeSnapshot(MatchSnapshot s)
         {
             var st = s.State;
@@ -61,6 +68,7 @@ namespace BoardGames.GhostPush.Online
                 .Append('|').Append(st.LostOf(0)).Append(',').Append(st.LostOf(1))
                 .Append('|').Append(st.Hole)
                 .Append('|');
+            // 25 マスを 1 文字ずつ並べる
             for (int i = 0; i < PushBoard.CellCount; i++) sb.Append((char)('0' + (int)st.Cells[i]));
             sb.Append('|').Append(st.LastMove.HasValue ? EncodeMoveBody(st.LastMove.Value) : "-")
                 .Append('|').Append((int)st.LastFallen)
@@ -68,6 +76,7 @@ namespace BoardGames.GhostPush.Online
             return sb.ToString();
         }
 
+        // 局面の文字を読み、値の範囲を確かめながら局面に戻す（おかしければ false）
         public static bool TryDecodeSnapshot(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
@@ -83,14 +92,17 @@ namespace BoardGames.GhostPush.Online
                 !Enum.IsDefined(typeof(Cell), fallen) || !PushBoard.IsCell(hole))
                 return false;
 
+            // 両者が失った数を読む
             var lostParts = p[9].Split(',');
             if (lostParts.Length != 2) return false;
             var lost = new int[2];
             for (int i = 0; i < 2; i++)
                 if (!Int(lostParts[i], out lost[i]) || lost[i] < 0 || lost[i] > PushBoard.GhostsPerPlayer) return false;
 
+            // 盤を読む（墓穴は空きマスでないとおかしい）
             if (!TryDecodeCells(p[11], out var cells) || cells[hole] != Cell.Empty) return false;
 
+            // 直前の手（「-」ならなし）
             PushMove? lastMove = null;
             if (p[12] != "-")
             {
@@ -98,6 +110,7 @@ namespace BoardGames.GhostPush.Online
                 lastMove = m;
             }
 
+            // 戻す手の禁止に使う鍵（「-」ならなし）
             string backKey = "";
             if (p[14] != "-")
             {
@@ -107,6 +120,7 @@ namespace BoardGames.GhostPush.Online
             }
 
             GameResult result;
+            // 結果（勝ち・引き分け・続いている）を戻す
             switch ((GameStatus)status)
             {
                 case GameStatus.Win:
@@ -121,6 +135,7 @@ namespace BoardGames.GhostPush.Online
                     break;
             }
 
+            // 局面を組み立てる
             var state = new PushState(cells, hole, lost, first, current, ply, result, (EndReason)reason, lastMove, (Cell)fallen, backKey);
             snapshot = new MatchSnapshot(state, viewer);
             return true;
@@ -128,8 +143,10 @@ namespace BoardGames.GhostPush.Online
 
         // ---------- Move ----------
 
+        // 手を文字にする
         public static string EncodeMove(PushMove m) => $"M|{Version}|{EncodeMoveBody(m)}";
 
+        // 手の文字を読む（形がおかしければ false）
         public static bool TryDecodeMove(string message, out PushMove move)
         {
             move = default;
@@ -140,12 +157,15 @@ namespace BoardGames.GhostPush.Online
 
         // ---------- Rematch ----------
 
+        // 再戦の希望の文字
         public static string EncodeRematch() => $"R|{Version}";
 
         // ---------- 内部 ----------
 
+        // 手の本体「種類,元のマス,向き」
         static string EncodeMoveBody(PushMove m) => string.Join(",", (int)m.Kind, m.From, (int)m.Dir);
 
+        // 手の本体を読む
         static bool TryDecodeMoveBody(string body, out PushMove move)
         {
             move = default;
@@ -156,6 +176,7 @@ namespace BoardGames.GhostPush.Online
             return true;
         }
 
+        // 25 文字の盤を読む（親分は 1 体まで、おばけは 1 人 5 体まで）
         static bool TryDecodeCells(string s, out Cell[] cells)
         {
             cells = null;
@@ -175,9 +196,11 @@ namespace BoardGames.GhostPush.Online
             return true;
         }
 
+        // 数字を読む（マイナスも読む）
         static bool Int(string s, out int value) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+        // 席の番号として正しいか
         static bool IsPlayer(int p) => p == 0 || p == 1;
     }
 }

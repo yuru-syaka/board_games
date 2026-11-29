@@ -10,6 +10,7 @@ public sealed record VerifiedUser(string Sub, string Username);
 /// <summary>ログインしている人の ID トークンを確かめる。正しければユーザー ID（sub）、だめなら null。</summary>
 public interface ITokenVerifier
 {
+    // 確かめて、ユーザー ID を返す（だめなら null）
     Task<string?> VerifyAsync(string idToken);
 
     /// <summary>ユーザー名も要るとき（アカウントの削除）。既定ではユーザー名 = ユーザー ID とする。</summary>
@@ -25,8 +26,10 @@ public interface ITokenVerifier
 /// </summary>
 public sealed class CognitoTokenVerifier : ITokenVerifier
 {
+    // 公開鍵を読み直す間隔の下限
     static readonly TimeSpan RefetchInterval = TimeSpan.FromMinutes(5);
 
+    // 発行元、クライアント ID、公開鍵を読む関数、時計、鍵を読むときの鍵、覚えている公開鍵、最後に読んだ時刻
     readonly string _issuer;
     readonly string _clientId;
     readonly Func<Task<string>> _fetchJwks;
@@ -45,24 +48,28 @@ public sealed class CognitoTokenVerifier : ITokenVerifier
         _clock = clock ?? (() => DateTimeOffset.UtcNow);
     }
 
+    // ユーザープールから、本番用の確かめ方を作る
     public static CognitoTokenVerifier ForUserPool(string region, string userPoolId, string clientId, HttpClient http)
     {
         var issuer = $"https://cognito-idp.{region}.amazonaws.com/{userPoolId}";
         return new CognitoTokenVerifier(issuer, clientId, () => http.GetStringAsync(issuer + "/.well-known/jwks.json"));
     }
 
+    // ユーザー ID だけを返す
     public async Task<string?> VerifyAsync(string idToken) => (await VerifyUserAsync(idToken))?.Sub;
 
     public async Task<VerifiedUser?> VerifyUserAsync(string idToken)
     {
         try
         {
+            // 「ヘッダー.中身.署名」の 3 つに分かれているか
             var parts = idToken.Split('.');
             if (parts.Length != 3) return null;
 
             using var header = JsonDocument.Parse(Base64UrlDecode(parts[0]));
             if (Str(header.RootElement, "alg") != "RS256" || Str(header.RootElement, "kid") is not { } kid) return null;
 
+            // ヘッダーの鍵で署名を確かめる
             var key = await FindKeyAsync(kid);
             if (key == null) return null;
             using (var rsa = RSA.Create())
@@ -73,6 +80,7 @@ public sealed class CognitoTokenVerifier : ITokenVerifier
             }
 
             using var payload = JsonDocument.Parse(Base64UrlDecode(parts[1]));
+            // 発行元・宛先・種類・期限を確かめる
             var claims = payload.RootElement;
             if (Str(claims, "iss") != _issuer || Str(claims, "aud") != _clientId || Str(claims, "token_use") != "id") return null;
             if (!claims.TryGetProperty("exp", out var exp) || exp.ValueKind != JsonValueKind.Number ||
@@ -88,6 +96,7 @@ public sealed class CognitoTokenVerifier : ITokenVerifier
         }
     }
 
+    // 公開鍵を探す（知らなければ一度だけ読み直す）
     async Task<RSAParameters?> FindKeyAsync(string kid)
     {
         if (_keys.TryGetValue(kid, out var key)) return key;
@@ -110,6 +119,7 @@ public sealed class CognitoTokenVerifier : ITokenVerifier
         }
     }
 
+    // 公開鍵の一覧（JWKS）から RSA の鍵を取り出す
     static Dictionary<string, RSAParameters> ParseJwks(string json)
     {
         var keys = new Dictionary<string, RSAParameters>();
@@ -122,9 +132,11 @@ public sealed class CognitoTokenVerifier : ITokenVerifier
         return keys;
     }
 
+    // 文字の値を取り出す（なければ null）
     static string? Str(JsonElement e, string name) =>
         e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
+    // base64url を元に戻す
     public static byte[] Base64UrlDecode(string s)
     {
         var b = s.Replace('-', '+').Replace('_', '/');

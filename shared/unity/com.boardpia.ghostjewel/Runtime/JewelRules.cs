@@ -12,12 +12,14 @@ namespace BoardGames.GhostJewel
     /// </summary>
     public sealed class JewelRules : IGameRules<JewelState, JewelMove>
     {
+        // 手番の人の合法手
         public IReadOnlyList<JewelMove> GetLegalMoves(JewelState s)
         {
             var moves = new List<JewelMove>();
             if (s.Result.IsOver || s.Phase == JewelPhase.Over) return moves;
             var me = s.Current;
 
+            // 返す段階なら、持っている宝石のどれかを返すだけ
             if (s.Phase == JewelPhase.Return)
             {
                 for (int g = 0; g < Gem.All; g++)
@@ -57,10 +59,12 @@ namespace BoardGames.GhostJewel
             foreach (int card in me.Reserved)
                 if (card >= 0 && CanAfford(me, card)) moves.Add(JewelMove.Buy(card));
 
+            // 何もできなければパスだけ
             if (moves.Count == 0) moves.Add(JewelMove.Pass());
             return moves;
         }
 
+        // 合法手の一覧に入っていれば合法
         public bool IsLegal(JewelState s, JewelMove move)
         {
             foreach (var m in GetLegalMoves(s))
@@ -98,6 +102,7 @@ namespace BoardGames.GhostJewel
         public JewelState ApplyMove(JewelState state, JewelMove move)
         {
             if (!IsLegal(state, move)) throw new InvalidOperationException($"非合法の手: {move}");
+            // 局面を写してから書き換える
             var s = state.Clone();
             var me = s.Current;
             int p = s.CurrentPlayer;
@@ -106,6 +111,7 @@ namespace BoardGames.GhostJewel
 
             switch (move.Kind)
             {
+                // ちがう色を 1 個ずつ取る
                 case MoveKind.TakeGems:
                 {
                     var got = new int[Gem.All];
@@ -120,6 +126,7 @@ namespace BoardGames.GhostJewel
                     break;
                 }
 
+                // 同じ色を 2 個取る
                 case MoveKind.TakeTwo:
                 {
                     var got = new int[Gem.All];
@@ -130,6 +137,7 @@ namespace BoardGames.GhostJewel
                     break;
                 }
 
+                // 場のカードを予約し、ゴールドを 1 個もらい、場を補充する
                 case MoveKind.Reserve:
                 {
                     s.FindInMarket(move.A, out int tier, out int slot);
@@ -141,6 +149,7 @@ namespace BoardGames.GhostJewel
                     break;
                 }
 
+                // 山札の一番上を予約する
                 case MoveKind.ReserveDeck:
                 {
                     var deck = s.Decks[move.A];
@@ -153,6 +162,7 @@ namespace BoardGames.GhostJewel
                     break;
                 }
 
+                // 買う: 宝石を払い、割引と点を増やす（予約から買ったか、場から買ったかで出来事を分ける）
                 case MoveKind.Buy:
                 {
                     var pay = Payment(me, move.A);
@@ -181,12 +191,14 @@ namespace BoardGames.GhostJewel
                     break;
                 }
 
+                // 宝石を 1 個返す
                 case MoveKind.Return:
                     me.Gems[move.A]--;
                     s.Bank[move.A]++;
                     s.AddEvent(EventKind.Returned, p, gem: move.A);
                     break;
 
+                // パス
                 case MoveKind.Pass:
                     s.PassStreak++;
                     s.AddEvent(EventKind.Passed, p);
@@ -203,6 +215,7 @@ namespace BoardGames.GhostJewel
             return s;
         }
 
+        // ゴールドが残っていれば 1 個もらう
         static int TakeGold(JewelState s, JewelPlayer me)
         {
             if (s.Bank[Gem.Gold] <= 0) return 0;
@@ -211,6 +224,7 @@ namespace BoardGames.GhostJewel
             return 1;
         }
 
+        // 場の空いたところに山札から 1 枚補充する（山札がなければ空きのまま）
         static void Refill(JewelState s, int tier, int slot)
         {
             var deck = s.Decks[tier];
@@ -258,6 +272,7 @@ namespace BoardGames.GhostJewel
             s.CurrentPlayer = next;
         }
 
+        // 館の主の条件（色ごとの割引の枚数）を満たしているか
         public static bool Qualifies(JewelPlayer p, int noble)
         {
             var need = JewelCards.GetNoble(noble).Need;
@@ -266,6 +281,7 @@ namespace BoardGames.GhostJewel
             return true;
         }
 
+        // 終局: 1 位が 1 人ならその人の勝ち、並んだら引き分け
         static void Finish(JewelState s)
         {
             s.Phase = JewelPhase.Over;
@@ -298,12 +314,14 @@ namespace BoardGames.GhostJewel
             return pa.Bought.Count.CompareTo(pb.Bought.Count);
         }
 
+        // 結果は局面が持っている
         public GameResult GetResult(JewelState state) => state.Result;
     }
 
     /// <summary>対局の始まりの局面を作る。</summary>
     public static class JewelSetup
     {
+        // 場の宝石を置き、段ごとに山札をシャッフルして 4 枚ずつ並べ、館の主を選び、先手を決める
         public static JewelState CreateRandom(Random rng, int playerCount)
         {
             if (!JewelLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));
@@ -338,6 +356,7 @@ namespace BoardGames.GhostJewel
             return s;
         }
 
+        // ばらばらに並べ替える
         static void Shuffle<T>(List<T> list, Random rng)
         {
             for (int i = list.Count - 1; i > 0; i--)

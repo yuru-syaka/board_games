@@ -12,19 +12,24 @@ namespace BoardGames.GhostGold
     /// </summary>
     public sealed class GoldRules : IGameRules<GoldState, GoldMove>
     {
+        // 指せる手は「進む」「帰る」の 2 つ
         static readonly GoldMove[] Both = { GoldMove.Go, GoldMove.Return };
 
+        // 終わっていなければ、手番の人は進むか帰るかを選べる
         public IReadOnlyList<GoldMove> GetLegalMoves(GoldState state) =>
             state.Result.IsOver || state.CurrentPlayer < 0 ? Array.Empty<GoldMove>() : Both;
 
+        // 決める番で、進むか帰るかなら合法
         public bool IsLegal(GoldState state, GoldMove move) =>
             !state.Result.IsOver && state.Phase == GoldPhase.Decide && state.CurrentPlayer >= 0 && move.IsValid;
 
+        // 結果は局面が持っている
         public GameResult GetResult(GoldState state) => state.Result;
 
         public GoldState ApplyMove(GoldState state, GoldMove move)
         {
             if (!IsLegal(state, move)) throw new ArgumentException($"Illegal move: {move}");
+            // 手番の人の決定を覚え、次に決める人へ。全員決めたら公開して進める
             var s = state.Clone();
             int p = s.CurrentPlayer;
             s.Players[p].Choice = move.Choice;
@@ -48,6 +53,7 @@ namespace BoardGames.GhostGold
 
         // ---------- 決定の公開 ----------
 
+        // 探検中でまだ決めていない人のうち、席の番号が一番小さい人
         static int NextToDecide(GoldState s)
         {
             for (int i = 0; i < s.PlayerCount; i++)
@@ -55,6 +61,7 @@ namespace BoardGames.GhostGold
             return -1;
         }
 
+        // 全員の決定を公開し、帰る人を帰らせる。全員帰れば夜の終わり、そうでなければ次の 1 枚
         static void Resolve(GoldState s)
         {
             var returners = new List<int>();
@@ -106,6 +113,7 @@ namespace BoardGames.GhostGold
 
         // ---------- めくる ----------
 
+        // 山札が尽きていたら、全員帰って夜の終わり
         static void Reveal(GoldState s)
         {
             if (s.Deck.Count == 0)
@@ -117,12 +125,14 @@ namespace BoardGames.GhostGold
                 return;
             }
 
+            // 山札の一番上をめくって通路に置く
             int card = s.Deck[s.Deck.Count - 1];
             s.Deck.RemoveAt(s.Deck.Count - 1);
             s.Path.Add(card);
 
             switch (GoldCards.KindOf(card))
             {
+                // 金貨: 探検中の人で等分し、余りは通路に残す
                 case CardKind.Treasure:
                 {
                     int n = s.ExploringCount;
@@ -134,12 +144,14 @@ namespace BoardGames.GhostGold
                     s.AddEvent(EventKind.Reveal, card: card, amount: share, amount2: rest);
                     break;
                 }
+                // 秘宝: 通路に出る
                 case CardKind.Relic:
                     s.Relics[GoldCards.RelicNight(card) - 1] = RelicStatus.OnPath;
                     s.AddEvent(EventKind.Reveal, card: card);
                     break;
                 default:
                 {
+                    // 怪異: 同じ種類が 2 枚目ならおどかされる
                     int kind = GoldCards.HazardOf(card);
                     s.AddEvent(EventKind.Reveal, card: card, amount: kind);
                     if (s.HazardOnPath(kind) >= 2)
@@ -151,6 +163,7 @@ namespace BoardGames.GhostGold
                 }
             }
 
+            // 次に決める人へ
             s.Phase = GoldPhase.Decide;
             s.CurrentPlayer = NextToDecide(s);
         }
@@ -183,6 +196,7 @@ namespace BoardGames.GhostGold
 
         // ---------- 夜の始まりと終わり ----------
 
+        // 通路に残った秘宝はなくなり、余りもなくなる
         static void EndNight(GoldState s, int reason)
         {
             for (int n = 1; n <= GoldLogic.RelicCount; n++)
@@ -195,6 +209,7 @@ namespace BoardGames.GhostGold
             s.AddEvent(EventKind.NightEnd, amount: s.Night, amount2: reason);
             s.CurrentPlayer = -1;
 
+            // 5 夜目が終わったら対局の終わり、そうでなければ次の夜
             if (s.Night >= GoldLogic.Nights)
             {
                 Finish(s);
@@ -204,6 +219,7 @@ namespace BoardGames.GhostGold
             StartNight(s);
         }
 
+        // 夜の始まり: 通路を空にし、その夜の秘宝を山札に入れ、取り除いた怪異を抜いて山札を作る
         static void StartNight(GoldState s)
         {
             s.Path.Clear();
@@ -219,6 +235,7 @@ namespace BoardGames.GhostGold
                 if (s.Relics[n - 1] == RelicStatus.InDeck) s.Deck.Add(GoldCards.RelicCard(n));
             Shuffle(s.Deck, new Random(unchecked(s.Seed * 1000003 + s.Night * 7919 + 13)));
 
+            // 全員が館に入る
             foreach (var pl in s.Players)
             {
                 pl.Exploring = true;
@@ -231,6 +248,7 @@ namespace BoardGames.GhostGold
             Reveal(s);
         }
 
+        // 対局の終わり: 1 位が 1 人ならその人の勝ち、並んだら引き分け
         static void Finish(GoldState s)
         {
             s.Phase = GoldPhase.Over;
@@ -250,9 +268,11 @@ namespace BoardGames.GhostGold
             return ranks;
         }
 
+        // 点が多いか、同じなら秘宝が多いか
         static bool Better(GoldPlayer a, GoldPlayer b) =>
             a.Score > b.Score || (a.Score == b.Score && a.Relics.Count > b.Relics.Count);
 
+        // ばらばらに並べ替える
         static void Shuffle<T>(List<T> list, Random rng)
         {
             for (int i = list.Count - 1; i > 0; i--)
@@ -275,6 +295,7 @@ namespace BoardGames.GhostGold
             return s;
         }
 
+        // 乱数で種を決めて始める
         public static GoldState CreateRandom(Random rng, int playerCount) => Create(playerCount, (rng ?? new Random()).Next());
     }
 }

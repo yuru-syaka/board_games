@@ -9,12 +9,16 @@ namespace BoardGames.GhostJewel
     /// </summary>
     public sealed class JewelPlayerView
     {
+        // 合法手を調べるためのルール
         static readonly JewelRules Rules = new JewelRules();
 
+        // 伏せ済みの局面と出来事
         readonly JewelState _state;
         readonly List<JewelEvent> _events;
 
+        // だれから見たものか
         public int Viewer { get; }
+        // 伏せ済みの局面の値をそのまま見せる近道
         public int PlayerCount => _state.PlayerCount;
         public int CurrentPlayer => _state.CurrentPlayer;
         public int StartPlayer => _state.StartPlayer;
@@ -22,12 +26,15 @@ namespace BoardGames.GhostJewel
         public bool FinalRound => _state.FinalRound;
         public int Ply => _state.Ply;
         public GameResult Result => _state.Result;
+        // 自分の番か
         public bool IsMyTurn => !_state.Result.IsOver && _state.CurrentPlayer == Viewer;
+        // 場の宝石、残っている館の主、出来事、一番新しい出来事の番号
         public IReadOnlyList<int> Bank => _state.Bank;
         public IReadOnlyList<int> Nobles => _state.Nobles;
         public IReadOnlyList<JewelEvent> Events => _events;
         public int LastEventSeq => _events.Count > 0 ? _events[_events.Count - 1].Seq : -1;
 
+        // 伏せ済みの局面から作る
         JewelPlayerView(JewelState masked, int viewer, List<JewelEvent> events)
         {
             _state = masked;
@@ -50,6 +57,7 @@ namespace BoardGames.GhostJewel
             for (int t = 0; t < JewelLogic.Tiers; t++)
                 for (int i = 0; i < s.Decks[t].Count; i++) s.Decks[t][i] = -1;
 
+            // 出来事でも、相手が山札から予約したカードを伏せる
             var events = new List<JewelEvent>(s.Events.Count);
             foreach (var e in s.Events)
                 events.Add(e.Kind == EventKind.Reserved && e.Slot < 0 && e.Player != viewer ? e.WithCard(-1) : e);
@@ -70,6 +78,7 @@ namespace BoardGames.GhostJewel
         /// <summary>伏せ済みの局面(通信用に文字列にするときだけ使う)。</summary>
         internal JewelState Masked => _state;
 
+        // 席ごとの手元、自分の手元、場のカード、山札の枚数、場のどこにあるか
         public JewelPlayer PlayerAt(int p) => _state.Players[p];
         public JewelPlayer Me => _state.Players[Viewer];
         public int MarketAt(int tier, int slot) => _state.Market[tier][slot];
@@ -80,6 +89,7 @@ namespace BoardGames.GhostJewel
         public IReadOnlyList<JewelMove> GetLegalMoves() =>
             IsMyTurn ? Rules.GetLegalMoves(_state) : (IReadOnlyList<JewelMove>)new List<JewelMove>();
 
+        // 自分の番で、その手が合法か
         public bool IsLegal(JewelMove move)
         {
             foreach (var m in GetLegalMoves())
@@ -87,8 +97,10 @@ namespace BoardGames.GhostJewel
             return false;
         }
 
+        // そのカードを買えるか
         public bool CanAfford(int card) => JewelRules.CanAfford(Me, card);
 
+        // 今の順位
         public List<int> Ranking() => JewelRules.Ranking(_state);
     }
 }

@@ -9,6 +9,7 @@ namespace BoardGames.GhostPush.Online
     /// </summary>
     public sealed class LoopbackTransport : IMatchTransport
     {
+        // 2 つの端点で共有する送信待ちの列と、相手の端点
         readonly Queue<(LoopbackTransport to, string message)> _queue;
         LoopbackTransport _peer;
 
@@ -22,6 +23,7 @@ namespace BoardGames.GhostPush.Online
             _queue = queue;
         }
 
+        // つながった 2 つの端点を作る
         public static void CreatePair(out LoopbackTransport a, out LoopbackTransport b)
         {
             var queue = new Queue<(LoopbackTransport, string)>();
@@ -31,6 +33,7 @@ namespace BoardGames.GhostPush.Online
             b._peer = a;
         }
 
+        // 記録してから、相手あての列に積む
         public void Send(string message)
         {
             SentLog.Add(message);

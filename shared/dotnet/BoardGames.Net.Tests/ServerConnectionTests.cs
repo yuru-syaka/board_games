@@ -18,12 +18,14 @@ namespace BoardGames.Net.Tests
         public event Action<string> MessageReceived;
         public event Action<string> Closed;
 
+        // つなぎ始める（つながるのは Open を呼んだとき）
         public void Connect(string url)
         {
             ConnectedUrls.Add(url);
             State = SocketState.Connecting;
         }
 
+        // 送ったメッセージを覚える
         public bool Send(string message)
         {
             if (State != SocketState.Open) return false;
@@ -31,10 +33,13 @@ namespace BoardGames.Net.Tests
             return true;
         }
 
+        // 自分から切る
         public void Close() => DropConnection("closed");
 
+        // 何もしない
         public void Dispose() { }
 
+        // たまった出来事を順に起こす
         public void Update()
         {
             while (_pending.Count > 0) _pending.Dequeue()();
@@ -42,14 +47,17 @@ namespace BoardGames.Net.Tests
 
         // ---------- テストから起こす出来事（次の Update で通知される） ----------
 
+        // つながったことにする
         public void Open() => _pending.Enqueue(() =>
         {
             State = SocketState.Open;
             Opened?.Invoke();
         });
 
+        // メッセージが届いたことにする
         public void Receive(string message) => _pending.Enqueue(() => MessageReceived?.Invoke(message));
 
+        // 切れたことにする
         public void DropConnection(string reason) => _pending.Enqueue(() =>
         {
             State = SocketState.Closed;
@@ -57,6 +65,7 @@ namespace BoardGames.Net.Tests
         });
     }
 
+    // サーバーとの接続（ロビー）のテスト
     public class ServerConnectionTests
     {
         FakeSocket _socket;
@@ -65,6 +74,7 @@ namespace BoardGames.Net.Tests
         List<string> _gameMessages;
         double _now;
 
+        // 毎回、偽の通信で接続を作る
         [SetUp]
         public void SetUp()
         {
@@ -77,12 +87,14 @@ namespace BoardGames.Net.Tests
             _now = 0;
         }
 
+        // 時計を進めて、届いた出来事を処理する
         void Tick(double seconds = 0.1)
         {
             _now += seconds;
             _server.Update(_now);
         }
 
+        // つないでロビーに入る
         void OpenLobby()
         {
             _server.Connect();
@@ -90,6 +102,7 @@ namespace BoardGames.Net.Tests
             Tick();
         }
 
+        // つながったらロビーに入る
         [Test]
         public void Connect_GoesToLobbyWhenTheSocketOpens()
         {
@@ -101,6 +114,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(ServerState.Lobby, _server.State);
         }
 
+        // つなぐ前にランダムマッチを押したら、つないでから申し込む
         [Test]
         public void JoinRandom_BeforeConnecting_ConnectsFirstThenSendsQuick()
         {
@@ -113,6 +127,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual("@quick|vanish", _socket.Sent.Single());
         }
 
+        // 部屋に入ったら、席・コード・状態が決まる
         [Test]
         public void Joined_SetsSeatCodeAndRoomState()
         {
@@ -137,6 +152,7 @@ namespace BoardGames.Net.Tests
             Assert.IsTrue(_server.OpponentPresent);
         }
 
+        // 対局のメッセージは部屋にいるときだけ渡す
         [Test]
         public void GameMessages_PassThroughOnlyWhileInRoom()
         {
@@ -153,6 +169,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual("M|1|4", _socket.Sent.Last());
         }
 
+        // 形のおかしいコードは送らずに断る
         [Test]
         public void JoinCodeRoom_RejectsBadCodesWithoutSending()
         {
@@ -164,6 +181,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual("@join|vanish|0042", _socket.Sent.Single());
         }
 
+        // サーバーのエラーは日本語で見せ、ロビーに戻る
         [Test]
         public void ServerErrors_AreShownInJapaneseAndReturnToLobby()
         {
@@ -175,6 +193,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual("ルームが見つかりません。コードを確かめてください。", _errors.Single());
         }
 
+        // 相手が抜けたらロビーに戻る
         [Test]
         public void OpponentLeft_ReturnsToLobby()
         {
@@ -191,6 +210,7 @@ namespace BoardGames.Net.Tests
             Assert.IsFalse(_server.OpponentPresent);
         }
 
+        // 部屋を出るとサーバーに伝える
         [Test]
         public void LeaveRoom_TellsTheServer()
         {
@@ -203,6 +223,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(ServerState.Lobby, _server.State);
         }
 
+        // 5 分何も送らなければ合図を送る
         [Test]
         public void Ping_IsSentAfterFiveQuietMinutes()
         {
@@ -215,6 +236,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual(1, _socket.Sent.Count, "送ったばかりなので、次はまた 5 分後");
         }
 
+        // 対局中に切れたらエラーを見せる（合言葉がない場合）
         [Test]
         public void ConnectionDrop_InRoom_ShowsAnError()
         {
@@ -228,6 +250,7 @@ namespace BoardGames.Net.Tests
             Assert.AreEqual("通信が切断されました。", _errors.Single());
         }
 
+        // つなげなかったらエラーを見せる
         [Test]
         public void ConnectionFailure_WhileConnecting_ShowsAnError()
         {

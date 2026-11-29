@@ -5,12 +5,16 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostPush.Tests
 {
+    // ゴースト・プッシュの CPU と通信のテスト
     public class PushCpuAndOnlineTests
     {
+        // ルール
         static readonly PushRules Rules = new PushRules();
 
+        // (x, y) からマス番号を作る近道
         static int I(int x, int y) => PushBoard.Index(x, y);
 
+        // 文字の行から盤を作る
         static PushState Board(string[] rows, int current, int lost0 = 0, int lost1 = 0)
         {
             var cells = new Cell[PushBoard.CellCount];
@@ -28,6 +32,7 @@ namespace BoardGames.GhostPush.Tests
 
         // ---------- CPU ----------
 
+        // 勝てる押し出しがあれば指す
         [Test]
         public void Cpu_TakesAWinningPush()
         {
@@ -40,6 +45,7 @@ namespace BoardGames.GhostPush.Tests
             }
         }
 
+        // すぐ押し出されそうな親分を守る
         [Test]
         public void Cpu_DefendsItsBossFromAnImmediatePush()
         {
@@ -59,6 +65,7 @@ namespace BoardGames.GhostPush.Tests
             }
         }
 
+        // いつも合法な手を返す
         [Test]
         public void Cpu_AlwaysReturnsALegalMove()
         {
@@ -76,6 +83,7 @@ namespace BoardGames.GhostPush.Tests
             }
         }
 
+        // でたらめに指す相手には、ほとんど勝つ
         [Test]
         public void Cpu_BeatsRandomMovesMostOfTheTime()
         {
@@ -99,6 +107,7 @@ namespace BoardGames.GhostPush.Tests
 
         // ---------- 通信の形式 ----------
 
+        // 局面を文字にして戻すと、すべて同じになる
         [Test]
         public void Snapshot_RoundTripsTheWholeState()
         {
@@ -117,6 +126,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(text, PushNetProtocol.EncodeSnapshot(back));
         }
 
+        // 終わった局面も結果ごと戻る
         [Test]
         public void Snapshot_FinishedGameKeepsTheResult()
         {
@@ -128,6 +138,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(Cell.Boss1, back.State.LastFallen);
         }
 
+        // 手を文字にして戻すと同じになり、壊れた文字は受け付けない
         [Test]
         public void Move_RoundTripsAndRejectsGarbage()
         {
@@ -143,6 +154,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(NetMessageKind.Rematch, PushNetProtocol.KindOf(PushNetProtocol.EncodeRematch()));
         }
 
+        // 墓穴の上におばけがいる局面は受け付けない
         [Test]
         public void Snapshot_RejectsAGhostOnTheHole()
         {
@@ -153,6 +165,7 @@ namespace BoardGames.GhostPush.Tests
 
         // ---------- オンライン(ホストとゲスト) ----------
 
+        // ホストとゲストで最後まで指し、再戦もできる
         [Test]
         public void Online_HostAndGuestPlayToTheEndAndRematch()
         {
@@ -188,6 +201,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.Greater(plyBefore, 0);
         }
 
+        // ゲストは手番でないときに指せない
         [Test]
         public void Online_GuestCannotMoveOutOfTurn()
         {
@@ -209,6 +223,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(ply, host.Snapshot.Ply);
         }
 
+        // サーバー対戦のゲストは、渡された席を使う
         [Test]
         public void Online_ServerSeatConstructorUsesTheGivenSeat()
         {

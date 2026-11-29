@@ -6,6 +6,7 @@ using NUnit.Framework;
 
 namespace BoardGames.Gobblet.Tests
 {
+    // ゴースト・ゴブレットの通信とオンライン対局のテスト
     public class GobbletOnlineTests
     {
         LoopbackTransport _hostLink;
@@ -15,6 +16,7 @@ namespace BoardGames.Gobblet.Tests
         readonly GobbletRules _rules = new GobbletRules();
 
         [SetUp]
+        // ホストとゲストをつないだ 2 つの対局を用意する
         public void SetUp()
         {
             LoopbackTransport.CreatePair(out _hostLink, out _guestLink);
@@ -22,10 +24,12 @@ namespace BoardGames.Gobblet.Tests
             _guest = new OnlineMatch(_guestLink, false);
         }
 
+        // たまったメッセージを届ける
         void Pump() => _hostLink.Pump();
 
         // ---------- プロトコル ----------
 
+        // 局面を文字にして戻すと同じになる
         [Test]
         public void Snapshot_RoundTrips()
         {
@@ -41,6 +45,7 @@ namespace BoardGames.Gobblet.Tests
             AssertSameState(state, decoded);
         }
 
+        // 列がそろって終わった局面も同じに戻る
         [Test]
         public void Snapshot_RoundTripsFinishedGameWithWinningLine()
         {
@@ -57,6 +62,7 @@ namespace BoardGames.Gobblet.Tests
             CollectionAssert.AreEqual(state.WinningLine.ToArray(), decoded.WinningLine.ToArray());
         }
 
+        // 手を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -67,6 +73,7 @@ namespace BoardGames.Gobblet.Tests
             }
         }
 
+        // 形のおかしいメッセージは受け付けない
         [Test]
         public void MalformedMessages_AreRejected()
         {
@@ -86,6 +93,7 @@ namespace BoardGames.Gobblet.Tests
 
         // ---------- 対局の進行 ----------
 
+        // 始めると、両者が同じ局面を持つ
         [Test]
         public void StartNewGame_GivesBothSidesTheSameState()
         {
@@ -98,6 +106,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(1, _guest.LocalPlayer);
         }
 
+        // 先手は対局ごとにランダム
         [Test]
         public void FirstPlayer_IsRandomAcrossGames()
         {
@@ -110,6 +119,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsTrue(seen[0] && seen[1]);
         }
 
+        // 最後まで指しても、両者の局面がいつも同じ
         [Test]
         public void FullGame_BothSidesAgreeOnEveryState()
         {
@@ -128,6 +138,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsTrue(_guest.State.Result.IsOver);
         }
 
+        // 手番でないときの手は、送る前に断る
         [Test]
         public void MoveOutOfTurn_IsRefusedLocally()
         {
@@ -140,6 +151,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(0, _guest.State.Ply);
         }
 
+        // 改造されたゲストの不正な手を、ホストが断って局面を送り直す
         [Test]
         public void Host_RejectsIllegalMoveFromTamperedGuestAndResyncs()
         {
@@ -171,6 +183,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(ply, _guest.State.Ply);
         }
 
+        // ホストはゲストから届いた局面を無視する
         [Test]
         public void Host_IgnoresSnapshotFromGuest()
         {
@@ -184,6 +197,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.AreEqual(0, _host.State.Ply);
         }
 
+        // 再戦は両者が希望したときだけ始まる
         [Test]
         public void Rematch_StartsOnlyWhenBothRequest()
         {
@@ -204,6 +218,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsFalse(_host.OpponentWantsRematch);
         }
 
+        // 対局中の再戦の希望は無視する
         [Test]
         public void RematchRequest_DuringGame_IsIgnored()
         {
@@ -217,6 +232,7 @@ namespace BoardGames.Gobblet.Tests
 
         // ---------- 補助 ----------
 
+        // 両者がでたらめに指して最後まで進める
         void PlayRandomGame(Random rng)
         {
             int guard = 0;
@@ -230,6 +246,7 @@ namespace BoardGames.Gobblet.Tests
             Assert.IsTrue(_host.State.Result.IsOver);
         }
 
+        // 2 つの局面が同じか確かめる
         static void AssertSameState(GobbletState expected, GobbletState actual)
         {
             Assert.AreEqual(expected.CurrentPlayer, actual.CurrentPlayer);

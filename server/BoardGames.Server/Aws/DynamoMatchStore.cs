@@ -21,14 +21,17 @@ namespace BoardGames.Server.Aws;
 /// </summary>
 public sealed class DynamoMatchStore : IMatchStore
 {
+    // 対局などの行は 1 日、待ち行列は 1 時間で消えるようにする
     static readonly TimeSpan MatchTtl = TimeSpan.FromDays(1);
     static readonly TimeSpan QueueTtl = TimeSpan.FromHours(1);
 
+    // DynamoDB のクライアントと、3 つのテーブルの名前
     readonly IAmazonDynamoDB _db;
     readonly string _table;
     readonly string _resultsTable;
     readonly string _playersTable;
 
+    // クライアントとテーブルの名前を受け取る
     public DynamoMatchStore(IAmazonDynamoDB db, string table, string resultsTable, string playersTable)
     {
         _db = db;
@@ -39,6 +42,7 @@ public sealed class DynamoMatchStore : IMatchStore
 
     // ---------- 対局 ----------
 
+    // 対局の行を読み、MatchRecord に戻す
     public async Task<MatchRecord?> GetMatchAsync(string matchId)
     {
         var item = await GetAsync("m#" + matchId);
@@ -60,6 +64,7 @@ public sealed class DynamoMatchStore : IMatchStore
             Connections = new string?[seats], Rematch = new bool[seats], Tokens = new string?[seats],
             AwaySince = new long?[seats], Users = new string?[seats], TimeoutStrikes = new int[seats],
         };
+        // 手の一覧と、席ごとの値（接続・再戦・合言葉・ユーザー・離席・時間切れの回数）
         if (item.TryGetValue("moves", out var moves) && moves.L != null) match.Moves.AddRange(moves.L.Select(m => m.S));
         var rematch = OptionalString(item, "rm") ?? "";
         for (int seat = 0; seat < seats; seat++)
@@ -74,6 +79,7 @@ public sealed class DynamoMatchStore : IMatchStore
         return match;
     }
 
+    // MatchRecord を行にして保存する（版番号を 1 進める）
     public async Task<bool> TryPutMatchAsync(MatchRecord match)
     {
         var item = new Dictionary<string, AttributeValue>
@@ -97,6 +103,7 @@ public sealed class DynamoMatchStore : IMatchStore
             item["hs"] = N(match.HostSeat);
             item["pc"] = N(match.PlayerCount);
         }
+        // 席ごとの値は、あるものだけ書く
         for (int seat = 0; seat < match.Capacity; seat++)
         {
             if (match.Connections[seat] != null) item["c" + seat] = S(match.Connections[seat]!);
@@ -106,6 +113,7 @@ public sealed class DynamoMatchStore : IMatchStore
             if (match.TimeoutStrikes[seat] > 0) item["to" + seat] = N(match.TimeoutStrikes[seat]);
         }
 
+        // 新しい行なら「まだない」、そうでなければ「版番号が読んだときのまま」を条件に書く
         var request = new PutItemRequest { TableName = _table, Item = item };
         if (match.Version == 0)
         {
@@ -121,10 +129,12 @@ public sealed class DynamoMatchStore : IMatchStore
         return true;
     }
 
+    // 対局を消す
     public Task DeleteMatchAsync(string matchId) => DeleteAsync("m#" + matchId);
 
     // ---------- 接続 ----------
 
+    // 接続の行を読む
     public async Task<ConnectionRecord?> GetConnectionAsync(string connectionId)
     {
         var item = await GetAsync("c#" + connectionId);
@@ -133,6 +143,7 @@ public sealed class DynamoMatchStore : IMatchStore
             : new ConnectionRecord(connectionId, item["mid"].S, int.Parse(item["seat"].N, CultureInfo.InvariantCulture));
     }
 
+    // 接続の行を書く
     public Task PutConnectionAsync(ConnectionRecord connection) =>
         _db.PutItemAsync(new PutItemRequest
         {
@@ -146,10 +157,12 @@ public sealed class DynamoMatchStore : IMatchStore
             },
         });
 
+    // 接続の行を消す
     public Task DeleteConnectionAsync(string connectionId) => DeleteAsync("c#" + connectionId);
 
     // ---------- 待ち行列 ----------
 
+    // 待ち行列が空のときだけ、自分の対局を置く
     public Task<bool> TryEnqueueAsync(string game, string matchId) => TryPutIfAbsentAsync("q#" + game, matchId, QueueTtl);
 
     public async Task<string?> TryDequeueAsync(string game)
@@ -164,19 +177,24 @@ public sealed class DynamoMatchStore : IMatchStore
         return response.Attributes != null && response.Attributes.TryGetValue("mid", out var mid) ? mid.S : null;
     }
 
+    // 待ち行列の対局がこの対局なら消す
     public Task RemoveFromQueueAsync(string game, string matchId) => DeleteIfAsync("q#" + game, matchId);
 
     // ---------- ルームコード ----------
 
+    // ルームコードが空いていれば予約する
     public Task<bool> TryReserveCodeAsync(string game, string code, string matchId) =>
         TryPutIfAbsentAsync($"r#{game}#{code}", matchId, MatchTtl);
 
+    // ルームコードから対局を探す
     public async Task<string?> FindCodeAsync(string game, string code) => OptionalString(await GetAsync($"r#{game}#{code}"), "mid");
 
+    // ルームコードがこの対局のものなら消す
     public Task ReleaseCodeAsync(string game, string code, string matchId) => DeleteIfAsync($"r#{game}#{code}", matchId);
 
     // ---------- 合言葉 ----------
 
+    // 合言葉の行を書く
     public Task PutTokenAsync(string token, string matchId, int seat) =>
         _db.PutItemAsync(new PutItemRequest
         {
@@ -190,16 +208,19 @@ public sealed class DynamoMatchStore : IMatchStore
             },
         });
 
+    // 合言葉から対局と席を探す
     public async Task<(string MatchId, int Seat)?> FindTokenAsync(string token)
     {
         var item = await GetAsync("k#" + token);
         return item == null ? null : (item["mid"].S, int.Parse(item["seat"].N, CultureInfo.InvariantCulture));
     }
 
+    // 合言葉の行を消す
     public Task DeleteTokenAsync(string token) => DeleteAsync("k#" + token);
 
     // ---------- 対局結果と戦績 ----------
 
+    // 結果の行を作る
     public async Task<SaveOutcome> TrySaveResultAsync(MatchResult result, IReadOnlyList<PlayerStats> stats)
     {
         var resultItem = new Dictionary<string, AttributeValue>
@@ -213,6 +234,7 @@ public sealed class DynamoMatchStore : IMatchStore
             ["moves"] = new AttributeValue { L = result.Moves.Select(S).ToList() },
             ["seed"] = N(result.Seed),
         };
+        // 席ごとのユーザー、レート、順位を書く
         int seats = result.Users?.Count ?? 2;
         for (int seat = 0; seat < seats; seat++)
         {
@@ -231,6 +253,7 @@ public sealed class DynamoMatchStore : IMatchStore
         {
             new() { Put = new Put { TableName = _resultsTable, Item = resultItem, ConditionExpression = "attribute_not_exists(id)" } },
         };
+        // 戦績の行（新しければ「まだない」、そうでなければ「版番号が読んだときのまま」を条件に書く）
         foreach (var s in stats)
         {
             var put = new Put
@@ -288,6 +311,7 @@ public sealed class DynamoMatchStore : IMatchStore
             });
         }
 
+        // まとめて書く（どれか 1 つでも条件に合わなければ、何も書かない）
         try
         {
             await _db.TransactWriteItemsAsync(new TransactWriteItemsRequest { TransactItems = items });
@@ -304,6 +328,7 @@ public sealed class DynamoMatchStore : IMatchStore
 
     // ---------- ログイン ----------
 
+    // ログインした接続の行を書く（期限付き）
     public Task PutAuthAsync(string connectionId, string userId, TimeSpan ttl) =>
         _db.PutItemAsync(new PutItemRequest
         {
@@ -316,6 +341,7 @@ public sealed class DynamoMatchStore : IMatchStore
             },
         });
 
+    // 接続のユーザー ID を読む
     public async Task<string?> GetAuthAsync(string connectionId) => OptionalString(await GetAsync("u#" + connectionId), "uid");
 
     // 表示名と戦績（profile と g#…。結果へのつながりの行 r#… は読まない）
@@ -323,6 +349,7 @@ public sealed class DynamoMatchStore : IMatchStore
 
     // ---------- 内部 ----------
 
+    // 行を読む（必ず最新を読む）
     async Task<Dictionary<string, AttributeValue>?> GetAsync(string pk)
     {
         var response = await _db.GetItemAsync(new GetItemRequest { TableName = _table, Key = Key(pk), ConsistentRead = true });
@@ -334,6 +361,7 @@ public sealed class DynamoMatchStore : IMatchStore
         return item;
     }
 
+    // 行を消す
     Task DeleteAsync(string pk) => _db.DeleteItemAsync(new DeleteItemRequest { TableName = _table, Key = Key(pk) });
 
     /// <summary>行の mid が matchId のときだけ消す（ほかの対局のものは消さない）。</summary>
@@ -346,6 +374,7 @@ public sealed class DynamoMatchStore : IMatchStore
             ExpressionAttributeValues = new Dictionary<string, AttributeValue> { [":m"] = S(matchId) },
         }));
 
+    // まだない行のときだけ書く
     Task<bool> TryPutIfAbsentAsync(string pk, string matchId, TimeSpan ttl) =>
         TryAsync(() => _db.PutItemAsync(new PutItemRequest
         {
@@ -368,6 +397,7 @@ public sealed class DynamoMatchStore : IMatchStore
         }
     }
 
+    // キーと値を作る近道
     static Dictionary<string, AttributeValue> Key(string pk) => new() { ["pk"] = S(pk) };
     static AttributeValue S(string value) => new() { S = value };
     static AttributeValue N(long value) => new() { N = value.ToString(CultureInfo.InvariantCulture) };

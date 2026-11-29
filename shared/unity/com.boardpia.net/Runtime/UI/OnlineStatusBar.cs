@@ -16,24 +16,29 @@ namespace BoardGames.Net
     /// </summary>
     public sealed class OnlineStatusBar : MonoBehaviour
     {
+        // 画面の基準の大きさと、帯・残り時間の位置と大きさ
         static readonly Vector2 ReferenceResolution = new Vector2(1080f, 1920f);
         static readonly Vector2 BarPosition = new Vector2(0f, 700f);
         static readonly Vector2 BarSize = new Vector2(1000f, 150f);
         static readonly Vector2 TimerPosition = new Vector2(405f, 820f);
         static readonly Vector2 TimerSize = new Vector2(230f, 66f);
+        // 残りがこの秒数になったら急ぎの色にする
         const int WarnSeconds = 10;
+        // 色（下地・注意・お知らせ・急ぎ・ボタン）
         static readonly Color Panel = new Color(0.03f, 0.01f, 0.10f, 0.94f);
         static readonly Color Warning = new Color(1f, 0.82f, 0.25f);
         static readonly Color Info = new Color(0.35f, 0.95f, 1f);
         static readonly Color Urgent = new Color(1f, 0.25f, 0.65f);
         static readonly Color ButtonColor = new Color(1f, 0.25f, 0.65f);
 
+        // お知らせの帯の部品
         GameObject _bar;
         Image _frame;
         Text _text;
         GameObject _button;
         Text _buttonLabel;
         Action _onButton;
+        // 数え下ろしの文と終わる時刻、0 秒になったあとに出す文とボタン
         string _countdownText;
         float _countdownEndsAt = -1f;
         string _afterCountdownText;
@@ -43,9 +48,11 @@ namespace BoardGames.Net
         bool _showingTimeoutPrompt;
         /// <summary>しばらくして自動で消すお知らせの、消す時刻(無ければ -1)。</summary>
         float _autoHideAt = -1f;
+        // 対局の始まりと、レートが動いたときのお知らせを出しておく秒数
         const float MatchStartSeconds = 4f;
         const float RatedSeconds = 6f;
 
+        // 手番の残り時間の部品と、終わる時刻
         GameObject _timer;
         Image _timerFrame;
         Text _timerText;
@@ -53,6 +60,7 @@ namespace BoardGames.Net
         float _timerEndsAt = -1f;
         Action _onOpponentTimedOut;
 
+        // 帯を作って、最初は隠しておく
         public static OnlineStatusBar Create(Transform parent)
         {
             var go = new GameObject("OnlineStatusBar", typeof(RectTransform));
@@ -125,6 +133,7 @@ namespace BoardGames.Net
             UpdateCountdown();
         }
 
+        // 帯を隠す
         public void Hide()
         {
             _autoHideAt = -1f;
@@ -149,6 +158,7 @@ namespace BoardGames.Net
             UpdateTimer();
         }
 
+        // 手番の残り時間を隠す
         public void HideTurn()
         {
             _timerEndsAt = -1f;
@@ -157,6 +167,7 @@ namespace BoardGames.Net
             if (_showingTimeoutPrompt) Hide();
         }
 
+        // 毎フレーム: 数え下ろし・残り時間・自動で消すお知らせを進める
         void Update()
         {
             if (_countdownEndsAt >= 0f) UpdateCountdown();
@@ -164,6 +175,7 @@ namespace BoardGames.Net
             if (_autoHideAt >= 0f && Time.unscaledTime >= _autoHideAt) Hide();
         }
 
+        // 手番の残り時間を、秒の表示と色で更新する
         void UpdateTimer()
         {
             float leftExact = _timerEndsAt - Time.unscaledTime;
@@ -179,6 +191,7 @@ namespace BoardGames.Net
                 _timerFrame.color = color;
                 return;
             }
+            // 0 秒になった: 「時間切れ」と出し、相手の手番なら申請ボタンを出してもらう
             _timerEndsAt = -1f;
             _timerText.text = "時間切れ";
             _timerText.color = Urgent;
@@ -194,6 +207,7 @@ namespace BoardGames.Net
 
         // ---------- 内部 ----------
 
+        // 待ち時間の数え下ろしを進め、0 秒になったら次の文とボタンに切り替える
         void UpdateCountdown()
         {
             int left = Mathf.CeilToInt(_countdownEndsAt - Time.unscaledTime);
@@ -210,12 +224,14 @@ namespace BoardGames.Net
             SetButton(label, action);
         }
 
+        // 数え下ろしをやめる
         void StopCountdown()
         {
             _countdownEndsAt = -1f;
             _afterCountdownAction = null;
         }
 
+        // 帯の文と色を変える（枠も同じ色）
         void SetText(string text, Color color)
         {
             _text.text = text;
@@ -223,6 +239,7 @@ namespace BoardGames.Net
             _frame.color = color;
         }
 
+        // ボタンを出す・消す（ボタンがあるときは、文を左に寄せる）
         void SetButton(string label, Action onClick)
         {
             _onButton = onClick;
@@ -233,6 +250,7 @@ namespace BoardGames.Net
             textRect.anchoredPosition = new Vector2(label != null ? -160f : 0f, 0f);
         }
 
+        // 自分のキャンバスを作り、帯と残り時間の部品を並べる
         void Build()
         {
             var canvas = gameObject.AddComponent<Canvas>();
@@ -244,6 +262,7 @@ namespace BoardGames.Net
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             gameObject.AddComponent<GraphicRaycaster>();
 
+            // 日本語のフォント（なければ Unity の標準のもの）
             var font = Resources.Load<Font>("Fonts/DotGothic16");
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
 
@@ -253,6 +272,7 @@ namespace BoardGames.Net
             AddImage(_bar.transform, "Fill", BarSize, Panel);
             _text = AddText(_bar.transform, "Text", font, 36, BarSize - new Vector2(40f, 0f));
 
+            // 申請ボタン
             _button = NewRect("ClaimButton", _bar.transform, new Vector2(280f, 100f), new Vector2(BarSize.x / 2f - 170f, 0f));
             var buttonImage = AddImage(_button.transform, "Fill", new Vector2(280f, 100f), ButtonColor);
             var button = _button.AddComponent<Button>();
@@ -269,6 +289,7 @@ namespace BoardGames.Net
             _timerText = AddText(_timer.transform, "Text", font, 34, TimerSize);
         }
 
+        // 大きさと位置を決めた空の部品を作る
         static GameObject NewRect(string name, Transform parent, Vector2 size, Vector2 position)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -279,6 +300,7 @@ namespace BoardGames.Net
             return go;
         }
 
+        // 色の付いた四角を作る
         static Image AddImage(Transform parent, string name, Vector2 size, Color color)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -289,6 +311,7 @@ namespace BoardGames.Net
             return image;
         }
 
+        // 真ん中ぞろえの文字を作る（押せない）
         static Text AddText(Transform parent, string name, Font font, int size, Vector2 box)
         {
             var go = new GameObject(name, typeof(RectTransform));

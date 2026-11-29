@@ -14,6 +14,7 @@ namespace BoardGames.CenturyGhost
         /// <summary>最新の局面。対局開始前は null。</summary>
         MatchSnapshot Snapshot { get; }
 
+        // 局面が変わったとき（自分の手・相手の手・新しい対局）
         event Action<MatchSnapshot> SnapshotChanged;
 
         /// <summary>自分の手を指す。手番でない・非合法の手は無視される。</summary>

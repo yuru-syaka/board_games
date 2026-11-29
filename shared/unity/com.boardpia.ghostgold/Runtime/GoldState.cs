@@ -4,6 +4,7 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostGold
 {
+    // 対局の段階
     public enum GoldPhase
     {
         /// <summary>探検中の人が「進む・帰る」を決める。</summary>
@@ -45,11 +46,13 @@ namespace BoardGames.GhostGold
         /// <summary>今の決定をもう決めたか(全員に見える)。</summary>
         public bool Decided;
 
+        // 秘宝の値打ちの合計
         public int RelicValue => Relics.Sum(GoldCards.RelicValue);
 
         /// <summary>点数 = 金庫の金貨 + 秘宝の値打ち。</summary>
         public int Score => Safe + RelicValue;
 
+        // 写しを作る
         public GoldPlayer Clone()
         {
             var p = new GoldPlayer
@@ -66,6 +69,7 @@ namespace BoardGames.GhostGold
     /// </summary>
     public sealed class GoldState
     {
+        // 人数と、それぞれの持ち物
         public readonly int PlayerCount;
         public readonly GoldPlayer[] Players;
 
@@ -86,14 +90,17 @@ namespace BoardGames.GhostGold
         /// <summary>秘宝(1..5 夜目)のありか。RelicStatus[n - 1]。</summary>
         public readonly RelicStatus[] Relics = new RelicStatus[GoldLogic.RelicCount];
 
+        // 手数と結果
         public int Ply;
         public GameResult Result = GameResult.Ongoing;
         /// <summary>シャッフルの種(夜ごとの山札はこの種と夜の番号から作る)。</summary>
         public int Seed;
 
+        // 画面に見せる出来事と、次の通し番号
         public readonly List<GoldEvent> Events = new List<GoldEvent>();
         public int NextSeq;
 
+        // 人数分の持ち物を用意する
         public GoldState(int playerCount)
         {
             PlayerCount = playerCount;
@@ -101,13 +108,16 @@ namespace BoardGames.GhostGold
             for (int i = 0; i < playerCount; i++) Players[i] = new GoldPlayer();
         }
 
+        // 手番の人の持ち物
         public GoldPlayer Current => CurrentPlayer >= 0 ? Players[CurrentPlayer] : null;
 
+        // まだ館の中にいる人の数
         public int ExploringCount => Players.Count(p => p.Exploring);
 
         /// <summary>この夜の通路にある、kind の怪異の枚数。</summary>
         public int HazardOnPath(int kind) => Path.Count(c => GoldCards.HazardOf(c) == kind);
 
+        // 写しを作る（出来事の一覧も写す）
         public GoldState Clone()
         {
             var s = new GoldState(PlayerCount)
@@ -124,6 +134,7 @@ namespace BoardGames.GhostGold
             return s;
         }
 
+        // 出来事を足す（通し番号を振る）
         public void AddEvent(EventKind kind, int player = -1, int card = -1, int amount = 0, int amount2 = 0) =>
             Events.Add(new GoldEvent(NextSeq++, kind, player, card, amount, amount2));
     }

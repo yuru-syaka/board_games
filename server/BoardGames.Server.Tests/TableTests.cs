@@ -20,6 +20,7 @@ public class TableTests
     DateTimeOffset _now = new(2026, 10, 25, 12, 0, 0, TimeSpan.Zero);
 
     [SetUp]
+    // 毎回、メモリの保存先・送信先・サーバーを作り直す
     public void SetUp()
     {
         _store = new InMemoryStore();
@@ -27,6 +28,7 @@ public class TableTests
         _server = new GameServer(_store, _push, GameRegistry.Default(), new Random(99), () => _now, verifier: new FakeVerifier());
     }
 
+    // テスト用のブラウザを 1 つつなぐ（user を渡すとログイン済み）
     FakeClient Client(string id, string? user = null)
     {
         var c = new FakeClient(_server, _push, id);
@@ -34,12 +36,16 @@ public class TableTests
         return c;
     }
 
+    // 最後に知らされた自分の席
     static int SeatOf(FakeClient c) => c.Lobby.Last(l => l.Kind == LobbyMessageKind.Joined || l.Kind == LobbyMessageKind.Resumed).Seat;
 
+    // 最後に届いた部屋の様子
     static LobbyMessage LastTable(FakeClient c) => c.Lobby.Last(l => l.Kind == LobbyMessageKind.Table);
 
+    // 最後に届いた局面のメッセージ
     static string LastSnapshot(FakeClient c) => c.Received.Last(m => m.StartsWith("S|", StringComparison.Ordinal));
 
+    // そのエラーが届いたか
     static bool GotError(FakeClient c, string code) => c.Lobby.Any(l => l.Kind == LobbyMessageKind.Error && l.ErrorCode == code);
 
     /// <summary>n 人がランダムマッチで同じ部屋に入る（先頭がホスト）。</summary>
@@ -76,6 +82,7 @@ public class TableTests
         return matches;
     }
 
+    // 合法手からでたらめに 1 つ選ぶ（値を付ける手は少なめに）
     static TrendMove Pick(MatchSnapshot s, Random rng)
     {
         var moves = s.View.GetLegalMoves();
@@ -99,6 +106,7 @@ public class TableTests
 
     // ---------- 部屋に入る・始める ----------
 
+    // ランダムマッチで人が集まり、部屋の様子が届き、ホストが始める
     [Test]
     public void QuickMatch_GathersPlayers_ShowsTheTable_AndTheHostStarts()
     {
@@ -121,6 +129,7 @@ public class TableTests
         Assert.AreEqual(TrendPlayerView.HiddenMoney, m[p[0]].Snapshot.View.Money[1], "相手の所持金は届かない");
     }
 
+    // 2 人では始められない（ゴースト・トレンドは 3 人から）
     [Test]
     public void TwoPlayers_CannotStart()
     {
@@ -131,6 +140,7 @@ public class TableTests
         Assert.IsFalse(p[0].Received.Any(r => r.StartsWith("S|", StringComparison.Ordinal)));
     }
 
+    // 5 人そろうと自動で始まり、6 人目は新しい部屋になる
     [Test]
     public void FivePlayers_StartAutomatically_AndTheSixthGetsANewRoom()
     {
@@ -143,6 +153,7 @@ public class TableTests
         Assert.AreEqual(1, LastTable(sixth).Count);
     }
 
+    // ルームコードで 5 人まで入れ、そのあとは満員
     [Test]
     public void RoomCode_JoinsUpToFive_ThenIsFull()
     {
@@ -158,6 +169,7 @@ public class TableTests
         Assert.IsTrue(GotError(late, LobbyErrors.RoomNotFound) || GotError(late, LobbyErrors.RoomFull));
     }
 
+    // ホストが抜けると次の人がホストになり、始めるときに席が詰め直される
     [Test]
     public void HostLeavesTheWaitingRoom_TheNextPlayerBecomesHost_AndSeatsAreRenumberedAtStart()
     {
@@ -181,6 +193,7 @@ public class TableTests
 
     // ---------- 対局 ----------
 
+    // 最後まで遊ぶとお金で順位が付き、全員のレートが動く
     [TestCase(3)]
     [TestCase(4)]
     [TestCase(5)]
@@ -213,6 +226,7 @@ public class TableTests
         }
     }
 
+    // ルームコードの対局は勝敗を数えるが、レートは動かさない
     [Test]
     public void RoomCodeGame_KeepsTheCountsButDoesNotMoveRatings()
     {
@@ -231,6 +245,7 @@ public class TableTests
         Assert.AreEqual(0, _store.Stats("u0", Game)!.RatedGames);
     }
 
+    // ゲストと、同じアカウントの重複は数えない
     [Test]
     public void GuestsAndADuplicateAccount_AreNotCounted()
     {
@@ -242,6 +257,7 @@ public class TableTests
     }
 
     [Test]
+    // 途中で抜けると CPU が席を代わり、抜けた人は最下位
     public void LeavingMidGame_HandsTheSeatToTheCpu_AndTheLeaverIsLast()
     {
         var p = StartedTable(3, "a", "b", "c");
@@ -260,6 +276,7 @@ public class TableTests
         Assert.IsTrue(result.Moves.Contains("2:@cpu"), "代わった時点が手の一覧に残る");
     }
 
+    // 全員抜けると CPU だけで最後まで進み、部屋を閉じる
     [Test]
     public void EveryoneLeaving_FinishesTheGameWithCpus_AndClosesTheRoom()
     {
@@ -270,6 +287,7 @@ public class TableTests
         Assert.AreEqual(0, _store.TokenCount);
     }
 
+    // 切れたら待ち、待ち時間を過ぎた申請で CPU が席を代わる
     [Test]
     public void Disconnect_WaitsThenClaimHandsTheSeatToTheCpu()
     {
@@ -292,6 +310,7 @@ public class TableTests
         Assert.AreEqual(2, _store.Results.Single().Ranks![1]);
     }
 
+    // 切れても戻れば同じ席
     [Test]
     public void Disconnect_ThenResume_ReturnsToTheSameSeat()
     {
@@ -306,6 +325,7 @@ public class TableTests
         Assert.IsTrue(p[0].Lobby.Any(l => l.Kind == LobbyMessageKind.OpponentBack));
     }
 
+    // 時間切れの人の手は自動で進み、3 回目で CPU が代わる
     [Test]
     public void Timeout_AutoMovesForTheSlowPlayer_AndTheThirdTimeTheCpuTakesOver()
     {
@@ -344,6 +364,7 @@ public class TableTests
 
     // ---------- 再戦 ----------
 
+    // 全員が希望すると、同じ顔ぶれで再戦が始まる
     [Test]
     public void Rematch_WhenEveryoneAsks_StartsANewGameWithTheSamePlayers()
     {
@@ -357,6 +378,7 @@ public class TableTests
         Assert.IsTrue(p.All(c => c.Lobby.Count(l => l.Kind == LobbyMessageKind.Joined) >= 3), "席を知らせ直す");
     }
 
+    // 残った人が少なすぎれば、そう知らせる
     [Test]
     public void Rematch_WithTooFewPlayersLeft_SaysSo()
     {
@@ -371,6 +393,7 @@ public class TableTests
 
     // ---------- 2 人用には影響しない ----------
 
+    // 2 人用のゲームは今までどおりすぐ組む
     [Test]
     public void TwoSeatGames_StillPairAtOnce()
     {

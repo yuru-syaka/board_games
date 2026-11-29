@@ -10,8 +10,11 @@ namespace BoardGames.Net
     /// </summary>
     public interface ISessionStore
     {
+        // 読む（なければ null）
         string Load(string key);
+        // 書く
         void Save(string key, string value);
+        // 消す
         void Delete(string key);
     }
 
@@ -22,6 +25,7 @@ namespace BoardGames.Net
     public sealed class BrowserSessionStore : ISessionStore
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
+        // ブラウザ版: ページの sessionStorage を読み書きする
         [DllImport("__Internal")] static extern string BoardPiaSession_Get(string key);
         [DllImport("__Internal")] static extern void BoardPiaSession_Set(string key, string value);
         [DllImport("__Internal")] static extern void BoardPiaSession_Remove(string key);
@@ -30,6 +34,7 @@ namespace BoardGames.Net
         public void Save(string key, string value) => BoardPiaSession_Set(key, value);
         public void Delete(string key) => BoardPiaSession_Remove(key);
 #else
+        // エディター版: 静的な辞書に覚える
         static readonly Dictionary<string, string> Memory = new Dictionary<string, string>();
 
         public string Load(string key) => Memory.TryGetValue(key, out var value) ? value : null;

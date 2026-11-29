@@ -4,10 +4,12 @@ using static BoardGames.BattleLine.Tests.TestBoard;
 
 namespace BoardGames.BattleLine.Tests
 {
+    // 戦術カードのテスト
     public class TacticsTests
     {
         readonly BattleLineRules _rules = new BattleLineRules();
 
+        // リーダーは隊列に入る
         [Test]
         public void Leader_PlayedIntoFormation()
         {
@@ -19,6 +21,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(1, s.TacticsPlayed(0));
         }
 
+        // 霧のフラッグは合計で決まる
         [Test]
         public void Fog_DecidesBySum()
         {
@@ -31,6 +34,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(0, s.Flags[0].Claimer, "霧: 20 > 6");
         }
 
+        // 霧はフラッグに置く
         [Test]
         public void Fog_PlacedOnFlag()
         {
@@ -42,6 +46,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(0, s.Flags[6].EnvironmentOwner(0));
         }
 
+        // 泥沼のフラッグは 4 枚必要
         [Test]
         public void Mud_RequiresFourCards()
         {
@@ -56,6 +61,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(4, s.Flags[0].CardsOf(0).Count);
         }
 
+        // 泥沼を置くと完成がやり直しになる
         [Test]
         public void Mud_PlayedResetsCompletion()
         {
@@ -67,6 +73,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(-1, s.Flags[0].Claimer);
         }
 
+        // 偵察は 3 枚引いて 2 枚戻す
         [Test]
         public void Scout_DrawThreeReturnTwo()
         {
@@ -96,6 +103,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(70, CountAll(s));
         }
 
+        // 山札が空なら偵察は使えない
         [Test]
         public void Scout_NotAllowedWithEmptyDecks()
         {
@@ -106,6 +114,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.IsFalse(_rules.GetLegalMoves(s).Any(m => m.Kind == MoveKind.Scout));
         }
 
+        // 再配置は自分のカードを移す
         [Test]
         public void Redeploy_MovesOwnCard()
         {
@@ -118,6 +127,7 @@ namespace BoardGames.BattleLine.Tests
             CollectionAssert.Contains(s.Discard, Card.Redeploy);
         }
 
+        // 再配置でカードを捨てることもできる
         [Test]
         public void Redeploy_CanDiscard()
         {
@@ -128,6 +138,7 @@ namespace BoardGames.BattleLine.Tests
             CollectionAssert.Contains(s.Discard, T(R, 5));
         }
 
+        // 再配置は未確保のフラッグにある自分のカードだけ
         [Test]
         public void Redeploy_OnlyOwnCardsOnUnclaimedFlags()
         {
@@ -141,6 +152,7 @@ namespace BoardGames.BattleLine.Tests
             CollectionAssert.AreEquivalent(new[] { T(R, 5) }, targets);
         }
 
+        // 脱走は相手のカードを捨てる
         [Test]
         public void Deserter_DiscardsOpponentCard()
         {
@@ -153,6 +165,7 @@ namespace BoardGames.BattleLine.Tests
             CollectionAssert.Contains(s.Discard, Card.Deserter);
         }
 
+        // 脱走で泥沼を取り除くと、4 枚目のカードを捨てる
         [Test]
         public void Deserter_RemovingMudTrimsFourthCard()
         {
@@ -168,6 +181,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(70, CountAll(s));
         }
 
+        // 裏切りは部隊カードだけを奪う
         [Test]
         public void Traitor_StealsTroopOnly()
         {
@@ -182,6 +196,7 @@ namespace BoardGames.BattleLine.Tests
             CollectionAssert.DoesNotContain(s.Flags[2].CardsOf(1), T(B, 9));
         }
 
+        // 確保済みのフラッグは対象にできない
         [Test]
         public void ClaimedFlag_IsNotTargetable()
         {
@@ -192,6 +207,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.IsFalse(_rules.GetLegalMoves(s).Any(m => m.Kind == MoveKind.Deserter || m.Kind == MoveKind.Traitor));
         }
 
+        // 偵察で戻したカードは相手に見えない
         [Test]
         public void ScoutReturn_IsHiddenFromOpponent()
         {

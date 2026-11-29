@@ -10,11 +10,13 @@ namespace BoardGames.CenturyGhost
     /// </summary>
     public static class CenturyLogic
     {
+        // 魂の上限 10 個、市場 6 枚、おばけの列 5 枚、4 体呼んだら最後のラウンド、手数の上限
         public const int MaxSpirits = 10;
         public const int MarketSize = 6;
         public const int GhostRowSize = 5;
         public const int GhostsToEnd = 4;
         public const int MaxPlies = 200;
+        // 金貨 3 点・銀貨 1 点、最初は 4 枚ずつ
         public const int GoldValue = 3;
         public const int SilverValue = 1;
         public const int InitialGold = 4;
@@ -22,9 +24,11 @@ namespace BoardGames.CenturyGhost
 
         // ---------- 合法手 ----------
 
+        // 手番の人の合法手（術を使う・覚える・おばけを呼ぶ・休む）
         public static List<CenturyMove> GenerateMoves(PlayerData p, Table t)
         {
             var moves = new List<CenturyMove>();
+            // 手札の術カードごとに、使い方をすべて並べる
             foreach (int id in p.Hand)
             {
                 var card = CardCatalog.Action(id);
@@ -43,10 +47,13 @@ namespace BoardGames.CenturyGhost
                         break;
                 }
             }
+            // 市場の i 番目は、左の i 枚に 1 個ずつ魂を置けば覚えられる
             for (int i = 0; i < t.Market.Count; i++)
                 if (p.Spirits.Total >= i) moves.Add(CenturyMove.Acquire(i));
+            // 払えるおばけは呼べる
             for (int i = 0; i < t.GhostRow.Count; i++)
                 if (p.Spirits.Contains(CardCatalog.Ghost(t.GhostRow[i]).Cost)) moves.Add(CenturyMove.Claim(i));
+            // 使った術があれば休める
             if (p.Played.Count > 0) moves.Add(CenturyMove.Rest());
             return moves;
         }
@@ -55,6 +62,7 @@ namespace BoardGames.CenturyGhost
         public static List<int[]> UpgradeSequences(Spirits s, int n)
         {
             var result = new List<int[]>();
+            // 1 回ずつ強化を重ね、まだ出てこなかった魂の組になる並びだけを集める
             var seen = new HashSet<Spirits> { s };
             var frontier = new List<(Spirits, int[])> { (s, new int[0]) };
             for (int step = 0; step < n; step++)
@@ -77,6 +85,7 @@ namespace BoardGames.CenturyGhost
             return result;
         }
 
+        // 手番の人にとって、その手が合法か（手の種類ごとに中身を確かめる）
         public static bool IsLegal(PlayerData p, Table t, CenturyMove m)
         {
             if (m == null) return false;
@@ -108,6 +117,7 @@ namespace BoardGames.CenturyGhost
             }
         }
 
+        // 強化の並びのとおりに魂を上げられるか（一番上のランクはもう上がらない）
         public static bool TryUpgrade(Spirits s, IReadOnlyList<int> ranks, out Spirits result)
         {
             result = s;
@@ -135,6 +145,7 @@ namespace BoardGames.CenturyGhost
         /// </summary>
         public static (PlayerData player, Table table) Resolve(PlayerData p, Table t, CenturyMove m)
         {
+            // プレイヤーと場の写し
             var spirits = p.Spirits;
             var hand = p.Hand.ToList();
             var played = p.Played.ToList();
@@ -147,6 +158,7 @@ namespace BoardGames.CenturyGhost
 
             switch (m.Kind)
             {
+                // 術を使う: 召集はもらい、交換は払ってもらい、強化は魂を上げる
                 case MoveKind.Play:
                 {
                     var card = CardCatalog.Action(m.Target);
@@ -160,6 +172,7 @@ namespace BoardGames.CenturyGhost
                         throw new ArgumentException("Invalid upgrade " + m);
                     break;
                 }
+                // 覚える: 左のカードに低いランクの魂を 1 個ずつ置き、そのカードの上の魂ももらう
                 case MoveKind.Acquire:
                 {
                     int i = m.Target;
@@ -172,6 +185,7 @@ namespace BoardGames.CenturyGhost
                     marketSpirits.RemoveAt(i);
                     break;
                 }
+                // 呼ぶ: 魂を払っておばけをもらい、位置によってコインももらう
                 case MoveKind.Claim:
                 {
                     int i = m.Target;
@@ -183,12 +197,14 @@ namespace BoardGames.CenturyGhost
                     ghostRow.RemoveAt(i);
                     break;
                 }
+                // 休む: 使った術を手札に戻す
                 case MoveKind.Rest:
                     hand.AddRange(played);
                     played.Clear();
                     break;
             }
 
+            // 魂が上限を超えた分を捨てる
             spirits = Overflow(spirits, out _);
             return (new PlayerData(spirits, hand, played, ghosts, gold, silver),
                 new Table(market, marketSpirits, ghostRow, goldLeft, silverLeft));

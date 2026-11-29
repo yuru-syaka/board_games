@@ -11,6 +11,7 @@ namespace BoardGames.BattleLine
     /// </summary>
     public sealed class BattleLineCpu : ICpuPlayer<BattleLinePlayerView, BattleLineMove>
     {
+        // 点数の目安: 確保したフラッグ、未確保のフラッグの見込み、足りない枚数の減点、手札の値打ち、戦術を使う損
         const double ClaimValue = 40;
         const double OpenValue = 30;
         const double MissingPenalty = 9;
@@ -20,8 +21,10 @@ namespace BoardGames.BattleLine
         const double MoraleCost = 3;
         const double EnvironmentCost = 4;
 
+        // 役ごとの点（バラ・連番・同色・同数字・同色連番）
         static readonly int[] TypeValue = { 0, 20, 30, 45, 60 };
 
+        // 乱数とルール
         readonly Random _rng;
         readonly BattleLineRules _rules = new BattleLineRules();
 
@@ -32,10 +35,12 @@ namespace BoardGames.BattleLine
 
         public BattleLineMove ChooseMove(BattleLinePlayerView view)
         {
+            // 行動が 1 つならそれを選ぶ
             var moves = view.GetLegalMoves();
             if (moves.Count == 0) throw new InvalidOperationException("No legal moves");
             if (moves.Count == 1) return moves[0];
 
+            // 段階ごとに選び方を変える
             switch (view.Phase)
             {
                 case TurnPhase.Draw:
@@ -52,6 +57,7 @@ namespace BoardGames.BattleLine
 
         BattleLineMove ChooseDraw(BattleLinePlayerView view, List<BattleLineMove> moves)
         {
+            // 手札に戦術がなく、戦術を使えるときだけ、ときどき戦術の山札から引く
             int me = view.Viewer;
             int tacticsInHand = 0;
             foreach (int c in view.Hand)
@@ -68,6 +74,7 @@ namespace BoardGames.BattleLine
 
         BattleLineMove ChooseReturn(BattleLinePlayerView view)
         {
+            // 手札で一番価値の低いカードを山札に戻す
             int me = view.Viewer;
             bool canUseTactics = view.TacticsPlayed(me) <= view.TacticsPlayed(1 - me);
             int worst = view.Hand[0];
@@ -108,6 +115,7 @@ namespace BoardGames.BattleLine
 
         BattleLineMove ChoosePlay(BattleLinePlayerView view, List<BattleLineMove> moves)
         {
+            // 見えないカードを割り振った局面で、各行動を 1 つずつ試して点を付ける
             int me = view.Viewer;
             var state = Determinize(view);
             var baseline = new double[BattleLineState.FlagCount];
@@ -130,6 +138,7 @@ namespace BoardGames.BattleLine
             return best;
         }
 
+        // 戦術カードを使う損（偵察は手札が弱いときは得）
         static double Cost(BattleLineMove m, BattleLinePlayerView view)
         {
             if (m.Kind == MoveKind.Pass || !Card.IsTactic(m.Card)) return 0;
@@ -153,6 +162,7 @@ namespace BoardGames.BattleLine
 
         double Evaluate(BattleLineState s, int me, BattleLineMove move, double[] baseline)
         {
+            // 決着していれば勝ち・負けの点
             if (s.Result.IsOver)
             {
                 if (s.Result.Status == GameStatus.Draw) return 0;
@@ -161,6 +171,7 @@ namespace BoardGames.BattleLine
 
             var ctx = new EvalContext(s, me);
             double score = 0;
+            // フラッグごとに、確保していれば加点・減点、未確保なら見込みの点
             foreach (var f in s.Flags)
             {
                 if (f.Claimer == me) score += ClaimValue;
@@ -185,6 +196,7 @@ namespace BoardGames.BattleLine
             int myClaims = s.ClaimedCount(me), oppClaims = s.ClaimedCount(opp);
             score += (myClaims * myClaims - oppClaims * oppClaims) * 2;
 
+            // 手札の値打ち
             foreach (int c in s.HandOf(me))
                 score += Card.IsTroop(c) ? Card.ValueOf(c) * HandTroopValue : HandTacticValue;
             return score;
@@ -193,6 +205,7 @@ namespace BoardGames.BattleLine
         /// <summary>評価の途中で使う、局面ごとのカードの見込み。</summary>
         sealed class EvalContext
         {
+            // 自分、自分が手に入れられそうな部隊カード、手札だけ、相手が持っていそうな部隊カード
             readonly int _me;
             readonly bool[] _possibleForMe;
             readonly bool[] _handOnly;
@@ -220,6 +233,7 @@ namespace BoardGames.BattleLine
             {
                 if (f.IsClaimed) return 0;
                 int opp = 1 - _me;
+                // 両者とも完成していれば、勝ち負けがもう決まっている
                 if (f.IsComplete(_me) && f.IsComplete(opp))
                 {
                     var a = f.Rank(_me);
@@ -227,12 +241,14 @@ namespace BoardGames.BattleLine
                     bool win = a.Score != b.Score ? a.Score > b.Score : f.CompletedSeq(_me) < f.CompletedSeq(opp);
                     return win ? OpenValue : -OpenValue;
                 }
+                // 両者の見込みの強さの差を、0〜1 の勝ちやすさにする
                 double mine = Strength(f, _me, true);
                 double theirs = Strength(f, opp, false);
                 double p = 1.0 / (1.0 + Math.Exp(-(mine - theirs) / 8.0));
                 return (p - 0.5) * 2 * OpenValue;
             }
 
+            // 隊列の見込みの強さ（足りない枚数は、手に入りそうなカードで補えたときの強さから減点）
             double Strength(Flag f, int player, bool isMe)
             {
                 var cards = f.CardsOf(player);
@@ -247,6 +263,7 @@ namespace BoardGames.BattleLine
                 return best;
             }
 
+            // 役と合計を点にする（霧なら合計だけ）
             static double Value(FormationRank r) => r.Fog ? r.Sum : TypeValue[(int)r.Type] + r.Sum;
         }
 
@@ -254,6 +271,7 @@ namespace BoardGames.BattleLine
         BattleLineState Determinize(BattleLinePlayerView view)
         {
             int me = view.Viewer, opp = 1 - me;
+            // フラッグは見えているとおりに写す
             var s = new BattleLineState();
             for (int i = 0; i < view.Flags.Count; i++)
             {
@@ -267,6 +285,7 @@ namespace BoardGames.BattleLine
                 for (int e = 0; e < src.Environment.Count; e++) dst.AddEnvironment(src.Environment[e], src.EnvironmentOwner(e));
                 if (src.IsClaimed) dst.SetClaimer(src.Claimer);
             }
+            // 自分の手札、捨て札、使った戦術の数
             s.Hand(me).AddRange(view.Hand);
             s.DiscardPile.AddRange(view.Discard);
             for (int p = 0; p < BattleLineState.Players; p++)
@@ -275,6 +294,7 @@ namespace BoardGames.BattleLine
                 s.SetLeaderPlayed(p, view.LeaderPlayed(p));
             }
 
+            // 見えているカードに印を付け、残りを部隊・戦術に分けて、相手の手札と山札に配る
             var seen = new bool[Card.Total];
             foreach (var f in view.Flags)
             {
@@ -299,6 +319,7 @@ namespace BoardGames.BattleLine
             Deal(troops, s.Deck(DeckKind.Troop), view.TroopDeckCount);
             Deal(tactics, s.Deck(DeckKind.Tactics), view.TacticsDeckCount);
 
+            // 手番の情報を写す
             s.CurrentPlayer = view.CurrentPlayer;
             s.Phase = view.Phase;
             s.PendingCount = view.PendingCount;
@@ -313,6 +334,7 @@ namespace BoardGames.BattleLine
             return s;
         }
 
+        // from の末尾から count 枚を to へ移す
         static void Deal(List<int> from, List<int> to, int count)
         {
             for (int i = 0; i < count && from.Count > 0; i++)
@@ -322,6 +344,7 @@ namespace BoardGames.BattleLine
             }
         }
 
+        // ばらばらに並べ替える
         void Shuffle(List<int> list)
         {
             for (int i = list.Count - 1; i > 0; i--)

@@ -1,5 +1,6 @@
 namespace BoardGames.GhostGold
 {
+    // 出来事の種類
     public enum EventKind
     {
         /// <summary>夜が始まった(Amount = 何夜目 1..5、Amount2 = 山札の枚数)。</summary>
@@ -46,6 +47,7 @@ namespace BoardGames.GhostGold
     /// <summary>画面に見せる出来事。このゲームの出来事はすべて全員に見える(決めた中身は Chose まで出さない)。</summary>
     public readonly struct GoldEvent
     {
+        // 通し番号、種類、だれの、どのカード、数（2 つ）
         public readonly int Seq;
         public readonly EventKind Kind;
         public readonly int Player;
@@ -53,6 +55,7 @@ namespace BoardGames.GhostGold
         public readonly int Amount;
         public readonly int Amount2;
 
+        // 値を覚える
         public GoldEvent(int seq, EventKind kind, int player = -1, int card = -1, int amount = 0, int amount2 = 0)
         {
             Seq = seq;
@@ -63,6 +66,7 @@ namespace BoardGames.GhostGold
             Amount2 = amount2;
         }
 
+        // ログやテストで読みやすい文字にする
         public override string ToString() => $"#{Seq} {Kind} p{Player} c{Card} a{Amount}/{Amount2}";
     }
 }

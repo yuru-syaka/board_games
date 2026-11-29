@@ -21,12 +21,15 @@ namespace BoardGames.GhostSecret.Tests
         }
     }
 
+    // ゴースト・シークレットのルールのテスト
     public class SecretRulesTests
     {
         readonly SecretRules _rules = new SecretRules();
 
+        // その種類の最後の出来事
         static SecretEvent Last(SecretState s, EventKind kind) => s.Events.Last(e => e.Kind == kind);
 
+        // カードは 18 枚、9 種類
         [Test]
         public void Cards_Are18CardsIn9Kinds()
         {
@@ -37,6 +40,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsFalse(SecretCards.IsGuessable(Ghost.Whisper));
         }
 
+        // 1 枚ずつ配り、最初の人は 2 枚目を引く
         [Test]
         public void Setup_DealsOneCardEachAndTheStarterDrawsSecond([Values(2, 3, 4)] int n)
         {
@@ -51,6 +55,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(18, total);
         }
 
+        // ノロイは出せない
         [Test]
         public void Curse_CannotBePlayed()
         {
@@ -59,6 +64,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsTrue(moves.All(m => m.Card == TestState.Hide));
         }
 
+        // ササヤキが当たれば相手は脱落
         [Test]
         public void Whisper_HitEliminatesTheTarget()
         {
@@ -70,6 +76,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(2, s.CurrentPlayer, "脱落した人は飛ばす");
         }
 
+        // ササヤキが外れたら、相手に自分の手札を見られる
         [Test]
         public void Whisper_MissLetsTheTargetSeeYourHand()
         {
@@ -81,6 +88,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsTrue(miss.VisibleTo(1) && miss.VisibleTo(0));
         }
 
+        // カクレの人はササヤキで選べない
         [Test]
         public void Whisper_CannotTargetAHiddenPlayer()
         {
@@ -93,6 +101,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(EventKind.NoEffect, s.Events[s.Events.Count - 2].Kind);
         }
 
+        // クラベは小さい方が脱落し、同じなら何もない
         [Test]
         public void Compare_LowerIsOutAndTieDoesNothing()
         {
@@ -109,6 +118,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsFalse(t.Players[1].Out);
         }
 
+        // カクレは次の自分の番まで守る
         [Test]
         public void Hide_ProtectsUntilYourNextTurn()
         {
@@ -124,6 +134,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsFalse(s.Players[0].Protected);
         }
 
+        // フキトバシでヒミツを捨てさせると、その人が脱落
         [Test]
         public void Blow_OnSecretEliminatesTheHolder()
         {
@@ -134,6 +145,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(EliminationReason.SecretLost, Last(s, EventKind.Eliminated).Amount);
         }
 
+        // フキトバシでノロイを捨てさせると出した人が脱落し、相手は引き直す
         [Test]
         public void Blow_OnCurseEliminatesTheBlowerAndTheTargetRedraws()
         {
@@ -146,6 +158,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(EliminationReason.Cursed, Last(s, EventKind.Eliminated).Amount);
         }
 
+        // 山札が尽きていたら、伏せて脇に置いたカードを引く
         [Test]
         public void Blow_DrawsTheSetAsideCardWhenTheDeckIsEmpty()
         {
@@ -158,6 +171,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsTrue(s.Events.Any(e => e.Kind == EventKind.Showdown), "山札が尽きたので公開");
         }
 
+        // アカリは見てから交換してもよい
         [Test]
         public void Lamp_LooksThenMaySwap()
         {
@@ -173,6 +187,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(1, s.CurrentPlayer);
         }
 
+        // ウラナイは選んだカードを上にする
         [Test]
         public void Fortune_PutsTheChosenCardOnTop()
         {
@@ -185,6 +200,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsTrue(s.Players[1].Hand.Contains(16));
         }
 
+        // ウワサは手札を渡し、カクレの人は飛ばす
         [Test]
         public void Rumor_PassesHandsAndSkipsHiddenPlayers()
         {
@@ -199,6 +215,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(TestState.Hide, s.Players[0].Known[1]);
         }
 
+        // ヒミツを出すと脱落
         [Test]
         public void PlayingTheSecret_EliminatesYou()
         {
@@ -207,6 +224,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.IsTrue(s.Players[0].Out);
         }
 
+        // 山札が尽きたら一番大きい数字の勝ち、同じなら出したカードの合計
         [Test]
         public void Showdown_HighestWinsThenPlayedSum()
         {
@@ -221,6 +239,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(2, s.RoundStarter, "勝者から始める");
         }
 
+        // かけらが決まった数に届いたら終局
         [Test]
         public void ReachingTheTokenGoal_EndsTheGame()
         {
@@ -233,6 +252,7 @@ namespace BoardGames.GhostSecret.Tests
             Assert.AreEqual(0, _rules.GetLegalMoves(s).Count);
         }
 
+        // 見えている局面では、ほかの人の手札・山札・自分あてでない出来事が伏せられる
         [Test]
         public void View_HidesOtherHandsTheDeckAndPrivateEvents()
         {

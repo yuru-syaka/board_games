@@ -9,11 +9,13 @@ namespace BoardGames.CenturyGhost
     /// </summary>
     public sealed class CenturyPlayerView
     {
+        // だれから見たものか、両者の情報、場、山札の枚数
         public int Viewer { get; }
         public IReadOnlyList<PlayerData> Players { get; }
         public Table Table { get; }
         public int MarketDeckCount { get; }
         public int GhostDeckCount { get; }
+        // 先手、手番の人、手数、最後のラウンドか、直前の手
         public int FirstPlayer { get; }
         public int CurrentPlayer { get; }
         public int Ply { get; }
@@ -35,16 +37,19 @@ namespace BoardGames.CenturyGhost
             LastMove = lastMove;
         }
 
+        // 局面から山札の並びを除いて作る
         public static CenturyPlayerView Create(CenturyState s, int viewer) =>
             new CenturyPlayerView(viewer, s.Players, s.Table, s.MarketDeck.Count, s.GhostDeck.Count, s.FirstPlayer, s.CurrentPlayer,
                 s.Ply, s.FinalRound, s.LastMove);
 
+        // 自分と相手の情報
         public PlayerData Me => Players[Viewer];
         public PlayerData Opponent => Players[1 - Viewer];
 
         /// <summary>手番のプレイヤーの合法手。</summary>
         public List<CenturyMove> GetLegalMoves() => CenturyLogic.GenerateMoves(Players[CurrentPlayer], Table);
 
+        // 手番の人にとって合法か
         public bool IsLegal(CenturyMove move) => CenturyLogic.IsLegal(Players[CurrentPlayer], Table, move);
     }
 }

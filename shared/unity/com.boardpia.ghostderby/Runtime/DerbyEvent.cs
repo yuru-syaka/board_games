@@ -1,5 +1,6 @@
 namespace BoardGames.GhostDerby
 {
+    // 出来事の種類
     public enum EventKind
     {
         /// <summary>レース開始(Amount = 何レース目)。</summary>
@@ -41,6 +42,7 @@ namespace BoardGames.GhostDerby
     /// <summary>画面に見せる出来事。すべて全員に見える内容だけを入れる。</summary>
     public readonly struct DerbyEvent
     {
+        // 通し番号、種類、だれの、どのカード、数（2 つ）
         public readonly int Seq;
         public readonly EventKind Kind;
         public readonly int Player;
@@ -48,6 +50,7 @@ namespace BoardGames.GhostDerby
         public readonly int Amount;
         public readonly int Amount2;
 
+        // 値を覚える
         public DerbyEvent(int seq, EventKind kind, int player, int card, int amount, int amount2)
         {
             Seq = seq;
@@ -58,6 +61,7 @@ namespace BoardGames.GhostDerby
             Amount2 = amount2;
         }
 
+        // ログやテストで読みやすい文字にする
         public override string ToString() => $"#{Seq} {Kind} p{Player} c{Card} a{Amount}/{Amount2}";
     }
 }

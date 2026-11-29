@@ -3,6 +3,7 @@ using System.Linq;
 
 namespace BoardGames.GhostTrend
 {
+    // 出来事の種類
     public enum EventKind
     {
         /// <summary>ラウンドが始まり、カードが配られた(Amount = ラウンド 0..3)。</summary>
@@ -36,6 +37,7 @@ namespace BoardGames.GhostTrend
     {
         /// <summary>通し番号(0 から)。</summary>
         public readonly int Seq;
+        // 種類、だれの、カード 2 枚、額、相手（出品者など）
         public readonly EventKind Kind;
         public readonly int Player;
         public readonly int Card;
@@ -45,6 +47,7 @@ namespace BoardGames.GhostTrend
         /// <summary>どの競りの出来事か(伏せた入札額を隠すため)。</summary>
         public readonly int AuctionNo;
 
+        // 値を覚える
         public TrendEvent(int seq, EventKind kind, int player, int card = -1, int card2 = -1, int amount = 0, int other = -1,
             int auctionNo = 0)
         {
@@ -58,14 +61,17 @@ namespace BoardGames.GhostTrend
             AuctionNo = auctionNo;
         }
 
+        // 額だけを変えた写し（伏せるとき）
         public TrendEvent WithAmount(int amount) => new TrendEvent(Seq, Kind, Player, Card, Card2, amount, Other, AuctionNo);
 
+        // ログやテストで読みやすい文字にする
         public override string ToString() => $"#{Seq} {Kind} p{Player} c{Card}/{Card2} a{Amount} o{Other}";
     }
 
     /// <summary>1 ラウンドの精算(公開情報)。</summary>
     public sealed class RoundSummary
     {
+        // 何ラウンド目か
         public int Round { get; }
         /// <summary>画家ごとの、このラウンドに出された枚数。</summary>
         public IReadOnlyList<int> Counts { get; }
@@ -76,6 +82,7 @@ namespace BoardGames.GhostTrend
         /// <summary>プレイヤーごとの売上。</summary>
         public IReadOnlyList<int> Payouts { get; }
 
+        // 配列にして覚える
         public RoundSummary(int round, IEnumerable<int> counts, IEnumerable<int> ranks, IEnumerable<int> cardValues,
             IEnumerable<int> payouts)
         {

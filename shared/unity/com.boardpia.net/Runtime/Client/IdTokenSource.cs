@@ -1,3 +1,4 @@
+// ブラウザで動くときだけ、ページの JavaScript を呼ぶ仕組みを使う
 #if UNITY_WEBGL && !UNITY_EDITOR
 using System.Runtime.InteropServices;
 #endif
@@ -27,6 +28,7 @@ namespace BoardGames.Net
     public sealed class BrowserIdTokenSource : IIdTokenSource
     {
 #if UNITY_WEBGL && !UNITY_EDITOR
+        // ブラウザ版: ページの js/auth.js に頼み、結果を取りに行く
         [DllImport("__Internal")] static extern void BoardPiaAuth_Request();
         [DllImport("__Internal")] static extern string BoardPiaAuth_Poll();
 
@@ -36,10 +38,12 @@ namespace BoardGames.Net
         {
             token = BoardPiaAuth_Poll();
             if (token == null) return false;
+            // 空の文字はログインしていない印
             if (token.Length == 0) token = null;
             return true;
         }
 #else
+        // エディター版: 頼んだら次に「ログインしていない」と答える
         bool _requested;
 
         public void Request() => _requested = true;

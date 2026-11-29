@@ -6,6 +6,7 @@ using NUnit.Framework;
 
 namespace BoardGames.Quarto.Tests
 {
+    // クアルトの通信とオンライン対局のテスト
     public class QuartoOnlineTests
     {
         LoopbackTransport _hostLink;
@@ -14,6 +15,7 @@ namespace BoardGames.Quarto.Tests
         OnlineMatch _guest;
 
         [SetUp]
+        // ホストとゲストをつないだ 2 つの対局を用意する
         public void SetUp()
         {
             LoopbackTransport.CreatePair(out _hostLink, out _guestLink);
@@ -21,10 +23,12 @@ namespace BoardGames.Quarto.Tests
             _guest = new OnlineMatch(_guestLink, false);
         }
 
+        // たまったメッセージを届ける
         void Pump() => _hostLink.Pump();
 
         // ---------- プロトコル ----------
 
+        // 局面を文字にして戻すと同じになる
         [Test]
         public void Snapshot_RoundTrips()
         {
@@ -46,6 +50,7 @@ namespace BoardGames.Quarto.Tests
             CollectionAssert.AreEqual(original.State.Cells.ToArray(), decoded.State.Cells.ToArray());
         }
 
+        // そろって終わった局面も、そろった列ごと戻る
         [Test]
         public void FinishedSnapshot_RoundTripsWithWinningLines()
         {
@@ -64,6 +69,7 @@ namespace BoardGames.Quarto.Tests
             CollectionAssert.AreEqual(new[] { 0 }, decoded.WinningLines.ToArray());
         }
 
+        // 行動を文字にして戻すと同じになる
         [Test]
         public void Move_RoundTrips()
         {
@@ -74,6 +80,7 @@ namespace BoardGames.Quarto.Tests
             }
         }
 
+        // 形のおかしいメッセージは受け付けない
         [Test]
         public void MalformedMessages_AreRejected()
         {
@@ -96,6 +103,7 @@ namespace BoardGames.Quarto.Tests
 
         // ---------- 対局の進行 ----------
 
+        // 始めると、両者が同じ盤を持つ
         [Test]
         public void StartNewGame_GivesBothSidesTheSameBoard()
         {
@@ -108,6 +116,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(TurnPhase.Give, _guest.Snapshot.Phase);
         }
 
+        // 最後まで指しても、両者の局面がいつも同じ
         [Test]
         public void FullGame_BothSidesAgreeOnEveryStep()
         {
@@ -133,6 +142,7 @@ namespace BoardGames.Quarto.Tests
             CollectionAssert.AreEqual(_host.Snapshot.WinningLines.ToArray(), _guest.Snapshot.WinningLines.ToArray());
         }
 
+        // 手番でないゲストの行動は無視する
         [Test]
         public void GuestMoveOutOfTurn_IsIgnored()
         {
@@ -151,6 +161,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(ply, _host.Snapshot.Ply);
         }
 
+        // 改造されたゲストの不正な行動を、ホストが断って局面を送り直す
         [Test]
         public void Host_RejectsIllegalMoveFromTamperedGuestAndResyncs()
         {
@@ -186,6 +197,7 @@ namespace BoardGames.Quarto.Tests
             Assert.AreEqual(ply, _guest.Snapshot.Ply);
         }
 
+        // 再戦は両者が希望したときだけ始まる
         [Test]
         public void Rematch_StartsOnlyWhenBothRequest()
         {
@@ -206,6 +218,7 @@ namespace BoardGames.Quarto.Tests
             Assert.IsFalse(_host.OpponentWantsRematch);
         }
 
+        // 対局中の再戦の希望は無視する
         [Test]
         public void RematchRequest_DuringGame_IsIgnored()
         {
@@ -217,6 +230,7 @@ namespace BoardGames.Quarto.Tests
             Assert.IsFalse(_guest.LocalWantsRematch);
         }
 
+        // ゲストは自分あてでない局面を受け付けない
         [Test]
         public void GuestRejectsSnapshotForWrongViewer()
         {
@@ -232,6 +246,7 @@ namespace BoardGames.Quarto.Tests
 
         // ---------- CPU 戦 ----------
 
+        // CPU 対局は最後まで進む
         [Test]
         public void LocalCpuMatch_PlaysToTheEnd()
         {
@@ -252,6 +267,7 @@ namespace BoardGames.Quarto.Tests
             Assert.IsTrue(match.Snapshot.Result.IsOver);
         }
 
+        // CPU の手番の人の行動は無視する
         [Test]
         public void LocalCpuMatch_IgnoresMovesOnCpuTurn()
         {
@@ -270,6 +286,7 @@ namespace BoardGames.Quarto.Tests
 
         // ---------- 補助 ----------
 
+        // 両者がでたらめに指して最後まで進める
         void PlayRandomGame(Random rng)
         {
             int guard = 0;

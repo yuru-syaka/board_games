@@ -5,12 +5,14 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostReversa.Tests
 {
+    // ゴースト・リバーサのルールのテスト
     public class ReversaRulesTests
     {
         readonly ReversaRules _rules = new ReversaRules();
 
         // ---------- 補助 ----------
 
+        // 表・裏の駒を作る近道
         static Tile? Up(int owner, TileKind kind) => new Tile(owner, kind, true);
         static Tile? Down(int owner, TileKind kind) => new Tile(owner, kind, false);
 
@@ -27,14 +29,17 @@ namespace BoardGames.GhostReversa.Tests
             return ReversaSetup.CreateCustom(cells, new[] { 2, 2 }, new[] { 2, 2 }, new[] { TileKind.Red, TileKind.Red }, 0, current, 10);
         }
 
+        // 手駒の数を変えた局面を作る
         static ReversaState WithHands(ReversaState s, int b0, int r0, int b1, int r1) =>
             ReversaSetup.CreateCustom(s.Cells, new[] { b0, b1 }, new[] { r0, r1 }, new[] { s.DiscardOf(0), s.DiscardOf(1) },
                 s.FirstPlayer, s.CurrentPlayer, s.Ply);
 
+        // 空の盤の局面
         static ReversaState Empty(int current) => Board(current, null, null, null, null, null, null, null, null, null);
 
         // ---------- 準備(捨てる手) ----------
 
+        // 新しい対局は先手が捨てる手から始まる
         [Test]
         public void NewGame_StartsWithDiscardByFirstPlayer()
         {
@@ -48,6 +53,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.IsTrue(s.Cells.All(c => !c.HasValue));
         }
 
+        // 先手、後手の順に捨て、そのあと先手から指す
         [Test]
         public void Discards_FirstThenSecond_ThenFirstPlayerStarts()
         {
@@ -66,6 +72,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(2, s.Ply);
         }
 
+        // 捨てる段階では置けない
         [Test]
         public void PlaceMove_IsIllegalDuringDiscard()
         {
@@ -76,6 +83,7 @@ namespace BoardGames.GhostReversa.Tests
 
         // ---------- 置く手と裏返し ----------
 
+        // 裏で置いても何も裏返らない
         [Test]
         public void FaceDownPlacement_FlipsNothing()
         {
@@ -91,6 +99,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(1, next.CurrentPlayer);
         }
 
+        // 表の青は同じ行だけを裏返す
         [Test]
         public void FaceUpBlue_FlipsTheWholeRowOnly()
         {
@@ -105,6 +114,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(Up(1, TileKind.Red), next.At(0, 2), "他の行は変わらない");
         }
 
+        // 表の赤は同じ列だけを裏返す
         [Test]
         public void FaceUpRed_FlipsTheWholeColumnOnly()
         {
@@ -118,6 +128,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(Down(1, TileKind.Red), next.At(0, 1), "他の列は変わらない");
         }
 
+        // 相手の裏の駒の上に置くと、その駒は相手の手駒に戻る
         [Test]
         public void PlacingOnOpponentFaceDownTile_ReturnsItToTheirHand()
         {
@@ -131,6 +142,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(1, next.HandOf(0, TileKind.Blue));
         }
 
+        // 自分の駒・表の駒・ポルターガイストの上には置けない
         [Test]
         public void CannotPlaceOnOwnTile_FaceUpTile_OrPoltergeist()
         {
@@ -142,6 +154,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.IsFalse(moves.Any(m => m.Kind == MoveKind.Place && m.Y == 2), "上の行には置けない");
         }
 
+        // 持っていない色は置けない
         [Test]
         public void PieceNotInHand_CannotBePlaced()
         {
@@ -152,6 +165,7 @@ namespace BoardGames.GhostReversa.Tests
 
         // ---------- ポルターガイスト ----------
 
+        // ポルターガイストはほかのすべての駒を裏返す
         [Test]
         public void Poltergeist_FlipsEverythingElse()
         {
@@ -167,6 +181,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(4, next.HandCount(0), "手駒は減らない");
         }
 
+        // ポルターガイストは空きマスに表でだけ置ける
         [Test]
         public void Poltergeist_OnlyOnEmptyCells_AndOnlyFaceUp()
         {
@@ -181,6 +196,7 @@ namespace BoardGames.GhostReversa.Tests
                 "裏で置こうとしても表になる");
         }
 
+        // 盤上にあるあいだは、ポルターガイストを置けない
         [Test]
         public void Poltergeist_CannotBePlacedWhileOnBoard()
         {
@@ -191,6 +207,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.IsFalse(_rules.GetLegalMoves(s).Any(m => m.Piece == TileKind.Poltergeist));
         }
 
+        // 裏返ったポルターガイストは盤から消え、また置ける
         [Test]
         public void FlippedPoltergeist_LeavesTheBoard_AndCanBePlacedAgain()
         {
@@ -204,6 +221,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.IsTrue(_rules.GetLegalMoves(next).Any(m => m.Piece == TileKind.Poltergeist));
         }
 
+        // 表のポルターガイストはだれの色にも数えない
         [Test]
         public void FaceUpPoltergeist_DoesNotCountForAnyone()
         {
@@ -217,6 +235,7 @@ namespace BoardGames.GhostReversa.Tests
 
         // ---------- 勝敗 ----------
 
+        // 自分の同じ色が 3 体表なら、並んでいなくても勝ち
         [Test]
         public void ThreeOfOwnColorFaceUp_Wins_EvenIfNotInALine()
         {
@@ -235,6 +254,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(EndReason.Completed, win.EndReason);
         }
 
+        // 相手の 3 体目を表にしてしまうと相手の勝ち
         [Test]
         public void FlippingOpponentsThirdPieceFaceUp_GivesThemTheWin()
         {
@@ -255,6 +275,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(EndReason.Gifted, gift.EndReason);
         }
 
+        // 両者が同時にそろったら、指した人の勝ち
         [Test]
         public void BothSidesCompleteAtOnce_MoverWins()
         {
@@ -270,6 +291,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(EndReason.Completed, next.EndReason);
         }
 
+        // 裏の自分の駒 3 つの上でポルターガイストを表にすると、すぐ勝ち
         [Test]
         public void PoltergeistOnThreeFaceDownOwnTiles_WinsInstantly()
         {
@@ -283,6 +305,7 @@ namespace BoardGames.GhostReversa.Tests
 
         // ---------- パス・引き分け ----------
 
+        // 置けない人はパスしかない
         [Test]
         public void PlayerWithoutPlacements_MustPass()
         {
@@ -301,12 +324,14 @@ namespace BoardGames.GhostReversa.Tests
             Assert.IsTrue(_rules.GetLegalMoves(afterPass).All(m => m.Kind == MoveKind.Place));
         }
 
+        // 置けるときはパスできない
         [Test]
         public void Pass_IsIllegalWhenAPlacementExists()
         {
             Assert.IsFalse(_rules.IsLegal(Empty(0), ReversaMove.Pass()));
         }
 
+        // 両者とも置けなければ引き分け
         [Test]
         public void NobodyCanPlace_IsADraw()
         {
@@ -319,6 +344,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(EndReason.NoMoves, next.EndReason);
         }
 
+        // 手数の上限で引き分け
         [Test]
         public void TurnLimit_IsADraw()
         {
@@ -329,6 +355,7 @@ namespace BoardGames.GhostReversa.Tests
             Assert.AreEqual(EndReason.TurnLimit, next.EndReason);
         }
 
+        // 終わったあとは指せる手がない
         [Test]
         public void NoMovesAfterGameOver()
         {
@@ -343,6 +370,7 @@ namespace BoardGames.GhostReversa.Tests
 
         // ---------- 全体 ----------
 
+        // でたらめに指しても必ず終わり、駒の数も変わらない
         [Test]
         public void RandomGames_AlwaysEnd_AndKeepPieceCounts()
         {

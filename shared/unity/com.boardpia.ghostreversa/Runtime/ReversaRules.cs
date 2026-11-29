@@ -10,17 +10,21 @@ namespace BoardGames.GhostReversa
     /// </summary>
     public sealed class ReversaRules : IGameRules<ReversaState, ReversaMove>
     {
+        // 手番の人の合法手
         public IReadOnlyList<ReversaMove> GetLegalMoves(ReversaState state) => state.GetLegalMoves(state.CurrentPlayer);
 
+        // 合法手の一覧に入っていれば合法
         public bool IsLegal(ReversaState state, ReversaMove move) =>
             state != null && state.GetLegalMoves(state.CurrentPlayer).Contains(move);
 
+        // 結果は局面が持っている
         public GameResult GetResult(ReversaState state) => state.Result;
 
         public ReversaState ApplyMove(ReversaState state, ReversaMove move)
         {
             if (!IsLegal(state, move)) throw new ArgumentException($"Illegal move {move}", nameof(move));
 
+            // 手番の人と相手、盤と手駒の写し
             int p = state.CurrentPlayer;
             int opp = 1 - p;
             var cells = state.CopyCells();
@@ -31,6 +35,7 @@ namespace BoardGames.GhostReversa
 
             switch (move.Kind)
             {
+                // 捨てる: 両者が捨て終えたら対局を始める（先手から）
                 case MoveKind.Discard:
                 {
                     Take(blue, red, p, move.Piece);
@@ -41,20 +46,24 @@ namespace BoardGames.GhostReversa
                         GameResult.Ongoing, EndReason.None, move);
                 }
 
+                // パス: 手番を相手に渡すだけ
                 case MoveKind.Pass:
                     return Finish(cells, blue, red, discards, state.FirstPlayer, opp, ply, GameResult.Ongoing, EndReason.None, move);
 
                 default:
                 {
+                    // 置く: 上書きした相手の駒を手駒に戻し、使った手駒を減らす
                     ReversaBoard.ApplyPlacement(cells, p, move, out var returned);
                     if (returned.HasValue) Give(blue, red, returned.Value.Owner, returned.Value.Kind);
                     if (move.Piece != TileKind.Poltergeist) Take(blue, red, p, move.Piece);
 
+                    // 自分の同色 3 体なら勝ち、相手の同色 3 体なら負け
                     if (ReversaBoard.HasWinningSet(cells, p))
                         return Finish(cells, blue, red, discards, state.FirstPlayer, opp, ply, GameResult.WinFor(p), EndReason.Completed, move);
                     if (ReversaBoard.HasWinningSet(cells, opp))
                         return Finish(cells, blue, red, discards, state.FirstPlayer, opp, ply, GameResult.WinFor(opp), EndReason.Gifted, move);
 
+                    // 両者とも置けなければ引き分け
                     bool oppCan = ReversaBoard.HasPlacement(cells, opp, blue[opp], red[opp]);
                     bool selfCan = ReversaBoard.HasPlacement(cells, p, blue[p], red[p]);
                     if (!oppCan && !selfCan)
@@ -66,6 +75,7 @@ namespace BoardGames.GhostReversa
             }
         }
 
+        // 手数の上限なら引き分けにして、新しい局面を作る
         static ReversaState Finish(Tile?[] cells, int[] blue, int[] red, TileKind[] discards, int first, int next, int ply,
             GameResult result, EndReason reason, ReversaMove move)
         {
@@ -77,12 +87,14 @@ namespace BoardGames.GhostReversa
             return new ReversaState(cells, blue, red, discards, first, next, ply, GamePhase.Play, result, reason, move);
         }
 
+        // 手駒を 1 つ減らす
         static void Take(int[] blue, int[] red, int player, TileKind kind)
         {
             if (kind == TileKind.Blue) blue[player]--;
             else if (kind == TileKind.Red) red[player]--;
         }
 
+        // 手駒を 1 つ増やす（盤から戻ってきた）
         static void Give(int[] blue, int[] red, int player, TileKind kind)
         {
             if (kind == TileKind.Blue) blue[player]++;

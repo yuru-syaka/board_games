@@ -5,11 +5,13 @@ namespace BoardGames.GhostJewel
     /// <summary>宝石の種類。0..4 が色の宝石、5 がゴールド(どの色の代わりにもなる)。</summary>
     public static class Gem
     {
+        // 色の宝石の番号
         public const int Aqua = 0;
         public const int Rose = 1;
         public const int Topaz = 2;
         public const int Amethyst = 3;
         public const int Emerald = 4;
+        // ゴールドの番号
         public const int Gold = 5;
 
         /// <summary>色の宝石の種類の数(ゴールドを除く)。</summary>
@@ -18,14 +20,17 @@ namespace BoardGames.GhostJewel
         /// <summary>ゴールドを含めた種類の数。</summary>
         public const int All = 6;
 
+        // 宝石の名前
         static readonly string[] Names = { "アクア", "ローズ", "トパーズ", "アメジスト", "エメラルド", "ゴールド" };
 
+        // 宝石の名前を引く
         public static string Name(int gem) => Names[gem];
     }
 
     /// <summary>ゲーム全体の決まりの数。</summary>
     public static class JewelLogic
     {
+        // 遊べる人数（2〜4 人）
         public const int MinPlayers = 2;
         public const int MaxPlayers = 4;
         /// <summary>この点数に届いた人が出たら、その周の終わりで終局。</summary>
@@ -34,15 +39,18 @@ namespace BoardGames.GhostJewel
         public const int MaxGems = 10;
         /// <summary>予約しておけるカードの数。</summary>
         public const int MaxReserved = 3;
+        // 段は 3 つ（Ⅰ〜Ⅲ）
         public const int Tiers = 3;
         /// <summary>各段に表向きで並ぶカードの数。</summary>
         public const int MarketSize = 4;
+        // ゴールドの数
         public const int GoldCount = 5;
         /// <summary>同じ色を 2 個取るには、その山に 4 個以上残っている必要がある。</summary>
         public const int TakeTwoMinimum = 4;
         /// <summary>だれも手を打てずに進まなくなったときの打ち切り(全員の手番の合計)。</summary>
         public const int MaxPlies = 600;
 
+        // 遊べる人数か
         public static bool IsValidPlayerCount(int n) => n >= MinPlayers && n <= MaxPlayers;
 
         /// <summary>色の宝石 1 色あたりの数(人数で変わる)。</summary>
@@ -55,15 +63,18 @@ namespace BoardGames.GhostJewel
     /// <summary>宝石カード 1 枚。買うと、その色の宝石 1 個ぶんの割引(ボーナス)がずっと続く。</summary>
     public sealed class JewelCard
     {
+        // カードの番号
         public int Id { get; }
         /// <summary>段(0..2 = Ⅰ..Ⅲ)。</summary>
         public int Tier { get; }
         /// <summary>このカードがくれる割引の色(0..4)。</summary>
         public int Bonus { get; }
+        // 点数
         public int Points { get; }
         /// <summary>色ごとの値段(長さ 5)。</summary>
         public IReadOnlyList<int> Cost { get; }
 
+        // 値を覚える
         public JewelCard(int id, int tier, int bonus, int points, int[] cost)
         {
             Id = id;
@@ -73,6 +84,7 @@ namespace BoardGames.GhostJewel
             Cost = cost;
         }
 
+        // 値段の合計
         public int TotalCost
         {
             get
@@ -87,11 +99,13 @@ namespace BoardGames.GhostJewel
     /// <summary>館の主。割引(買ったカードの色)が条件を満たすと、手番の終わりに訪れて 3 点をくれる。</summary>
     public sealed class JewelNoble
     {
+        // 館の主の番号と点数
         public int Id { get; }
         public int Points => 3;
         /// <summary>色ごとに必要なカードの枚数(長さ 5)。</summary>
         public IReadOnlyList<int> Need { get; }
 
+        // 値を覚える
         public JewelNoble(int id, int[] need)
         {
             Id = id;
@@ -108,10 +122,12 @@ namespace BoardGames.GhostJewel
         /// <summary>値段の形。Offsets[i] 色ずれた宝石を Amounts[i] 個。</summary>
         readonly struct Pattern
         {
+            // 点数、ずらす色の数、個数
             public readonly int Points;
             public readonly int[] Offsets;
             public readonly int[] Amounts;
 
+            // 値を覚える
             public Pattern(int points, int[] offsets, int[] amounts)
             {
                 Points = points;
@@ -120,6 +136,7 @@ namespace BoardGames.GhostJewel
             }
         }
 
+        // 「ずらす色の数, 個数」の組の並びから値段の形を作る
         static Pattern P(int points, params int[] offsetAmountPairs)
         {
             var offsets = new int[offsetAmountPairs.Length / 2];
@@ -165,15 +182,18 @@ namespace BoardGames.GhostJewel
             P(5, 2, 7, 0, 3),
         };
 
+        // 全カードと全館の主を最初に作っておく
         static readonly List<JewelCard> AllCards = Build();
         static readonly List<JewelNoble> AllNobles = BuildNobles();
 
+        // 全カード、全館の主、番号から引く
         public static IReadOnlyList<JewelCard> All => AllCards;
         public static IReadOnlyList<JewelNoble> Nobles => AllNobles;
 
         public static JewelCard Get(int id) => AllCards[id];
         public static JewelNoble GetNoble(int id) => AllNobles[id];
 
+        // 段ごとに、5 色それぞれへ値段の形をずらして当てはめ、カードを作る
         static List<JewelCard> Build()
         {
             var list = new List<JewelCard>();
@@ -194,6 +214,7 @@ namespace BoardGames.GhostJewel
             return list;
         }
 
+        // 館の主 10 人を作る
         static List<JewelNoble> BuildNobles()
         {
             var list = new List<JewelNoble>();

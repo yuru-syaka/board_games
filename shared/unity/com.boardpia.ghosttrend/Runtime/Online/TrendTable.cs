@@ -16,6 +16,7 @@ namespace BoardGames.GhostTrend.Online
         /// <summary>時間切れの自動の手が続いて、この回数になったら CPU に代わる。</summary>
         public const int TimeoutStrikesToTakeover = 3;
 
+        // ルール、乱数の種、CPU が代わった席
         readonly TrendRules _rules = new TrendRules();
         readonly int _seed;
         readonly bool[] _cpu;
@@ -23,6 +24,7 @@ namespace BoardGames.GhostTrend.Online
         readonly List<int> _takeoverOrder = new List<int>();
         TrendState _state;
 
+        // 人数と種から最初の局面を作る
         public TrendTable(int playerCount, int seed)
         {
             if (!TrendLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));
@@ -31,6 +33,7 @@ namespace BoardGames.GhostTrend.Online
             _state = TrendSetup.CreateRandom(new Random(seed), playerCount);
         }
 
+        // 今の局面、人数、終わったか
         public TrendState State => _state;
         public int PlayerCount => _state.PlayerCount;
         public bool IsOver => _state.Result.IsOver;
@@ -118,12 +121,14 @@ namespace BoardGames.GhostTrend.Online
         /// <summary>seat の席に送る局面(NetProtocol の "S|…")。</summary>
         public string SnapshotFor(int seat) => TrendNetProtocol.EncodeSnapshot(MatchSnapshot.For(_state, seat));
 
+        // CPU の手を選ぶ（乱数は「種 + 手数」から作るので、作り直しても同じ手になる）
         TrendMove CpuMove()
         {
             var cpu = new TrendCpu(new Random(unchecked(_seed * 486187739 + _state.Ply * 7919 + 17)));
             return cpu.ChooseMove(TrendPlayerView.Create(_state, _state.CurrentPlayer));
         }
 
+        // CPU の席の番が続くあいだ、CPU に指させる
         void RunCpus()
         {
             while (!_state.Result.IsOver && _cpu[_state.CurrentPlayer])

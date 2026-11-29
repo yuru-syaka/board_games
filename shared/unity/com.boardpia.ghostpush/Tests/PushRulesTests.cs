@@ -5,10 +5,13 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostPush.Tests
 {
+    // ゴースト・プッシュのルールのテスト
     public class PushRulesTests
     {
+        // ルール
         static readonly PushRules Rules = new PushRules();
 
+        // (x, y) からマス番号を作る近道
         static int I(int x, int y) => PushBoard.Index(x, y);
 
         /// <summary>
@@ -29,6 +32,7 @@ namespace BoardGames.GhostPush.Tests
                 Cell.Empty, "");
         }
 
+        // 最初は 5 体ずつ並び、親分は真ん中、墓穴は盤の中央
         [Test]
         public void Setup_PutsFiveGhostsEachWithBossInTheMiddleAndHoleInTheCenter()
         {
@@ -43,6 +47,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.IsFalse(s.Result.IsOver);
         }
 
+        // 先手はおばけの手と墓穴の手を指せる
         [Test]
         public void Setup_FirstPlayerHasGhostAndHoleMoves()
         {
@@ -53,6 +58,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.IsTrue(moves.Contains(PushMove.Hole(I(2, 2), Dir.Up)));
         }
 
+        // おばけは自分から盤の外や墓穴へは歩けない
         [Test]
         public void Ghost_CannotWalkOffTheBoardOrIntoTheHole()
         {
@@ -63,6 +69,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.IsTrue(Rules.IsLegal(s, PushMove.Ghost(I(1, 2), Dir.Up)));
         }
 
+        // おばけは空きマスに動ける
         [Test]
         public void Ghost_MovesIntoAnEmptyCell()
         {
@@ -74,6 +81,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(Cell.Empty, t.LastFallen);
         }
 
+        // 押すと前の列がまとめてずれる
         [Test]
         public void Push_ShiftsTheWholeLine()
         {
@@ -87,6 +95,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(0, t.LostOf(1));
         }
 
+        // 盤の端から押し出されると、列の先頭のおばけが落ちる
         [Test]
         public void Push_OffTheEdgeRemovesTheFrontGhost()
         {
@@ -99,6 +108,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.IsFalse(t.Result.IsOver);
         }
 
+        // 墓穴に押し込むとおばけが落ち、墓穴は残る
         [Test]
         public void Push_IntoTheHoleRemovesTheGhostAndTheHoleStays()
         {
@@ -110,6 +120,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(1, t.LostOf(1));
         }
 
+        // 押す列は墓穴のところで止まる
         [Test]
         public void Push_LineStopsAtTheHole()
         {
@@ -120,6 +131,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(1, t.LostOf(1));
         }
 
+        // 親分が落ちたらすぐ負け
         [Test]
         public void BossFalling_LosesAtOnce()
         {
@@ -132,6 +144,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(1, t.LostOf(1));
         }
 
+        // 2 体目を失ったら負け
         [Test]
         public void SecondLostGhost_Loses()
         {
@@ -142,6 +155,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(2, t.LostOf(1));
         }
 
+        // 自分のおばけを押し出しても、自分の失った数になる
         [Test]
         public void PushingYourOwnGhostOff_CountsAgainstYou()
         {
@@ -151,6 +165,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(EndReason.TwoFell, t.EndReason);
         }
 
+        // 墓穴は空きマスにだけ動く
         [Test]
         public void Hole_MovesOnlyToEmptyCells()
         {
@@ -161,6 +176,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(Cell.Ghost1, t.At(1, 2));
         }
 
+        // 相手の直前の手をすぐ戻す手は指せない
         [Test]
         public void UndoingTheOpponentsLastMove_IsNotAllowed()
         {
@@ -175,6 +191,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.IsTrue(Rules.IsLegal(v, PushMove.Hole(I(1, 2), Dir.Right)), "2 手前の局面とは違うので、墓穴を右へ動かせる");
         }
 
+        // 手数の上限では、失った数が少ない方の勝ち
         [Test]
         public void TurnLimit_FewerLostGhostsWins()
         {
@@ -184,6 +201,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(GameResult.WinFor(0), t.Result);
         }
 
+        // 失った数が同じなら引き分け
         [Test]
         public void TurnLimit_SameLossesIsADraw()
         {
@@ -192,6 +210,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.AreEqual(GameResult.Draw, t.Result);
         }
 
+        // 不正な手は例外
         [Test]
         public void IllegalMove_Throws()
         {
@@ -200,6 +219,7 @@ namespace BoardGames.GhostPush.Tests
             Assert.IsEmpty(s.GetLegalMoves(1));
         }
 
+        // でたらめに指しても、おばけの数の計算が合う
         [Test]
         public void RandomGames_KeepTheGhostCountsConsistent()
         {

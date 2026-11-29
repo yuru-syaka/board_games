@@ -7,8 +7,10 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostJewel.Online
 {
+    // 通信メッセージの種類
     public enum NetMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
         /// <summary>サーバー → 画面: 局面(その席の視点に伏せ済み)。</summary>
         Snapshot,
@@ -33,15 +35,20 @@ namespace BoardGames.GhostJewel.Online
     /// </summary>
     public static class JewelNetProtocol
     {
+        // メッセージの形の版（形を変えたら上げる）
         public const int Version = 1;
+        // 局面のメッセージの区切りの数
         const int SnapshotFields = 18;
         const int CardCount = 90;
 
+        // 先頭の 1 文字と版から、メッセージの種類を見分ける
         public static NetMessageKind KindOf(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length < 3 || message[1] != '|') return NetMessageKind.Invalid;
+            // 「|」で区切り、版が合うか確かめる
             var parts = message.Split('|');
             if (parts.Length < 2 || parts[1] != Version.ToString(CultureInfo.InvariantCulture)) return NetMessageKind.Invalid;
+            // 先頭の 1 文字が種類（S=局面、M=手、R=再戦）
             switch (message[0])
             {
                 case 'S': return NetMessageKind.Snapshot;
@@ -53,6 +60,7 @@ namespace BoardGames.GhostJewel.Online
 
         // ---------- Snapshot ----------
 
+        // 局面を「|」区切りの文字にする
         public static string EncodeSnapshot(MatchSnapshot snapshot)
         {
             var v = snapshot.View;
@@ -60,6 +68,7 @@ namespace BoardGames.GhostJewel.Online
             var market = new List<int>();
             for (int t = 0; t < JewelLogic.Tiers; t++) market.AddRange(s.Market[t]);
             var sb = new StringBuilder(1024);
+            // 数の値、場の宝石、場のカード、山札の枚数、館の主、席ごとの手元、出来事を順に並べる
             sb.Append("S|").Append(Version)
                 .Append('|').Append(v.Viewer)
                 .Append('|').Append(s.PlayerCount)
@@ -80,18 +89,22 @@ namespace BoardGames.GhostJewel.Online
             return sb.ToString();
         }
 
+        // 1 人ぶんの手元を「:」区切りにする
         static string EncodePlayer(JewelPlayer p) =>
             string.Join(":", Join(p.Gems, '/'), Join(p.Bonus, '/'), p.Points.ToString(CultureInfo.InvariantCulture),
                 Join(p.Reserved, '/'), new string(p.ReservedFromDeck.Select(x => x ? '1' : '0').ToArray()), Join(p.Bought, '/'),
                 Join(p.Nobles, '/'));
 
+        // 出来事を「番号,種類,席,カード,数,数」にする
         static string EncodeEvent(JewelEvent e) =>
             string.Join(",", e.Seq, (int)e.Kind, e.Player, e.Card, e.Tier, e.Slot, e.Gem, e.Noble, e.Amount,
                 e.Gems == null ? "-" : Join(e.Gems, '/'));
 
+        // 局面の文字を読み、値の範囲を確かめながら局面に戻す（おかしければ false）
         public static bool TryDecodeSnapshot(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
+            // 読み取り中の例外は「形がおかしい」として扱う
             try
             {
                 return TryDecodeSnapshotCore(message, out snapshot);
@@ -104,6 +117,7 @@ namespace BoardGames.GhostJewel.Online
             }
         }
 
+        // 局面の文字を読む本体（形がおかしければ false）
         static bool TryDecodeSnapshotCore(string message, out MatchSnapshot snapshot)
         {
             snapshot = null;
@@ -125,6 +139,7 @@ namespace BoardGames.GhostJewel.Online
             if (!Ints(p[14], ',', out var decks) || decks.Length != JewelLogic.Tiers || decks.Any(x => x < 0 || x > 40)) return false;
             if (!Ints(p[15], ',', out var nobles) || nobles.Any(x => x < 0 || x >= JewelCards.Nobles.Count)) return false;
 
+            // 席ごとの手元を読んで、伏せ済みの局面を組み立てる
             var players = p[16].Split(';');
             if (players.Length != n) return false;
             var state = new JewelState(n)
@@ -142,10 +157,12 @@ namespace BoardGames.GhostJewel.Online
             for (int t = 0; t < JewelLogic.Tiers; t++)
             {
                 for (int s = 0; s < JewelLogic.MarketSize; s++) state.Market[t][s] = market[t * JewelLogic.MarketSize + s];
+                // 山札は枚数だけ届くので、中身の分からないカードで埋める
                 for (int k = 0; k < decks[t]; k++) state.Decks[t].Add(-1);
             }
             state.Nobles.AddRange(nobles);
 
+            // 結果（勝ち・引き分け・続いている）を戻す
             switch ((GameStatus)status)
             {
                 case GameStatus.Win:
@@ -160,6 +177,7 @@ namespace BoardGames.GhostJewel.Online
                     break;
             }
 
+            // 出来事の一覧を読む
             var events = new List<JewelEvent>();
             if (p[17].Length > 0)
                 foreach (var e in p[17].Split(';'))
@@ -172,6 +190,7 @@ namespace BoardGames.GhostJewel.Online
             return true;
         }
 
+        // 1 人ぶんの手元を読む（相手が山札から予約したカードは伏せてあるはず）
         static bool TryDecodePlayer(string body, JewelPlayer p, bool isViewer)
         {
             var f = body.Split(':');
@@ -199,6 +218,7 @@ namespace BoardGames.GhostJewel.Online
             return true;
         }
 
+        // 出来事を読む（種類・席・カードの範囲も確かめる）
         static bool TryDecodeEvent(string body, int n, out JewelEvent ev)
         {
             ev = default;
@@ -217,9 +237,11 @@ namespace BoardGames.GhostJewel.Online
 
         // ---------- Move ----------
 
+        // 手を文字にする
         public static string EncodeMove(JewelMove m) =>
             $"M|{Version}|{(int)m.Kind},{m.A.ToString(CultureInfo.InvariantCulture)}";
 
+        // 手の文字を読む（形がおかしければ false）
         public static bool TryDecodeMove(string message, out JewelMove move)
         {
             move = default;
@@ -233,15 +255,18 @@ namespace BoardGames.GhostJewel.Online
 
         // ---------- Rematch ----------
 
+        // 再戦の希望の文字
         public static string EncodeRematch() => $"R|{Version}";
 
         // ---------- 内部 ----------
 
         static bool IsCard(int c) => c >= 0 && c < CardCount;
 
+        // 数の並びを区切り文字でつなぐ
         static string Join(IEnumerable<int> values, char sep) =>
             string.Join(sep.ToString(), values.Select(x => x.ToString(CultureInfo.InvariantCulture)));
 
+        // 区切り文字で並んだ数を読む（空なら長さ 0）
         static bool Ints(string s, char sep, out int[] values)
         {
             if (s.Length == 0)
@@ -256,9 +281,11 @@ namespace BoardGames.GhostJewel.Online
             return true;
         }
 
+        // 数字を読む（マイナスも読む）
         static bool Int(string s, out int value) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+        // 席の番号として正しいか
         static bool IsPlayer(int p, int n) => p >= 0 && p < n;
     }
 }

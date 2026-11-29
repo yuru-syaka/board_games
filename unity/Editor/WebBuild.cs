@@ -15,20 +15,25 @@ using UnityEngine;
 /// </summary>
 public static class WebBuild
 {
+    // 使う WebGL のテンプレート（プロジェクトの BoardGames）
     const string TemplateName = "PROJECT:BoardGames";
 
     [Serializable]
+    // WebBuildSettings.json の中身
     class Settings
     {
         public string title; // 画面上部に出すゲーム名（日本語可）
         public string page;  // web/games/ 以下の紹介ページのファイル名
     }
 
+    // 設定を読み、WebGL の設定を整えてビルドする
     public static void Build()
     {
+        // 出力先はコマンドラインの -buildOutput
         string output = Arg("-buildOutput");
         if (string.IsNullOrEmpty(output)) Fail("-buildOutput (--output-path) を指定してください。");
 
+        // ゲームごとの設定（タイトルと紹介ページ）を読み、テンプレートに渡す
         string settingsPath = Path.Combine(Application.dataPath, "Editor", "WebBuildSettings.json");
         if (!File.Exists(settingsPath)) Fail($"{settingsPath} がありません。");
         var settings = JsonUtility.FromJson<Settings>(File.ReadAllText(settingsPath));
@@ -45,9 +50,11 @@ public static class WebBuild
         PlayerSettings.WebGL.nameFilesAsHashes = true;
         PlayerSettings.WebGL.dataCaching = true;
 
+        // ビルドに入れるシーン（Build Settings で有効なもの）
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length == 0) Fail("Build Settings に有効なシーンがありません。");
 
+        // 前のビルドを消してから作る
         if (Directory.Exists(output)) Directory.Delete(output, true);
 
         var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
@@ -58,10 +65,12 @@ public static class WebBuild
             options = BuildOptions.None,
         });
 
+        // 結果をログに出し、失敗なら終了コード 1
         Debug.Log($"[WebBuild] {report.summary.result}: {output} ({report.summary.totalSize / 1024 / 1024} MB, {report.summary.totalTime})");
         if (report.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
     }
 
+    // コマンドラインの引数の値を読む
     static string Arg(string name)
     {
         var args = Environment.GetCommandLineArgs();
@@ -69,6 +78,7 @@ public static class WebBuild
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 
+    // エラーをログに出して、Unity を終わらせる
     static void Fail(string message)
     {
         Debug.LogError("[WebBuild] " + message);

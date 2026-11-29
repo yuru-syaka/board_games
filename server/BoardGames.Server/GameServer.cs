@@ -24,9 +24,11 @@ namespace BoardGames.Server;
 /// </summary>
 public sealed partial class GameServer
 {
+    // 書き込みがぶつかったときにやり直す回数と、再戦のメッセージ
     const int MaxRetries = 5;
     const string RematchMessage = "R|1";
 
+    // 保存先、送信先、ゲームの一覧、乱数、時計、時間の設定、ログインの確認
     readonly IMatchStore _store;
     readonly IConnectionPush _push;
     readonly GameRegistry _games;
@@ -51,6 +53,7 @@ public sealed partial class GameServer
     /// <summary>レートが動いた対局の、席ごとの対局後のレートと増減。</summary>
     sealed record RatingChange(int[] After, int[] Deltas);
 
+    // 今の時刻（UNIX ミリ秒）
     long NowMs => _clock().ToUnixTimeMilliseconds();
 
     /// <summary>
@@ -59,14 +62,17 @@ public sealed partial class GameServer
     /// </summary>
     public async Task OnDisconnectAsync(string connectionId)
     {
+        // この接続がどの対局のどの席にいるか
         var connection = await _store.GetConnectionAsync(connectionId);
         if (connection == null) return;
+        // 多人数の部屋なら、そちらの処理に渡す
         if (IsTableId(connection.MatchId))
         {
             await TableDisconnectAsync(connection);
             return;
         }
 
+        // 版番号がぶつかったら読み直してやり直す
         for (int attempt = 0; attempt < MaxRetries; attempt++)
         {
             var match = await _store.GetMatchAsync(connection.MatchId);
@@ -81,6 +87,7 @@ public sealed partial class GameServer
                 return;
             }
 
+            // 席を「離席中」にして保存し、相手に待ち時間を知らせる
             match.Connections[connection.Seat] = null;
             match.AwaySince[connection.Seat] = NowMs;
             if (!await _store.TryPutMatchAsync(match)) continue;
@@ -95,8 +102,10 @@ public sealed partial class GameServer
     /// <summary>ブラウザからのメッセージ 1 つを処理する。</summary>
     public async Task OnMessageAsync(string connectionId, string? message)
     {
+        // 空・長すぎるメッセージは読まない
         if (string.IsNullOrEmpty(message) || message.Length > LobbyProtocol.MaxMessageLength) return;
 
+        // 「@」で始まるものはロビーのメッセージ
         if (LobbyProtocol.IsLobbyMessage(message))
         {
             if (!LobbyProtocol.TryParse(message, out var lobby))
@@ -104,6 +113,7 @@ public sealed partial class GameServer
                 await _push.SendAsync(connectionId, LobbyProtocol.Error(LobbyErrors.BadRequest));
                 return;
             }
+            // 多人数のゲームは多人数の部屋の処理へ、それ以外は 2 人用の処理へ
             switch (lobby.Kind)
             {
                 case LobbyMessageKind.Quick when IsTableGame(lobby.Game): await TableQuickAsync(connectionId, lobby.Game); break;
@@ -123,6 +133,7 @@ public sealed partial class GameServer
             return;
         }
 
+        // それ以外は対局中のメッセージ（再戦か、手）
         if (message == RematchMessage) await RematchAsync(connectionId);
         else await MoveAsync(connectionId, message);
     }
@@ -132,12 +143,14 @@ public sealed partial class GameServer
     /// <summary>ID トークンを確かめ、この接続をその人のものと覚える。返事は @authed|表示名 か @error|auth_failed。</summary>
     async Task AuthAsync(string connectionId, string idToken)
     {
+        // 確かめられなかった（ログインを受け付けていない場合も）
         var userId = _verifier == null ? null : await _verifier.VerifyAsync(idToken);
         if (userId == null)
         {
             await _push.SendAsync(connectionId, LobbyProtocol.Error(LobbyErrors.AuthFailed));
             return;
         }
+        // 接続をその人のものと覚えて、表示名を返す
         await _store.PutAuthAsync(connectionId, userId, _settings.AuthTtl);
         var player = await _store.GetPlayerAsync(userId);
         await _push.SendAsync(connectionId, LobbyProtocol.Authed(player.Name));
@@ -145,6 +158,7 @@ public sealed partial class GameServer
 
     // ---------- ロビー ----------
 
+    // ランダムマッチ: 待っている人がいれば組み、いなければ自分が待つ
     async Task QuickAsync(string connectionId, string game)
     {
         var (ok, user) = await PrepareToJoinAsync(connectionId, game);
@@ -174,6 +188,7 @@ public sealed partial class GameServer
         await _push.SendAsync(connectionId, LobbyProtocol.Error(LobbyErrors.ServerBusy));
     }
 
+    // ルームコードの部屋を作る（4 桁のコードは乱数で決め、使用中なら引き直す）
     async Task CreateAsync(string connectionId, string game)
     {
         var (ok, user) = await PrepareToJoinAsync(connectionId, game);
@@ -195,11 +210,13 @@ public sealed partial class GameServer
         await _push.SendAsync(connectionId, LobbyProtocol.Error(LobbyErrors.ServerBusy));
     }
 
+    // ルームコードの部屋に入る
     async Task JoinAsync(string connectionId, string game, string code)
     {
         var (ok, user) = await PrepareToJoinAsync(connectionId, game);
         if (!ok) return;
 
+        // コードから部屋を探す（なければ、または作った人がもういなければ「見つからない」）
         var matchId = await _store.FindCodeAsync(game, code);
         var match = matchId == null ? null : await _store.GetMatchAsync(matchId);
         if (match == null || match.Connections[0] == null)
@@ -226,6 +243,7 @@ public sealed partial class GameServer
     /// <summary>作った部屋の席 0 に座る（保存済みの部屋に対して）。</summary>
     async Task SeatFirstAsync(MatchRecord match, string connectionId)
     {
+        // 接続の記録と合言葉を保存し、本人に席と合言葉を知らせる
         await _store.PutConnectionAsync(new ConnectionRecord(connectionId, match.Id, 0));
         await _store.PutTokenAsync(match.Tokens[0]!, match.Id, 0);
         await _push.SendAsync(connectionId, LobbyProtocol.Joined(0, match.Code, opponentPresent: false));
@@ -235,6 +253,7 @@ public sealed partial class GameServer
     /// <summary>部屋の席 1 に入り、対局を始める。席が埋まっていた・ほかの書き込みに負けたら false。</summary>
     async Task<bool> TrySeatSecondAsync(MatchRecord match, string connectionId, string? user)
     {
+        // 席がもう埋まっている・始まっていれば入れない
         if (match.Connections[1] != null || match.Started) return false;
         match.Connections[1] = connectionId;
         match.Users[1] = user;
@@ -256,6 +275,7 @@ public sealed partial class GameServer
     /// <summary>部屋から抜ける（自分で抜けた・相手待ちや終局後に切れた）。相手がいれば「相手が抜けた」と知らせる。</summary>
     async Task LeaveAsync(string connectionId)
     {
+        // 多人数の部屋なら、そちらの処理に渡す
         var connection = await _store.GetConnectionAsync(connectionId);
         if (connection == null) return;
         if (IsTableId(connection.MatchId))
@@ -263,6 +283,7 @@ public sealed partial class GameServer
             await TableLeaveAsync(connection);
             return;
         }
+        // 接続の記録を消す
         await _store.DeleteConnectionAsync(connectionId);
 
         var match = await _store.GetMatchAsync(connection.MatchId);
@@ -288,6 +309,7 @@ public sealed partial class GameServer
     /// <summary>合言葉で、通信が切れる前の席に戻る。</summary>
     async Task ResumeAsync(string connectionId, string token)
     {
+        // 合言葉から対局を探す（多人数の部屋なら、そちらの処理に渡す）
         for (int attempt = 0; attempt < MaxRetries; attempt++)
         {
             var found = await _store.FindTokenAsync(token);
@@ -297,12 +319,14 @@ public sealed partial class GameServer
                 return;
             }
             var match = found == null ? null : await _store.GetMatchAsync(found.Value.MatchId);
+            // 合言葉が違う・対局がもう無いなら、終わったと知らせる
             if (found == null || match == null || match.Tokens[found.Value.Seat] != token)
             {
                 await _push.SendAsync(connectionId, LobbyProtocol.Error(LobbyErrors.SessionExpired));
                 return;
             }
 
+            // 席を新しい接続にして、離席中を消す
             int seat = found.Value.Seat;
             int otherSeat = match.OtherSeat(seat);
             var previous = match.Connections[seat];
@@ -314,6 +338,7 @@ public sealed partial class GameServer
             if (previous != null && previous != connectionId) await _store.DeleteConnectionAsync(previous); // 切れたと気づく前の古い接続
             await _store.PutConnectionAsync(new ConnectionRecord(connectionId, match.Id, seat));
 
+            // 本人に席を知らせ、対局中なら局面・残り時間・名前・再戦の希望・相手の離席を送り直す
             bool opponentPresent = match.Connections[otherSeat] != null || match.AwaySince[otherSeat] != null;
             await _push.SendAsync(connectionId, LobbyProtocol.Resumed(seat, match.Code, opponentPresent));
             if (match.Started)
@@ -325,6 +350,7 @@ public sealed partial class GameServer
                 if (match.Rematch[otherSeat]) await _push.SendAsync(connectionId, RematchMessage);
                 if (match.AwaySince[otherSeat] is long since) await _push.SendAsync(connectionId, LobbyProtocol.OpponentAway(RemainingAwaySeconds(since)));
             }
+            // 離席していたなら、相手に「戻った」と知らせる
             var other = match.Connections[otherSeat];
             if (other != null && wasAway) await _push.SendAsync(other, LobbyProtocol.OpponentBack());
             return;
@@ -337,6 +363,7 @@ public sealed partial class GameServer
     {
         var connection = await _store.GetConnectionAsync(connectionId);
         if (connection == null) return;
+        // 多人数の部屋なら、そちらの処理に渡す
         if (IsTableId(connection.MatchId))
         {
             await TableClaimAsync(connection);
@@ -345,6 +372,7 @@ public sealed partial class GameServer
         var match = await _store.GetMatchAsync(connection.MatchId);
         if (match == null || !match.Started) return;
 
+        // 相手の通信が切れてから待ち時間を過ぎている: 相手が戻らなかったので勝ち
         int otherSeat = match.OtherSeat(connection.Seat);
         if (match.AwaySince[otherSeat] is long since && NowMs - since >= (long)_settings.AwayGrace.TotalMilliseconds)
         {
@@ -374,6 +402,7 @@ public sealed partial class GameServer
             await SendRatedAsync(match, timeoutChange);
             return;
         }
+        // まだ申請できない
         await _push.SendAsync(connectionId, LobbyProtocol.Error(LobbyErrors.TooEarly));
     }
 
@@ -383,6 +412,7 @@ public sealed partial class GameServer
     {
         var connection = await _store.GetConnectionAsync(connectionId);
         if (connection == null) return; // 対局に入っていない
+        // 多人数の部屋なら、そちらの処理に渡す
         if (IsTableId(connection.MatchId))
         {
             await TableMoveAsync(connection, message);
@@ -391,6 +421,7 @@ public sealed partial class GameServer
 
         for (int attempt = 0; attempt < MaxRetries; attempt++)
         {
+            // 局面を作り直して、手を確かめて指す
             var match = await _store.GetMatchAsync(connection.MatchId);
             if (match == null || !match.Started) return;
 
@@ -401,10 +432,12 @@ public sealed partial class GameServer
                 await _push.SendAsync(connectionId, session.SnapshotFor(connection.Seat));
                 return;
             }
+            // 手を記録し、手番の始まりの時刻を今にする
             match.Moves.Add(connection.Seat + ":" + normalized);
             match.TurnStartedAt = NowMs;
             if (await _store.TryPutMatchAsync(match))
             {
+                // 保存できたら両方の席に局面を送り、終局なら結果を残す
                 await SendStateAsync(match, session);
                 if (session.IsOver)
                 {
@@ -424,6 +457,7 @@ public sealed partial class GameServer
     {
         var connection = await _store.GetConnectionAsync(connectionId);
         if (connection == null) return;
+        // 多人数の部屋なら、そちらの処理に渡す
         if (IsTableId(connection.MatchId))
         {
             await TableRematchAsync(connection);
@@ -436,11 +470,13 @@ public sealed partial class GameServer
             if (match == null || !match.Started || match.Rematch[connection.Seat]) return;
             if (!Rebuild(match).IsOver) return; // 対局中は再戦できない
 
+            // 自分の希望を記録し、両方そろえば新しい対局を始める
             match.Rematch[connection.Seat] = true;
             bool both = match.Rematch[0] && match.Rematch[1];
             if (both) StartNewGame(match);
             if (!await _store.TryPutMatchAsync(match)) continue;
 
+            // 両方そろえば新しい局面を、そうでなければ相手に希望を知らせる
             if (both)
             {
                 await SendStateAsync(match, Rebuild(match));
@@ -457,6 +493,7 @@ public sealed partial class GameServer
 
     // ---------- 内部 ----------
 
+    // 新しい部屋を作り、席 0 に座る
     MatchRecord NewMatch(string game, string connectionId, string? code, string? user)
     {
         var match = new MatchRecord { Id = Guid.NewGuid().ToString("N"), Game = game, Code = code };
@@ -479,6 +516,7 @@ public sealed partial class GameServer
             if (token != null) await _store.DeleteTokenAsync(token);
     }
 
+    // 離席の待ち時間の残り（秒）
     int RemainingAwaySeconds(long since) =>
         (int)Math.Max(0, Math.Ceiling((_settings.AwayGrace.TotalMilliseconds - (NowMs - since)) / 1000.0));
 
@@ -504,6 +542,7 @@ public sealed partial class GameServer
         bool countStats = match.Users[0] != match.Users[1];
         for (int attempt = 0; attempt < MaxRetries; attempt++)
         {
+            // ログインしている席の、今の戦績を読む（まだなければ初期の戦績）
             var before = new PlayerStats?[2];
             for (int seat = 0; seat < 2; seat++)
             {
@@ -512,6 +551,7 @@ public sealed partial class GameServer
                 before[seat] = profile.Stats.GetValueOrDefault(match.Game) ?? PlayerStats.New(user, match.Game, _settings.InitialRating);
             }
 
+            // レートが動く対局なら、Elo で増減を計算する
             RatingChange? change = null;
             if (match.IsRated)
             {
@@ -520,6 +560,7 @@ public sealed partial class GameServer
                 change = new RatingChange(new[] { before[0]!.Rating + d0, before[1]!.Rating + d1 }, new[] { d0, d1 });
             }
 
+            // 勝敗の数とレートを更新した戦績を作る
             var updates = new List<PlayerStats>();
             for (int seat = 0; seat < 2; seat++)
             {
@@ -535,6 +576,7 @@ public sealed partial class GameServer
                 });
             }
 
+            // 結果の行を作り、戦績と一緒にまとめて書く
             var result = new MatchResult(match.Id, match.GameNo, match.Game, NowMs, winner, reason, match.Moves.Count,
                 match.Moves.ToArray(), match.Seed, match.Users.ToArray(), change?.After, change?.Deltas);
             switch (await _store.TrySaveResultAsync(result, updates))
@@ -559,6 +601,7 @@ public sealed partial class GameServer
     /// <summary>両方の席の名前とレートを送る（onlyTo を指定したら、その接続にだけ）。ログインしていない席は名前なし・レート -。</summary>
     async Task SendPlayersAsync(MatchRecord match, string? onlyTo = null)
     {
+        // ログインしている席の名前とレート（このゲームの戦績がなければ初期レート）
         var names = new string?[2];
         var ratings = new[] { -1, -1 };
         for (int seat = 0; seat < 2; seat++)
@@ -581,6 +624,7 @@ public sealed partial class GameServer
     /// <summary>「種 ＋ 手の一覧」から局面を作り直す。</summary>
     IGameSession Rebuild(MatchRecord match)
     {
+        // 最初の局面から、記録した手を順に指し直す（壊れた記録なら例外）
         var engine = _games.Find(match.Game) ?? throw new InvalidOperationException("unknown game " + match.Game);
         var session = engine.Start(match.Seed);
         foreach (var record in match.Moves)

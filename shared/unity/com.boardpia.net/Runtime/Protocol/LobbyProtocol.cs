@@ -3,8 +3,10 @@ using System.Globalization;
 
 namespace BoardGames.Net
 {
+    // ロビーのメッセージの種類
     public enum LobbyMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
 
         // ---------- ブラウザ → サーバー ----------
@@ -69,6 +71,7 @@ namespace BoardGames.Net
     /// <summary>ロビーのメッセージを読み取った結果。</summary>
     public readonly struct LobbyMessage
     {
+        // メッセージの種類
         public LobbyMessageKind Kind { get; }
         /// <summary>ゲームの ID(Quick / Create / Join)。</summary>
         public string Game { get; }
@@ -113,6 +116,7 @@ namespace BoardGames.Net
             string name = null, string[] names = null, int[] ratings = null, int rating = 0, int delta = 0,
             int count = 0, int capacity = 0, int host = 0)
         {
+            // 受け取った値をそのまま覚える
             Count = count;
             Capacity = capacity;
             Host = host;
@@ -137,6 +141,7 @@ namespace BoardGames.Net
     /// <summary>Error の理由。</summary>
     public static class LobbyErrors
     {
+        // 部屋がない・満員・知らないゲーム・形がおかしい・サーバーが混んでいる
         public const string RoomNotFound = "room_not_found";
         public const string RoomFull = "room_full";
         public const string UnknownGame = "unknown_game";
@@ -162,6 +167,7 @@ namespace BoardGames.Net
         /// <summary>手番の側が、制限時間のうちに手を打たなかった。</summary>
         public const string Timeout = "timeout";
 
+        // 知っている理由か
         public static bool IsValid(string reason) => reason == Abandon || reason == Timeout;
     }
 
@@ -186,10 +192,12 @@ namespace BoardGames.Net
     /// </summary>
     public static class LobbyProtocol
     {
+        // ロビーのメッセージの先頭の印と、ルームコードの桁数
         public const char Prefix = '@';
         public const int RoomCodeLength = 4;
         /// <summary>合言葉の長さ(16 進数 32 文字 = 128 ビット)。</summary>
         public const int TokenLength = 32;
+        // ゲームの ID の長さの上限
         const int MaxGameIdLength = 20;
         /// <summary>メッセージの長さの上限(ID トークンが 1〜2 KB あるため)。サーバーもこれより長いものは読まない。</summary>
         public const int MaxMessageLength = 4096;
@@ -198,10 +206,12 @@ namespace BoardGames.Net
         /// <summary>1 つの部屋の席の数の上限(多人数の部屋。2 人用は 2)。</summary>
         public const int MaxSeats = 5;
 
+        // 先頭が「@」ならロビーのメッセージ
         public static bool IsLobbyMessage(string message) => !string.IsNullOrEmpty(message) && message[0] == Prefix;
 
         // ---------- 作る ----------
 
+        // ブラウザ → サーバーのメッセージを作る
         public static string Quick(string game) => "@quick|" + RequireGame(game);
         public static string Create(string game) => "@create|" + RequireGame(game);
         public static string Join(string game, string code) => "@join|" + RequireGame(game) + "|" + RequireCode(code);
@@ -212,6 +222,7 @@ namespace BoardGames.Net
         public static string Auth(string idToken) =>
             "@auth|" + (IsIdToken(idToken) ? idToken : throw new ArgumentException("not a JWT", nameof(idToken)));
 
+        // サーバー → ブラウザのメッセージを作る
         public static string Joined(int seat, string code, bool opponentPresent) => SeatMessage("@joined|", seat, code, opponentPresent);
         public static string Resumed(int seat, string code, bool opponentPresent) => SeatMessage("@resumed|", seat, code, opponentPresent);
         public static string OpponentJoined() => "@opp";
@@ -224,11 +235,13 @@ namespace BoardGames.Net
         public static string Won(string reason) => "@won|" + RequireReason(reason);
         public static string Lost(string reason) => "@lost|" + RequireReason(reason);
 
+        // 手番の残り時間（席と秒）
         public static string Turn(int seat, int seconds) =>
             "@turn|" + RequireSeat(seat).ToString(CultureInfo.InvariantCulture) + "|" + Math.Max(0, seconds).ToString(CultureInfo.InvariantCulture);
 
         // ---------- 多人数の部屋 ----------
 
+        // ホストが対局を始める
         public static string Start() => "@start";
 
         /// <summary>始まる前の部屋の様子(count 人・最大 capacity 人・ホストは席 host)。</summary>
@@ -259,12 +272,14 @@ namespace BoardGames.Net
         /// <summary>時間の計測なし(終局後など)。</summary>
         public static string TurnOff() => "@turn|-|0";
 
+        // ログインが受け付けられた（表示名つき）
         public static string Authed(string name) => "@authed|" + EncodeName(name);
 
         /// <summary>両方の席の名前とレート。rating が負ならログインしていない席。</summary>
         public static string Players(string name0, int rating0, string name1, int rating1) =>
             "@players|" + EncodeName(name0) + "|" + EncodeRating(rating0) + "|" + EncodeName(name1) + "|" + EncodeRating(rating1);
 
+        // 新しいレートと増減
         public static string Rated(int rating, int delta) =>
             "@rated|" + Math.Max(0, rating).ToString(CultureInfo.InvariantCulture) + "|" + delta.ToString(CultureInfo.InvariantCulture);
 
@@ -272,11 +287,13 @@ namespace BoardGames.Net
 
         public static bool TryParse(string message, out LobbyMessage result)
         {
+            // 「@」を外して「|」で区切り、先頭の種類と値の数・形が合うものだけを受け付ける
             result = default;
             if (!IsLobbyMessage(message) || message.Length > MaxMessageLength) return false;
             var p = message.Substring(1).Split('|');
             switch (p[0])
             {
+                // ブラウザ → サーバー
                 case "quick" when p.Length == 2 && IsGameId(p[1]):
                     result = new LobbyMessage(LobbyMessageKind.Quick, game: p[1]);
                     return true;
@@ -298,6 +315,7 @@ namespace BoardGames.Net
                 case "claim" when p.Length == 1:
                     result = new LobbyMessage(LobbyMessageKind.Claim);
                     return true;
+                // サーバー → ブラウザ
                 case "joined" when TryParseSeat(p, out int seat, out string code, out bool opp):
                     result = new LobbyMessage(LobbyMessageKind.Joined, code: code, seat: seat, opponentPresent: opp);
                     return true;
@@ -319,6 +337,7 @@ namespace BoardGames.Net
                 case "token" when p.Length == 2 && IsToken(p[1]):
                     result = new LobbyMessage(LobbyMessageKind.Token, token: p[1]);
                     return true;
+                // 2 人用（席なし）と、多人数の部屋（席つき）の 2 つの形がある
                 case "away" when p.Length == 2 && int.TryParse(p[1], NumberStyles.None, CultureInfo.InvariantCulture, out int seconds):
                     result = new LobbyMessage(LobbyMessageKind.OpponentAway, seconds: seconds, seat: -1);
                     return true;
@@ -326,6 +345,7 @@ namespace BoardGames.Net
                                  TryParseSeatNumber(p[2], out int awaySeat):
                     result = new LobbyMessage(LobbyMessageKind.OpponentAway, seconds: awaySeconds, seat: awaySeat);
                     return true;
+                // 多人数の部屋の開始・部屋の様子・CPU が代わった席
                 case "start" when p.Length == 1:
                     result = new LobbyMessage(LobbyMessageKind.Start);
                     return true;
@@ -346,16 +366,19 @@ namespace BoardGames.Net
                 case "lost" when p.Length == 2 && LobbyEndReasons.IsValid(p[1]):
                     result = new LobbyMessage(LobbyMessageKind.Lost, reason: p[1]);
                     return true;
+                // 手番の席が「-」なら時間の計測なし
                 case "turn" when p.Length == 3 && (p[1] == "-" || TryParseSeatNumber(p[1], out _)) &&
                                  int.TryParse(p[2], NumberStyles.None, CultureInfo.InvariantCulture, out int turnSeconds):
                     result = new LobbyMessage(LobbyMessageKind.Turn, seat: p[1] == "-" ? -1 : p[1][0] - '0', seconds: turnSeconds);
                     return true;
+                // ログインとレート
                 case "auth" when p.Length == 2 && IsIdToken(p[1]):
                     result = new LobbyMessage(LobbyMessageKind.Auth, idToken: p[1]);
                     return true;
                 case "authed" when p.Length == 2 && TryDecodeName(p[1], out string authedName):
                     result = new LobbyMessage(LobbyMessageKind.Authed, name: authedName);
                     return true;
+                // 「@players」のあとに名前とレートが 2〜5 組
                 case "players" when p.Length % 2 == 1 && p.Length >= 5 && p.Length <= 1 + MaxSeats * 2 &&
                                     TryParsePlayers(p, out string[] playerNames, out int[] playerRatings):
                     result = new LobbyMessage(LobbyMessageKind.Players, names: playerNames, ratings: playerRatings);
@@ -364,6 +387,7 @@ namespace BoardGames.Net
                                   int.TryParse(p[2], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int delta):
                     result = new LobbyMessage(LobbyMessageKind.Rated, rating: rating, delta: delta);
                     return true;
+                // 知らない種類・形の合わないものは読まない
                 default:
                     return false;
             }
@@ -373,6 +397,7 @@ namespace BoardGames.Net
         public static bool IsIdToken(string s)
         {
             if (s == null || s.Length < 20 || s.Length > MaxMessageLength - 16) return false;
+            // 「.」の数を数えながら、使える文字だけか確かめる
             int dots = 0;
             foreach (char c in s)
             {
@@ -382,8 +407,10 @@ namespace BoardGames.Net
             return dots == 2;
         }
 
+        // 名前は URL エンコードして「|」が混ざらないようにする（空なら空）
         static string EncodeName(string name) => string.IsNullOrEmpty(name) ? "" : Uri.EscapeDataString(name);
 
+        // 名前を元に戻す（空なら null。長すぎるもの・壊れたものは受け付けない）
         static bool TryDecodeName(string s, out string name)
         {
             name = null;
@@ -393,8 +420,10 @@ namespace BoardGames.Net
             return name.Length > 0 && name.Length <= MaxNameLength * 2; // 絵文字は 2 文字に数えられるので余裕を持たせる
         }
 
+        // レートはログインしていなければ「-」
         static string EncodeRating(int rating) => rating < 0 ? "-" : rating.ToString(CultureInfo.InvariantCulture);
 
+        // 「-」ならログインしていない（-1）
         static bool TryParseRating(string s, out int rating)
         {
             rating = -1;
@@ -431,10 +460,12 @@ namespace BoardGames.Net
             return true;
         }
 
+        // @joined と @resumed の形（席|コード|相手がいるか）を作る
         static string SeatMessage(string head, int seat, string code, bool opponentPresent) =>
             head + RequireSeat(seat).ToString(CultureInfo.InvariantCulture) + "|" + (code == null ? "-" : RequireCode(code)) + "|" +
             (opponentPresent ? "1" : "0");
 
+        // @joined と @resumed を読む（コードがなければ「-」）
         static bool TryParseSeat(string[] p, out int seat, out string code, out bool opponentPresent)
         {
             seat = 0;
@@ -456,6 +487,7 @@ namespace BoardGames.Net
             return true;
         }
 
+        // 名前とレートを組ごとに読む
         static bool TryParsePlayers(string[] p, out string[] names, out int[] ratings)
         {
             int n = (p.Length - 1) / 2;
@@ -467,6 +499,7 @@ namespace BoardGames.Net
             return true;
         }
 
+        // 値が正しくなければ例外にする（作るときの間違いを早く見つけるため）
         static int RequireSeat(int seat) =>
             seat >= 0 && seat < MaxSeats ? seat : throw new ArgumentOutOfRangeException(nameof(seat));
 

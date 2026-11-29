@@ -4,6 +4,7 @@ using System.Linq;
 
 namespace BoardGames.CenturyGhost
 {
+    // 手の種類（術を使う・覚える・おばけを呼ぶ・休む）
     public enum MoveKind
     {
         /// <summary>術を使う(Target = カード Id)。</summary>
@@ -19,8 +20,10 @@ namespace BoardGames.CenturyGhost
     /// <summary>1 手(不変)。</summary>
     public sealed class CenturyMove : IEquatable<CenturyMove>
     {
+        // 強化しないときの空の並び
         static readonly int[] NoUpgrades = new int[0];
 
+        // 種類と対象
         public MoveKind Kind { get; }
         public int Target { get; }
         /// <summary>交換の回数(交換以外は 0)。</summary>
@@ -36,6 +39,7 @@ namespace BoardGames.CenturyGhost
             Upgrades = upgrades ?? NoUpgrades;
         }
 
+        // 手を作る近道（使う・交換・強化・覚える・呼ぶ・休む）
         public static CenturyMove Play(int cardId) => new CenturyMove(MoveKind.Play, cardId, 0, null);
         public static CenturyMove Trade(int cardId, int times) => new CenturyMove(MoveKind.Play, cardId, times, null);
         public static CenturyMove Upgrade(int cardId, params int[] ranks) =>
@@ -48,11 +52,14 @@ namespace BoardGames.CenturyGhost
         public static CenturyMove FromParts(MoveKind kind, int target, int times, IEnumerable<int> upgrades) =>
             new CenturyMove(kind, target, times, upgrades?.ToArray());
 
+        // 中身がすべて同じなら同じ手
         public bool Equals(CenturyMove o) =>
             o != null && Kind == o.Kind && Target == o.Target && Times == o.Times && Upgrades.SequenceEqual(o.Upgrades);
 
+        // 同じ型で中身が同じなら等しい
         public override bool Equals(object obj) => Equals(obj as CenturyMove);
 
+        // 辞書やセットで使う番号
         public override int GetHashCode()
         {
             int h = ((int)Kind * 397) ^ (Target * 31) ^ Times;
@@ -60,6 +67,7 @@ namespace BoardGames.CenturyGhost
             return h;
         }
 
+        // ログやテストで読みやすい文字にする
         public override string ToString()
         {
             switch (Kind)

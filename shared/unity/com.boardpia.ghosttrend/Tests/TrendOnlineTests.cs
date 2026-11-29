@@ -7,10 +7,12 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostTrend.Tests
 {
+    // ゴースト・トレンドの通信とサーバーの 1 対局のテスト
     public class TrendOnlineTests
     {
         readonly TrendRules _rules = new TrendRules();
 
+        // 画家と競りの種類からカードを探す近道
         static int C(int artist, AuctionType type, int nth = 0) => TrendCards.Find(artist, type, nth);
 
         /// <summary>サーバーの代わり: TrendTable を持ち、席ごとの画面へ局面を送る。</summary>
@@ -20,17 +22,20 @@ namespace BoardGames.GhostTrend.Tests
             public readonly SeatTransport[] Seats;
             public int Rejected;
 
+            // 人数と種から対局を作る
             public FakeServer(int players, int seed)
             {
                 Table = new TrendTable(players, seed);
                 Seats = Enumerable.Range(0, players).Select(s => new SeatTransport(this, s)).ToArray();
             }
 
+            // 全席に局面を配る
             public void Broadcast()
             {
                 foreach (var s in Seats) s.Deliver(Table.SnapshotFor(s.Seat));
             }
 
+            // 席から届いた手を指して、配り直す
             public void OnMessage(int seat, string message)
             {
                 if (message == TrendNetProtocol.EncodeRematch()) return;
@@ -43,11 +48,13 @@ namespace BoardGames.GhostTrend.Tests
             }
         }
 
+        // 席とサーバーをつなぐ通信（テスト用）
         sealed class SeatTransport : IMatchTransport
         {
             readonly FakeServer _server;
             public readonly int Seat;
 
+            // サーバーと席を覚える
             public SeatTransport(FakeServer server, int seat)
             {
                 _server = server;
@@ -59,6 +66,7 @@ namespace BoardGames.GhostTrend.Tests
             public void Deliver(string message) => MessageReceived?.Invoke(message);
         }
 
+        // 合法手からでたらめに 1 つ選ぶ
         static TrendMove PickRandom(List<TrendMove> moves, Random rng)
         {
             // 値上げばかりにならないよう、半分は降りる系の手を選ぶ
@@ -68,6 +76,7 @@ namespace BoardGames.GhostTrend.Tests
 
         // ---------- メッセージ形式 ----------
 
+        // すべての種類の手が、文字にして戻すと同じになる
         [Test]
         public void Move_RoundTripsAllKinds()
         {
@@ -86,6 +95,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsFalse(TrendNetProtocol.TryDecodeMove("M|1|x", out _));
         }
 
+        // 入札の途中・ラウンドのあとの局面も、文字にして戻すと同じになる
         [Test]
         public void Snapshot_RoundTrips_MidSealedAuctionAfterARound()
         {
@@ -112,6 +122,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(-1, v.Money[1]);
         }
 
+        // 壊れた局面のメッセージは受け付けない
         [Test]
         public void Snapshot_RejectsBrokenMessages()
         {
@@ -124,6 +135,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsFalse(TrendNetProtocol.TryDecodeSnapshot("", out _));
         }
 
+        // 局面の文字に、ほかの人の手札は入らない
         [Test]
         public void Snapshot_DoesNotContainOtherHands()
         {
@@ -155,6 +167,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsTrue(t.IsOver);
         }
 
+        // 全席が人で始まり、同じ種なら同じ対局になる
         [TestCase(3)]
         [TestCase(4)]
         [TestCase(5)]
@@ -179,6 +192,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(a.SnapshotFor(1), b.SnapshotFor(1));
         }
 
+        // お金で順位を付け、同じなら同じ順位、結果は 1 位で決まる
         [Test]
         public void Table_RanksByMoney_TiesShareARank_AndResultFollowsFirstPlace()
         {
@@ -193,6 +207,7 @@ namespace BoardGames.GhostTrend.Tests
             else Assert.AreEqual(GameStatus.Draw, t.SeatResult.Status);
         }
 
+        // 違う席・不正な手・CPU の席の手は断る
         [Test]
         public void Table_RejectsWrongSeatIllegalMovesAndCpuSeats()
         {
@@ -207,6 +222,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(3, t.HumanCount);
         }
 
+        // 手番の席を CPU が代わるとすぐ進み、作り直しても同じになる
         [Test]
         public void Takeover_OfTheCurrentSeat_PlaysOnAtOnce_AndIsReproducible()
         {
@@ -221,6 +237,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.AreEqual(2, a.Ranks[seat], "代わった席は最下位");
         }
 
+        // 早く抜けた人ほど順位が下
         [Test]
         public void Ranks_PutEarlierLeaversLower()
         {
@@ -234,6 +251,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsTrue(Enumerable.Range(0, 5).Where(s => s != first && s != second).All(s => t.Ranks[s] <= 2));
         }
 
+        // 時間切れの自動の手は、競りでは降り、出品ではカードを選ぶ
         [Test]
         public void AutoMove_PassesInAuctions_AndPicksACardWhenItMustPlay()
         {
@@ -259,6 +277,7 @@ namespace BoardGames.GhostTrend.Tests
             }
         }
 
+        // すべての席のオンライン対局が、サーバーを通して最後まで進む
         [TestCase(3)]
         [TestCase(5)]
         public void OnlineMatches_ForEverySeat_PlayToTheEnd_ThroughTheServer(int players)
@@ -286,6 +305,7 @@ namespace BoardGames.GhostTrend.Tests
             Assert.IsTrue(ms[1].OpponentWantsRematch);
         }
 
+        // オンライン対局はほかの席あての局面を無視する
         [Test]
         public void OnlineMatch_IgnoresSnapshotsForOtherSeat()
         {

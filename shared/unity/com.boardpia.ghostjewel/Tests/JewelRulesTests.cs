@@ -5,10 +5,12 @@ using NUnit.Framework;
 
 namespace BoardGames.GhostJewel.Tests
 {
+    // ゴースト・ジュエルのルールのテスト
     public class JewelRulesTests
     {
         readonly JewelRules _rules = new JewelRules();
 
+        // 新しい対局を作る
         static JewelState NewGame(int players, int seed = 1)
         {
             var s = JewelSetup.CreateRandom(new Random(seed), players);
@@ -18,6 +20,7 @@ namespace BoardGames.GhostJewel.Tests
             return s;
         }
 
+        // カードと館の主の枚数
         [Test]
         public void CardsAndNobles_HaveTheExpectedCounts()
         {
@@ -30,6 +33,7 @@ namespace BoardGames.GhostJewel.Tests
                 Assert.AreEqual(18, JewelCards.All.Count(c => c.Bonus == color), "色ごとに同じ枚数");
         }
 
+        // 人数に合わせて宝石・場のカード・館の主を配る
         [TestCase(2, 4)]
         [TestCase(3, 5)]
         [TestCase(4, 7)]
@@ -44,6 +48,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(40 - 4, s.Decks[0].Count);
         }
 
+        // ちがう色を 3 個取ると、場から手元へ移る
         [Test]
         public void TakeThreeDifferent_MovesGemsFromBank()
         {
@@ -55,6 +60,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(0, s.Players[0].Gems[Gem.Aqua], "元の局面は変わらない");
         }
 
+        // 同じ色を 2 個取るには、その山に 4 個以上いる
         [Test]
         public void TakeTwo_NeedsFourInThePile()
         {
@@ -64,6 +70,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.IsFalse(_rules.IsLegal(s, JewelMove.TakeTwo(Gem.Aqua)));
         }
 
+        // 残りの色が少なければ、その数だけ取る
         [Test]
         public void TakeGems_TakesFewerWhenFewColorsRemain()
         {
@@ -73,6 +80,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.IsFalse(_rules.IsLegal(s, JewelMove.TakeGemsOf(Gem.Aqua)));
         }
 
+        // 予約するとゴールドがもらえ、場が補充される
         [Test]
         public void Reserve_GivesGoldAndRefillsTheMarket()
         {
@@ -85,6 +93,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(top, next.Market[0][1]);
         }
 
+        // 予約は 3 枚まで
         [Test]
         public void Reserve_IsLimitedToThree()
         {
@@ -94,6 +103,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.IsFalse(_rules.GetLegalMoves(s).Any(m => m.Kind == MoveKind.Reserve || m.Kind == MoveKind.ReserveDeck));
         }
 
+        // 買うときは割引、宝石、ゴールドの順に使う
         [Test]
         public void Buy_UsesBonusThenGemsThenGold()
         {
@@ -123,6 +133,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(5, next.Bank[Gem.Gold]);
         }
 
+        // 宝石が多すぎたら、手番の終わりまでに返す
         [Test]
         public void TooManyGems_MustBeReturnedBeforeTheTurnEnds()
         {
@@ -141,6 +152,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(10, next.Players[0].GemTotal);
         }
 
+        // 館の主は手番の終わりに訪れる
         [Test]
         public void Noble_VisitsAtTheEndOfTheTurn()
         {
@@ -154,6 +166,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.IsFalse(next.Nobles.Contains(noble));
         }
 
+        // 15 点に届いたら、その周を終えて終局
         [Test]
         public void ReachingFifteen_FinishesTheRoundThenEnds()
         {
@@ -169,6 +182,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(GameResult.WinFor(0).ToString(), next.Result.ToString());
         }
 
+        // 同点ならカードが少ない人の勝ち
         [Test]
         public void Tie_GoesToTheFewerCards()
         {
@@ -183,6 +197,7 @@ namespace BoardGames.GhostJewel.Tests
             Assert.AreEqual(1, next.Result.Winner);
         }
 
+        // 見えている局面では、ほかの人が山札から予約したカードが伏せられる
         [Test]
         public void PlayerView_HidesOthersDeckReservations()
         {

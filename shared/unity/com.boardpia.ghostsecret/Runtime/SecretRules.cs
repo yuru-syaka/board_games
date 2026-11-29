@@ -12,6 +12,7 @@ namespace BoardGames.GhostSecret
     /// </summary>
     public sealed class SecretRules : IGameRules<SecretState, SecretMove>
     {
+        // 今の段階で手番の人が指せる手
         public IReadOnlyList<SecretMove> GetLegalMoves(SecretState s)
         {
             var moves = new List<SecretMove>();
@@ -19,16 +20,19 @@ namespace BoardGames.GhostSecret
             int me = s.CurrentPlayer;
             switch (s.Phase)
             {
+                // ウラナイの続き: そのまま戻すか、上下を入れ替えるか
                 case SecretPhase.Fortune:
                     moves.Add(SecretMove.FortuneOrder(false));
                     if (s.Peek.Count >= 2) moves.Add(SecretMove.FortuneOrder(true));
                     return moves;
+                // アカリの続き: 交換するか、しないか
                 case SecretPhase.Lamp:
                     moves.Add(SecretMove.LampSwap(false));
                     moves.Add(SecretMove.LampSwap(true));
                     return moves;
             }
 
+            // 手札のカードごとに、出し方をすべて並べる
             var others = Targets(s, me, includeSelf: false);
             foreach (int card in s.Players[me].Hand)
             {
@@ -37,17 +41,20 @@ namespace BoardGames.GhostSecret
                 {
                     case Ghost.Curse:
                         break; // 自分からは出せない
+                    // ササヤキ: 相手と数字の組み合わせすべて（選べる人がいなければ、だれも選ばずに出す）
                     case Ghost.Whisper:
                         if (others.Count == 0) moves.Add(SecretMove.Play(card));
                         foreach (int t in others)
                             for (int g = 0; g < Ghost.Kinds; g++)
                                 if (SecretCards.IsGuessable(g)) moves.Add(SecretMove.Play(card, t, g));
                         break;
+                    // クラベ・アカリ: 相手を選ぶ（選べる人がいなければ、だれも選ばずに出す）
                     case Ghost.Compare:
                     case Ghost.Lamp:
                         if (others.Count == 0) moves.Add(SecretMove.Play(card));
                         foreach (int t in others) moves.Add(SecretMove.Play(card, t));
                         break;
+                    // フキトバシ: 自分も選べる
                     case Ghost.Blow:
                         foreach (int t in Targets(s, me, includeSelf: true)) moves.Add(SecretMove.Play(card, t));
                         break;
@@ -75,6 +82,7 @@ namespace BoardGames.GhostSecret
             return list;
         }
 
+        // 合法手の一覧に入っていれば合法
         public bool IsLegal(SecretState s, SecretMove move)
         {
             foreach (var m in GetLegalMoves(s))
@@ -85,6 +93,7 @@ namespace BoardGames.GhostSecret
         public SecretState ApplyMove(SecretState state, SecretMove move)
         {
             if (!IsLegal(state, move)) throw new ArgumentException("illegal move: " + move);
+            // 局面を写し、段階に合わせて手を行い、知っている手札を整理する
             var s = state.Clone();
             s.Ply++;
             switch (s.Phase)
@@ -103,10 +112,12 @@ namespace BoardGames.GhostSecret
             return s;
         }
 
+        // 結果は局面が持っている
         public GameResult GetResult(SecretState state) => state.Result;
 
         // ---------- 手番 ----------
 
+        // カードを出し、数字ごとの効果を行う
         static void ApplyPlay(SecretState s, SecretMove m)
         {
             int p = s.CurrentPlayer;
@@ -118,6 +129,7 @@ namespace BoardGames.GhostSecret
 
             switch (v)
             {
+                // ササヤキ: 当たれば相手が脱落、外れたら相手に自分の手札を見られる
                 case Ghost.Whisper:
                     if (m.Target < 0)
                     {
@@ -139,6 +151,7 @@ namespace BoardGames.GhostSecret
                     }
                     break;
 
+                // ウラナイ: 山札の上 2 枚を見る（戻す順番は次の手で決める）
                 case Ghost.Fortune:
                     {
                         int n = Math.Min(2, s.Deck.Count);
@@ -157,10 +170,12 @@ namespace BoardGames.GhostSecret
                         return; // 戻す順番を決めるまで手番は終わらない
                     }
 
+                // ウワサ: 手札を次の人に渡す
                 case Ghost.Rumor:
                     PassHands(s, p);
                     break;
 
+                // クラベ: 手札を見せ合い、小さい方が脱落
                 case Ghost.Compare:
                     if (m.Target < 0)
                     {
@@ -179,11 +194,13 @@ namespace BoardGames.GhostSecret
                     }
                     break;
 
+                // カクレ: 次の自分の番まで守られる
                 case Ghost.Hide:
                     me.Protected = true;
                     s.AddEvent(EventKind.Hidden, p);
                     break;
 
+                // フキトバシ: 相手の手札を捨てさせ、引き直させる（ヒミツなら脱落、ノロイなら出した人が脱落）
                 case Ghost.Blow:
                     {
                         var target = s.Players[m.Target];
@@ -204,6 +221,7 @@ namespace BoardGames.GhostSecret
                     }
                     break;
 
+                // アカリ: 相手の手札を見る（交換するかは次の手で決める）
                 case Ghost.Lamp:
                     if (m.Target < 0)
                     {
@@ -219,6 +237,7 @@ namespace BoardGames.GhostSecret
                         return; // 交換するかを決めるまで手番は終わらない
                     }
 
+                // ヒミツ: 出したら脱落
                 case Ghost.Secret:
                     Eliminate(s, p, EliminationReason.SecretLost, m.Card);
                     break;
@@ -226,6 +245,7 @@ namespace BoardGames.GhostSecret
             EndTurn(s);
         }
 
+        // ウラナイの続き: 決めた順番で山札の上に戻して手番を終える
         static void ApplyFortune(SecretState s, SecretMove m)
         {
             int p = s.CurrentPlayer;
@@ -240,6 +260,7 @@ namespace BoardGames.GhostSecret
             EndTurn(s);
         }
 
+        // アカリの続き: 交換するなら手札を取り替えて、手番を終える
         static void ApplyLamp(SecretState s, SecretMove m)
         {
             int p = s.CurrentPlayer;
@@ -286,6 +307,7 @@ namespace BoardGames.GhostSecret
             }
         }
 
+        // 1 枚引く（山札が尽きていたら、伏せて脇に置いたカードを引く）
         static void Draw(SecretState s, int q)
         {
             int card;
@@ -322,6 +344,7 @@ namespace BoardGames.GhostSecret
 
         // ---------- 手番・ラウンドの終わり ----------
 
+        // 残りが 1 人ならラウンドの終わり、山札が尽きたら手札を比べ、そうでなければ次の人の番
         static void EndTurn(SecretState s)
         {
             if (s.ActiveCount <= 1)
@@ -340,6 +363,7 @@ namespace BoardGames.GhostSecret
             StartTurn(s, NextActive(s, s.CurrentPlayer));
         }
 
+        // from の次の、まだ脱落していない人
         static int NextActive(SecretState s, int from)
         {
             for (int i = 1; i <= s.PlayerCount; i++)
@@ -350,6 +374,7 @@ namespace BoardGames.GhostSecret
             return from;
         }
 
+        // q の手番を始める（カクレが切れ、1 枚引く）
         static void StartTurn(SecretState s, int q)
         {
             s.CurrentPlayer = q;
@@ -358,6 +383,7 @@ namespace BoardGames.GhostSecret
             Draw(s, q);
         }
 
+        // 山札が尽きた: 手札の数字が一番大きい人（同じなら出したカードの合計が大きい人）の勝ち
         static void Showdown(SecretState s)
         {
             int bestValue = -1, bestSum = -1;
@@ -384,6 +410,7 @@ namespace BoardGames.GhostSecret
             EndRound(s, winners);
         }
 
+        // ラウンドの勝者にかけらを渡し、決まった数に届いた人がいれば終局
         static void EndRound(SecretState s, List<int> winners)
         {
             foreach (int w in winners)
@@ -400,6 +427,7 @@ namespace BoardGames.GhostSecret
                 Finish(s, reached);
                 return;
             }
+            // ラウンドの上限に届いたら、かけらの一番多い人の勝ち
             if (s.Round >= SecretLogic.MaxRounds)
             {
                 int most = 0;
@@ -424,6 +452,7 @@ namespace BoardGames.GhostSecret
             StartRound(s, starter);
         }
 
+        // 終局: 1 人ならその人の勝ち、並んだら引き分け
         static void Finish(SecretState s, List<int> top)
         {
             s.Result = top.Count == 1 ? GameResult.WinFor(top[0]) : GameResult.Draw;
@@ -434,11 +463,13 @@ namespace BoardGames.GhostSecret
         /// <summary>新しいラウンドを準備して、starter の手番を始める(山札は種とラウンドの番号から決まる)。</summary>
         internal static void StartRound(SecretState s, int starter)
         {
+            // ラウンドの番号を進め、山札を作ってシャッフルする
             s.Round++;
             var ids = new List<int>();
             for (int c = 0; c < SecretCards.Count; c++) ids.Add(c);
             Shuffle(ids, new Random(unchecked(s.Seed * 1000003 + s.Round * 7919 + 13)));
 
+            // 全員の手札・出したカード・脱落・カクレ・知っていることを片付ける
             foreach (var pl in s.Players)
             {
                 pl.Hand.Clear();
@@ -453,6 +484,7 @@ namespace BoardGames.GhostSecret
             s.Peek.Clear();
             s.PendingTarget = -1;
 
+            // 1 枚を伏せて脇に置き、2 人なら 2 枚を表向きで脇に置く
             s.SetAside = s.Deck[s.Deck.Count - 1];
             s.Deck.RemoveAt(s.Deck.Count - 1);
             if (s.PlayerCount == 2)
@@ -462,6 +494,7 @@ namespace BoardGames.GhostSecret
                     s.Deck.RemoveAt(s.Deck.Count - 1);
                 }
 
+            // 全員に 1 枚ずつ配り、最初の人の手番を始める
             s.RoundStarter = starter;
             s.AddEvent(EventKind.RoundStart, starter, amount: s.Round);
             for (int i = 0; i < s.PlayerCount; i++) Draw(s, (starter + i) % s.PlayerCount);
@@ -482,6 +515,7 @@ namespace BoardGames.GhostSecret
             }
         }
 
+        // ばらばらに並べ替える
         static void Shuffle<T>(List<T> list, Random rng)
         {
             for (int i = list.Count - 1; i > 0; i--)
@@ -504,6 +538,7 @@ namespace BoardGames.GhostSecret
     /// <summary>対局の始まりの局面を作る。</summary>
     public static class SecretSetup
     {
+        // 乱数で種と最初の手番を決めて始める
         public static SecretState CreateRandom(Random rng, int playerCount)
         {
             if (!SecretLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));

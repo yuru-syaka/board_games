@@ -11,8 +11,10 @@ namespace BoardGames.CenturyGhost
     /// </summary>
     public sealed class CenturyCpu : ICpuPlayer<CenturyPlayerView, CenturyMove>
     {
+        // 魂のランクごとの値打ち
         static readonly double[] RankWorth = { 0.5, 1.0, 1.5, 2.0 };
 
+        // 乱数
         readonly Random _rng;
 
         public CenturyCpu(Random rng = null)
@@ -22,11 +24,13 @@ namespace BoardGames.CenturyGhost
 
         public CenturyMove ChooseMove(CenturyPlayerView view)
         {
+            // 手番の人と相手。終盤かどうか
             var me = view.Players[view.CurrentPlayer];
             var opp = view.Players[1 - view.CurrentPlayer];
             bool endgame = view.FinalRound || opp.Ghosts.Count >= CenturyLogic.GhostsToEnd - 1 ||
                            me.Ghosts.Count >= CenturyLogic.GhostsToEnd - 1 || view.Ply >= CenturyLogic.MaxPlies - 10;
 
+            // 手ごとに、指したあとの自分の状態に点を付けて、一番高い手を選ぶ
             CenturyMove best = null;
             double bestScore = double.NegativeInfinity;
             foreach (var move in view.GetLegalMoves())
@@ -44,14 +48,17 @@ namespace BoardGames.CenturyGhost
 
         internal static double Evaluate(PlayerData p, Table t, bool endgame, bool lastTurn)
         {
+            // おばけとコインの点を大きく見る
             double v = 3.0 * (p.GhostPoints + p.CoinPoints);
 
             // 最終手番では残った魂は点数としての価値しかない
             if (lastTurn) return v + p.Spirits.Score;
 
+            // 魂の値打ちと、おばけを呼べそうな近さ
             v += Worth(p.Spirits);
             v += Progress(p.Spirits, t.GhostRow);
 
+            // 手札と持ちカードの値打ち（終盤は低く見る）
             double future = endgame ? 0.2 : 1.0;
             foreach (int id in p.Hand) v += 0.35 * future * Usefulness(CardCatalog.Action(id), p.Spirits);
             int owned = p.CardCount;
@@ -60,6 +67,7 @@ namespace BoardGames.CenturyGhost
             return v;
         }
 
+        // 魂の値打ちの合計
         static double Worth(Spirits s)
         {
             double w = 0;
@@ -106,6 +114,7 @@ namespace BoardGames.CenturyGhost
             }
         }
 
+        // カードそのものの値打ち
         static double BaseValue(ActionCard card)
         {
             switch (card.Kind)

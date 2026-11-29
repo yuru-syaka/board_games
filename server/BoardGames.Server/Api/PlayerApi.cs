@@ -12,8 +12,10 @@ public interface IPlayerStore
     /// <summary>レートの高い順に、レート戦を minRatedGames 局以上遊んだ人を最大 size 人（名前つき）。</summary>
     Task<IReadOnlyList<RankingEntry>> GetRankingAsync(string game, int size, int minRatedGames);
 
+    // プレイヤーの名前と戦績
     Task<PlayerProfile> GetPlayerAsync(string userId);
 
+    // 表示名を決める
     Task SetNameAsync(string userId, string name);
 
     /// <summary>その人の戦績・名前・結果へのつながりを消し、対局結果の行からその人の ID を取り除く。</summary>
@@ -23,9 +25,11 @@ public interface IPlayerStore
 /// <summary>ログインのアカウント（本番は Cognito）。</summary>
 public interface IAccountDirectory
 {
+    // ログインのアカウントを消す
     Task DeleteUserAsync(string username);
 }
 
+// API の要求（メソッド、パス、ログインのヘッダー、本文）
 public sealed record ApiRequest(string Method, string Path, string? Authorization, string? Body);
 
 /// <summary>API の返事。CacheControl は CloudFront とブラウザに「どれだけ覚えてよいか」を伝える。</summary>
@@ -41,6 +45,7 @@ public sealed class ApiSettings
     /// <summary>ランキング・プロフィールを CloudFront とブラウザが覚えてよい秒数。</summary>
     public int PublicCacheSeconds { get; init; } = 60;
 
+    // 標準の設定
     public static ApiSettings Default { get; } = new();
 }
 
@@ -57,9 +62,11 @@ public sealed class ApiSettings
 /// </summary>
 public sealed class PlayerApi
 {
+    // JSON の書き方と、覚えてはいけない返事の印
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     const string NoStore = "no-store";
 
+    // 保存先、ログインの確認、アカウント、ゲームの ID の一覧、設定、初期レート、ログ
     readonly IPlayerStore _store;
     readonly ITokenVerifier? _verifier;
     readonly IAccountDirectory _accounts;
@@ -81,8 +88,10 @@ public sealed class PlayerApi
         _log = log ?? (_ => { });
     }
 
+    // だれでも見られる返事を覚えてよい時間
     string PublicCache => $"public, max-age={_settings.PublicCacheSeconds}";
 
+    // パスを「/」で区切り、API の種類とメソッドで振り分ける
     public async Task<ApiResponse> HandleAsync(ApiRequest request)
     {
         var parts = request.Path.Trim('/').Split('/');
@@ -98,6 +107,7 @@ public sealed class PlayerApi
             case "csp-report" when parts.Length == 2 && method == "POST":
                 foreach (var line in CspReports.Parse(request.Body)) _log(line);
                 return new ApiResponse(204, "", NoStore);
+            // 自分の API は、ログインを確かめてから
             case "me":
             {
                 var user = await AuthenticateAsync(request.Authorization);
@@ -113,6 +123,7 @@ public sealed class PlayerApi
 
     // ---------- だれでも ----------
 
+    // ランキング: 知らないゲームははねる
     async Task<ApiResponse> RankingAsync(string game)
     {
         if (!_games.Contains(game)) return Error(400, "unknown_game", "そのゲームはありません。");
@@ -129,8 +140,10 @@ public sealed class PlayerApi
         return Ok(new { game, minRatedGames = _settings.RankingMinRatedGames, players }, PublicCache);
     }
 
+    // ランキングの 1 行の JSON
     sealed record RankRow(int rank, string id, string? name, int rating, int ratedGames, int wins, int losses, int draws);
 
+    // プロフィール: ID の形を確かめる（名前も戦績もなければ null）
     async Task<ApiResponse> PlayerAsync(string id)
     {
         if (!IsUserId(id)) return Error(400, "bad_id", "プレイヤーの ID が正しくありません。");
@@ -141,6 +154,7 @@ public sealed class PlayerApi
 
     // ---------- 自分 ----------
 
+    // 「Bearer ID トークン」の形なら、トークンを確かめる
     async Task<VerifiedUser?> AuthenticateAsync(string? authorization)
     {
         const string bearer = "Bearer ";
@@ -150,12 +164,14 @@ public sealed class PlayerApi
         return await _verifier.VerifyUserAsync(token);
     }
 
+    // 自分のプロフィール
     async Task<ApiResponse> MeAsync(string userId)
     {
         var profile = await _store.GetPlayerAsync(userId);
         return Ok(new { player = ProfileJson(profile) }, NoStore);
     }
 
+    // 表示名: 本文の name を読み、決まりに合えば保存する
     async Task<ApiResponse> SetNameAsync(string userId, string? body)
     {
         string? input = null;
@@ -175,6 +191,7 @@ public sealed class PlayerApi
         return Ok(new { name }, NoStore);
     }
 
+    // アカウントの削除
     async Task<ApiResponse> DeleteAsync(VerifiedUser user)
     {
         // 先に戦績などを消し、最後にログインのアカウントを消す（途中で失敗しても、もう一度削除し直せるように）
@@ -185,6 +202,7 @@ public sealed class PlayerApi
 
     // ---------- 内部 ----------
 
+    // プロフィールの JSON（知っているゲームの戦績だけ、ゲームの ID 順）
     object ProfileJson(PlayerProfile profile) => new
     {
         id = profile.UserId,
@@ -209,8 +227,10 @@ public sealed class PlayerApi
     public static bool IsUserId(string s) =>
         s.Length is > 0 and <= 64 && s.All(c => c is >= '0' and <= '9' or >= 'a' and <= 'z' or >= 'A' and <= 'Z' or '-');
 
+    // 成功の返事
     static ApiResponse Ok(object body, string cache) => new(200, JsonSerializer.Serialize(body, Json), cache);
 
+    // 失敗の返事（error の種類と日本語の説明）
     static ApiResponse Error(int status, string code, string message) =>
         new(status, JsonSerializer.Serialize(new { error = code, message }, Json), NoStore);
 }

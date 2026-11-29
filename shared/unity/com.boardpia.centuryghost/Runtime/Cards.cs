@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 namespace BoardGames.CenturyGhost
 {
+    // 術カードの種類
     public enum CardKind
     {
         /// <summary>召集: Output を受け取る。</summary>
@@ -16,6 +17,7 @@ namespace BoardGames.CenturyGhost
     /// <summary>術カード(不変)。Id は CardCatalog 内で一意。</summary>
     public sealed class ActionCard
     {
+        // 番号、種類、払う魂、もらう魂、強化の回数
         public int Id { get; }
         public CardKind Kind { get; }
         public Spirits Input { get; }
@@ -31,6 +33,7 @@ namespace BoardGames.CenturyGhost
             Upgrades = upgrades;
         }
 
+        // 召集・強化・交換のカードを作る（魂は "YYC" のような文字で書く）
         public static ActionCard Produce(int id, string output) =>
             new ActionCard(id, CardKind.Produce, Spirits.Empty, Spirits.Parse(output), 0);
 
@@ -39,6 +42,7 @@ namespace BoardGames.CenturyGhost
         public static ActionCard Trade(int id, string input, string output) =>
             new ActionCard(id, CardKind.Trade, Spirits.Parse(input), Spirits.Parse(output), 0);
 
+        // ログやテストで読みやすい文字にする
         public override string ToString()
         {
             switch (Kind)
@@ -53,6 +57,7 @@ namespace BoardGames.CenturyGhost
     /// <summary>おばけカード(不変)。</summary>
     public sealed class GhostCard
     {
+        // 番号、名前、呼ぶのに払う魂、点数
         public int Id { get; }
         public string Name { get; }
         public Spirits Cost { get; }
@@ -66,6 +71,7 @@ namespace BoardGames.CenturyGhost
             Points = points;
         }
 
+        // ログやテストで読みやすい文字にする
         public override string ToString() => $"G{Id} {Cost}={Points}";
     }
 
@@ -75,6 +81,7 @@ namespace BoardGames.CenturyGhost
         /// <summary>初期手札(各プレイヤーが同じ内容の別カードを持つ)。</summary>
         public static readonly int[][] StartingHands = { new[] { 0, 1 }, new[] { 2, 3 } };
 
+        // 術カード（初期手札と市場のカード）
         static readonly ActionCard[] Actions =
         {
             // 初期手札
@@ -107,6 +114,7 @@ namespace BoardGames.CenturyGhost
             ActionCard.Trade(30, "YYYYY", "VV"),
         };
 
+        // おばけカード 20 枚（払う魂が多いほど点が高い）
         static readonly GhostCard[] Ghosts =
         {
             new GhostCard(0, "ちびおばけ", "YYCC", 6),
@@ -131,6 +139,7 @@ namespace BoardGames.CenturyGhost
             new GhostCard(19, "おおおばけ", "VVVVV", 20),
         };
 
+        // 番号から術カードを引く表
         static readonly Dictionary<int, ActionCard> ActionById = new Dictionary<int, ActionCard>();
 
         static CardCatalog()
@@ -138,6 +147,7 @@ namespace BoardGames.CenturyGhost
             foreach (var a in Actions) ActionById.Add(a.Id, a);
         }
 
+        // 番号から術カード・おばけカードを引く（ない番号なら例外）
         public static ActionCard Action(int id) =>
             ActionById.TryGetValue(id, out var a) ? a : throw new ArgumentOutOfRangeException(nameof(id), id, "Unknown card");
 
@@ -148,12 +158,14 @@ namespace BoardGames.CenturyGhost
 
         public static bool IsGhost(int id) => id >= 0 && id < Ghosts.Length;
 
+        // 市場に並ぶ術カード（番号 10 以上）
         public static IEnumerable<int> MarketCardIds()
         {
             foreach (var a in Actions)
                 if (a.Id >= 10) yield return a.Id;
         }
 
+        // おばけカードの枚数
         public static int GhostCount => Ghosts.Length;
     }
 }

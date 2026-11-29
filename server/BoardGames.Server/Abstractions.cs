@@ -6,6 +6,7 @@ namespace BoardGames.Server;
 /// </summary>
 public sealed class MatchRecord
 {
+    // 対局の ID とゲームの ID
     public required string Id { get; init; }
     public required string Game { get; init; }
     /// <summary>席 0 / 1 の接続 ID（いなければ null）。</summary>
@@ -14,6 +15,7 @@ public sealed class MatchRecord
     public string? Code { get; set; }
     /// <summary>2 人そろって対局が始まっているか。</summary>
     public bool Started { get; set; }
+    // 乱数の種（局面を作り直すときに使う）
     public int Seed { get; set; }
     /// <summary>これまでの手。"席:手のメッセージ"（例: "0:M|1|4"）。</summary>
     public List<string> Moves { get; init; } = new();
@@ -63,6 +65,7 @@ public sealed class MatchRecord
         AwaySince = new long?[capacity], Users = new string?[capacity], TimeoutStrikes = new int[capacity],
     };
 
+    // 2 人用の部屋の、相手の席
     public int OtherSeat(int seat) => 1 - seat;
 
     /// <summary>
@@ -120,6 +123,7 @@ public sealed record ConnectionRecord(string ConnectionId, string MatchId, int S
 /// <summary>対局・接続・待ち行列・ルームコードの保存先（本番は DynamoDB、テストはメモリ）。</summary>
 public interface IMatchStore
 {
+    // 対局を読む（なければ null）
     Task<MatchRecord?> GetMatchAsync(string matchId);
 
     /// <summary>
@@ -128,8 +132,10 @@ public interface IMatchStore
     /// </summary>
     Task<bool> TryPutMatchAsync(MatchRecord match);
 
+    // 対局を消す
     Task DeleteMatchAsync(string matchId);
 
+    // 接続の記録を読む・書く・消す
     Task<ConnectionRecord?> GetConnectionAsync(string connectionId);
     Task PutConnectionAsync(ConnectionRecord connection);
     Task DeleteConnectionAsync(string connectionId);
@@ -146,6 +152,7 @@ public interface IMatchStore
     /// <summary>ルームコードを、まだ使われていなければ予約する。</summary>
     Task<bool> TryReserveCodeAsync(string game, string code, string matchId);
 
+    // ルームコードから対局を探す
     Task<string?> FindCodeAsync(string game, string code);
 
     /// <summary>ルームコードがこの対局のものなら消す。</summary>
@@ -154,8 +161,10 @@ public interface IMatchStore
     /// <summary>合言葉 → 対局と席、を覚える（Resume で探すため）。</summary>
     Task PutTokenAsync(string token, string matchId, int seat);
 
+    // 合言葉から対局と席を探す
     Task<(string MatchId, int Seat)?> FindTokenAsync(string token);
 
+    // 合言葉を消す
     Task DeleteTokenAsync(string token);
 
     /// <summary>

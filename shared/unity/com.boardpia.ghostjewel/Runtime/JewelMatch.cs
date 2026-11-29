@@ -6,11 +6,14 @@ namespace BoardGames.GhostJewel
     /// <summary>画面に出してよい情報だけをまとめた、あるプレイヤー視点の局面。</summary>
     public sealed class MatchSnapshot
     {
+        // 見えている局面
         public JewelPlayerView View { get; }
+        // 見えている局面の値をそのまま見せる近道
         public int PlayerCount => View.PlayerCount;
         public int CurrentPlayer => View.CurrentPlayer;
         public int Ply => View.Ply;
         public GameResult Result => View.Result;
+        // 新しい対局の最初の局面か
         public bool IsNewGame => View.Ply == 0;
 
         public MatchSnapshot(JewelPlayerView view)
@@ -22,12 +25,14 @@ namespace BoardGames.GhostJewel
         public static bool StartsNewGame(MatchSnapshot previous, MatchSnapshot next) =>
             previous == null ? next.IsNewGame : next.Ply < previous.Ply || (previous.Result.IsOver && !next.Result.IsOver);
 
+        // 局面から、その席の見えている局面を作る
         public static MatchSnapshot For(JewelState state, int viewer) => new MatchSnapshot(JewelPlayerView.Create(state, viewer));
     }
 
     /// <summary>画面から見た 1 対局。View は Snapshot を描画し、自分の手を SubmitLocalMove で送るだけ。</summary>
     public interface IJewelMatch
     {
+        // 自分の席、今の局面、局面が変わったとき、自分の手を指す
         int LocalPlayer { get; }
         MatchSnapshot Snapshot { get; }
         event Action<MatchSnapshot> SnapshotChanged;
@@ -37,28 +42,35 @@ namespace BoardGames.GhostJewel
     /// <summary>人間(P0)対 CPU(P1..)。CPU の手は View が演出を挟んでから PlayCpuTurn で進める。</summary>
     public sealed class LocalCpuMatch : IJewelMatch
     {
+        // 人の席（ほかの席はすべて CPU）
         public const int Human = 0;
 
+        // ルール、乱数、人数、席ごとの CPU、本当の局面
         readonly JewelRules _rules = new JewelRules();
         readonly Random _rng;
         readonly int _playerCount;
         JewelCpu _cpu;
         JewelState _state;
 
+        // 自分の席はいつも人の席、人数
         public int LocalPlayer => Human;
         public int PlayerCount => _playerCount;
         public MatchSnapshot Snapshot { get; private set; }
+        // 局面が変わったとき
         public event Action<MatchSnapshot> SnapshotChanged;
 
         public LocalCpuMatch(Random rng, int playerCount)
         {
+            // 人数が正しいか確かめる
             if (!JewelLogic.IsValidPlayerCount(playerCount)) throw new ArgumentOutOfRangeException(nameof(playerCount));
             _rng = rng ?? new Random();
             _playerCount = playerCount;
         }
 
+        // 人以外の番なら CPU の番
         public bool IsCpuTurn => _state != null && !_state.Result.IsOver && _state.CurrentPlayer != Human;
 
+        // 席ごとに CPU を作り、最初の局面を配る
         public void StartNewGame()
         {
             _cpu = new JewelCpu(new Random(_rng.Next()));
@@ -66,6 +78,7 @@ namespace BoardGames.GhostJewel
             Publish();
         }
 
+        // 人の番で、合法な手だけを指す
         public void SubmitLocalMove(JewelMove move)
         {
             if (_state == null || _state.Result.IsOver || _state.CurrentPlayer != Human) return;
@@ -87,6 +100,7 @@ namespace BoardGames.GhostJewel
             Publish();
         }
 
+        // 人から見た局面を画面に知らせる
         void Publish()
         {
             Snapshot = MatchSnapshot.For(_state, Human);

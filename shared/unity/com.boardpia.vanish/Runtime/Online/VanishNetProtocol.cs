@@ -6,8 +6,10 @@ using BoardGames.Core;
 
 namespace BoardGames.Vanish.Online
 {
+    // 通信メッセージの種類
     public enum NetMessageKind
     {
+        // 読み取れなかったもの
         Invalid,
         /// <summary>ホスト → ゲスト: 局面。</summary>
         Snapshot,
@@ -29,13 +31,17 @@ namespace BoardGames.Vanish.Online
     /// </summary>
     public static class VanishNetProtocol
     {
+        // メッセージの形の版（形を変えたら上げる）
         public const int Version = 1;
 
+        // 先頭の 1 文字と版から、メッセージの種類を見分ける
         public static NetMessageKind KindOf(string message)
         {
             if (string.IsNullOrEmpty(message) || message.Length < 3 || message[1] != '|') return NetMessageKind.Invalid;
+            // 「|」で区切り、版が合うか確かめる
             var parts = message.Split('|');
             if (parts.Length < 2 || parts[1] != Version.ToString(CultureInfo.InvariantCulture)) return NetMessageKind.Invalid;
+            // 先頭の 1 文字が種類（S=局面、M=手、R=再戦）
             switch (message[0])
             {
                 case 'S': return NetMessageKind.Snapshot;
@@ -47,6 +53,7 @@ namespace BoardGames.Vanish.Online
 
         // ---------- Snapshot ----------
 
+        // 局面を「|」区切りの文字にする
         public static string EncodeSnapshot(VanishState s)
         {
             var sb = new StringBuilder(64);
@@ -59,6 +66,7 @@ namespace BoardGames.Vanish.Online
                 .Append('|').Append(s.LastMove.HasValue ? s.LastMove.Value.Cell.ToString(CultureInfo.InvariantCulture) : "-")
                 .Append('|').Append(s.LastVanished)
                 .Append('|').Append(s.WinningLine != null ? string.Join(",", s.WinningLine) : "-");
+            // 各プレイヤーの駒のマスを古い順に並べる
             for (int p = 0; p < 2; p++)
             {
                 var pieces = s.PiecesOf(p);
@@ -67,6 +75,7 @@ namespace BoardGames.Vanish.Online
             return sb.ToString();
         }
 
+        // 局面の文字を読み、値の範囲を確かめながら局面に戻す（おかしければ false）
         public static bool TryDecodeSnapshot(string message, out VanishState state)
         {
             state = null;
@@ -80,6 +89,7 @@ namespace BoardGames.Vanish.Online
             if (!Enum.IsDefined(typeof(GameStatus), status) || !Enum.IsDefined(typeof(EndReason), reason)) return false;
             if (vanished != VanishState.Empty && !IsCell(vanished)) return false;
 
+            // 直前の手（「-」ならなし）
             VanishMove? lastMove = null;
             if (p[7] != "-")
             {
@@ -87,9 +97,11 @@ namespace BoardGames.Vanish.Online
                 lastMove = VanishMove.Place(cell);
             }
 
+            // そろった列（「-」ならなし）
             int[] line = null;
             if (p[9] != "-" && !TryDecodeLine(p[9], out line)) return false;
 
+            // 両者の駒の並び（同じマスが 2 回出てきたらおかしい）
             var order = new int[2][];
             var used = new bool[VanishState.CellCount];
             for (int player = 0; player < 2; player++)
@@ -98,6 +110,7 @@ namespace BoardGames.Vanish.Online
             }
 
             GameResult result;
+            // 結果（勝ち・引き分け・続いている）を戻す
             switch ((GameStatus)status)
             {
                 case GameStatus.Win:
@@ -118,8 +131,10 @@ namespace BoardGames.Vanish.Online
 
         // ---------- Move ----------
 
+        // 手を文字にする
         public static string EncodeMove(VanishMove m) => $"M|{Version}|{m.Cell}";
 
+        // 手の文字を読む（形がおかしければ false）
         public static bool TryDecodeMove(string message, out VanishMove move)
         {
             move = default;
@@ -132,10 +147,12 @@ namespace BoardGames.Vanish.Online
 
         // ---------- Rematch ----------
 
+        // 再戦の希望の文字
         public static string EncodeRematch() => $"R|{Version}";
 
         // ---------- 内部 ----------
 
+        // 駒の並び「c,c,c」を読む（「-」なら駒なし。3 体まで）
         static bool TryDecodeOrder(string body, bool[] used, out int[] order)
         {
             order = null;
@@ -157,6 +174,7 @@ namespace BoardGames.Vanish.Online
             return true;
         }
 
+        // そろった列「c0,c1,c2」を読み、本当にある列か確かめる
         static bool TryDecodeLine(string body, out int[] line)
         {
             line = null;
@@ -174,11 +192,14 @@ namespace BoardGames.Vanish.Online
             return false;
         }
 
+        // 数字を読む（マイナスも読む）
         static bool Int(string s, out int value) =>
             int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value);
 
+        // 席の番号として正しいか
         static bool IsPlayer(int p) => p == 0 || p == 1;
 
+        // マスの番号として正しいか
         static bool IsCell(int c) => c >= 0 && c < VanishState.CellCount;
     }
 }

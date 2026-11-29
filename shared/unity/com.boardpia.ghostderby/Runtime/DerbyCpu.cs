@@ -9,8 +9,10 @@ namespace BoardGames.GhostDerby
     /// </summary>
     public sealed class DerbyCpu : ICpuPlayer<DerbyPlayerView, DerbyMove>
     {
+        // レースを試す回数
         const int Trials = 48;
 
+        // 乱数
         readonly Random _rng;
         /// <summary>高い配当をどれだけ好むか。</summary>
         readonly double _longshot;
@@ -21,6 +23,7 @@ namespace BoardGames.GhostDerby
 
         public DerbyCpu(Random rng)
         {
+            // CPU ごとに性格（大穴好き・賭ける強さ・追い賭けのしやすさ）を乱数で決める
             _rng = rng ?? new Random();
             _longshot = -0.04 + _rng.NextDouble() * 0.12;
             _boldness = 0.2 + _rng.NextDouble() * 0.3;
@@ -29,6 +32,7 @@ namespace BoardGames.GhostDerby
 
         public DerbyMove ChooseMove(DerbyPlayerView v)
         {
+            // 段階ごとに選び方を変える
             if (v.GetLegalMoves().Count == 0) throw new InvalidOperationException("no legal moves");
             switch (v.Phase)
             {
@@ -38,6 +42,7 @@ namespace BoardGames.GhostDerby
             }
         }
 
+        // 先賭け: 期待値に大穴の好みとゆらぎを足して一番のおばけを選び、額は性格と期待値で決める
         DerbyMove ChooseBet(DerbyPlayerView v)
         {
             Estimate(v, out var p1, out var p2);
@@ -54,11 +59,13 @@ namespace BoardGames.GhostDerby
             }
             int coins = v.Coins(v.Viewer);
             double frac = _boldness * (1 + Math.Max(-0.5, Math.Min(1, bestEv)));
+            // 最後のレースで負けていれば強めに賭ける
             if (v.Race == DerbyLogic.Races && IsBehind(v)) frac += 0.25;
             int amount = Math.Max(1, Math.Min(Math.Min(DerbyLogic.MaxBet, coins), (int)Math.Round(coins * frac)));
             return DerbyMove.Bet(best, amount);
         }
 
+        // いたずら: 自分の賭けたおばけを助けるか、一番勝ちそうな相手のおばけをじゃまする
         DerbyMove ChooseTrick(DerbyPlayerView v)
         {
             Estimate(v, out var p1, out var _);
@@ -89,6 +96,7 @@ namespace BoardGames.GhostDerby
             return best;
         }
 
+        // 追い賭け: 期待値が一番高いおばけに、下限を超えたときだけ賭ける
         DerbyMove ChooseChase(DerbyPlayerView v)
         {
             Estimate(v, out var p1, out var p2);
@@ -108,6 +116,7 @@ namespace BoardGames.GhostDerby
             return DerbyMove.Chase(best, amount);
         }
 
+        // ほかにコインの多い人がいるか
         static bool IsBehind(DerbyPlayerView v)
         {
             int mine = v.Coins(v.Viewer);
@@ -121,6 +130,7 @@ namespace BoardGames.GhostDerby
         {
             first = new double[DerbyLogic.Runners];
             second = new double[DerbyLogic.Runners];
+            // めくった走る札に印を付ける
             var seen = new bool[DerbyLogic.RunCardCount];
             foreach (int c in v.Seen) seen[c] = true;
 
@@ -129,6 +139,7 @@ namespace BoardGames.GhostDerby
             var done = new int[DerbyLogic.Finishers];
             var deck = new int[DerbyLogic.RunCardCount];
 
+            // 残りの走る札をでたらめにめくって、3 体ゴールするまで走らせる
             for (int t = 0; t < Trials; t++)
             {
                 int finished = v.Finish.Count;
@@ -159,6 +170,7 @@ namespace BoardGames.GhostDerby
                     pos[r] += DerbyCards.Steps(v.OddsOf(r), DerbyCards.RunIndex(card));
                     if (pos[r] >= DerbyLogic.Goal) done[finished++] = r;
                 }
+                // 1 着・2 着になった回数を確率に足す
                 first[done[0]] += 1.0 / Trials;
                 if (finished >= 2) second[done[1]] += 1.0 / Trials;
             }

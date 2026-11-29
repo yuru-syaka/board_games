@@ -37,13 +37,16 @@ namespace BoardGames.GhostGold.Tests
         }
     }
 
+    // ゴースト・ゴールドのルールのテスト
     public class GoldRulesTests
     {
         const Choice Go = Choice.Go, Back = Choice.Return;
         readonly GoldRules _rules = new GoldRules();
 
+        // その種類の最後の出来事
         static GoldEvent Last(GoldState s, EventKind kind) => s.Events.Last(e => e.Kind == kind);
 
+        // カードは 31 枚、3 種類
         [Test]
         public void Cards_Are31CardsOf3Kinds()
         {
@@ -56,6 +59,7 @@ namespace BoardGames.GhostGold.Tests
                 Assert.AreEqual(3, Enumerable.Range(0, 31).Count(c => GoldCards.HazardOf(c) == k));
         }
 
+        // 最初に 1 夜目の 1 枚目をめくる
         [Test]
         public void Setup_RevealsTheFirstCardOfNight1()
         {
@@ -68,6 +72,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(RelicStatus.InDeck == s.Relics[0] || RelicStatus.OnPath == s.Relics[0], true);
         }
 
+        // 同じ種なら同じ始まり方になる
         [Test]
         public void Setup_IsTheSameForTheSameSeed()
         {
@@ -77,6 +82,7 @@ namespace BoardGames.GhostGold.Tests
             CollectionAssert.AreEqual(a.Path, b.Path);
         }
 
+        // 金貨は探検中の人で分け、余りは通路に残る
         [Test]
         public void Treasure_IsSplitAmongExplorers_AndTheRestStaysOnThePath()
         {
@@ -90,6 +96,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(1, e.Amount2);
         }
 
+        // 決定は席の順に出し、まとめて公開する
         [Test]
         public void Decisions_AreTakenInSeatOrder_AndRevealedTogether()
         {
@@ -105,6 +112,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(1, s.CurrentPlayer); // 次の 1 枚のあと、探検中の 1 番から
         }
 
+        // ほかの人の決定は、全員が決めるまで伏せる
         [Test]
         public void OtherPlayersDecisions_AreHiddenUntilEveryoneHasDecided()
         {
@@ -117,6 +125,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.IsTrue(other.Masked.Deck.All(c => c == -1));
         }
 
+        // 1 人だけで帰ると、通路の余りと秘宝をもらえる
         [Test]
         public void ReturningAlone_TakesTheLeftoverAndTheRelics()
         {
@@ -135,6 +144,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(1, s.Leftover);
         }
 
+        // 何人かで帰ると余りを分け、秘宝は残る
         [Test]
         public void ReturningTogether_SplitsTheLeftover_AndLeavesTheRelics()
         {
@@ -150,6 +160,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(1, s.Leftover);
         }
 
+        // 同じ怪異が 2 枚出ると探検中の全員がおどかされ、その怪異が 1 枚取り除かれる
         [Test]
         public void TheSameHazardTwice_ScaresEveryoneExploring_AndRemovesOneCopy()
         {
@@ -173,6 +184,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(RelicStatus.InDeck == s.Relics[1] || RelicStatus.OnPath == s.Relics[1], true);
         }
 
+        // 守る金貨が少なすぎるときは、お守りを使わない
         [Test]
         public void TheAmulet_IsKeptWhenThereIsTooLittleToSave()
         {
@@ -183,6 +195,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(0, s.Players[0].Safe);
         }
 
+        // 違う怪異ならおどかされない
         [Test]
         public void DifferentHazards_DoNotScare()
         {
@@ -193,6 +206,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(2, s.Path.Count);
         }
 
+        // 全員が帰ると夜が終わり、通路の秘宝はなくなる
         [Test]
         public void WhenEveryoneReturns_TheNightEnds_AndRelicsOnThePathAreLost()
         {
@@ -203,6 +217,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(2, s.Night);
         }
 
+        // 山札が尽きたら、探検中の人は全員帰る
         [Test]
         public void WhenTheDeckRunsOut_EveryoneExploringGoesHome()
         {
@@ -217,6 +232,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(2, s.Night);
         }
 
+        // めくられなかった秘宝は、次の夜も山札に残る
         [Test]
         public void UnrevealedRelics_StayInTheDeckForLaterNights()
         {
@@ -227,6 +243,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(14 + 12 + 2, s.Deck.Count + s.Path.Count);
         }
 
+        // 5 夜目が終わったら、点の一番多い人の勝ち
         [Test]
         public void AfterTheFifthNight_TheHighestScoreWins()
         {
@@ -245,6 +262,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(0, _rules.GetLegalMoves(s).Count);
         }
 
+        // 点も秘宝の数も同じなら引き分け
         [Test]
         public void ATieOnScoreAndRelics_IsADraw()
         {
@@ -256,6 +274,7 @@ namespace BoardGames.GhostGold.Tests
             CollectionAssert.AreEqual(new[] { 0, 0 }, GoldRules.Ranking(s));
         }
 
+        // 不正な手は断る
         [Test]
         public void IllegalMoves_AreRejected()
         {
@@ -265,6 +284,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.AreEqual(2, _rules.GetLegalMoves(s).Count);
         }
 
+        // 指しても元の局面は変わらない
         [Test]
         public void ApplyMove_DoesNotChangeTheOldState()
         {
@@ -276,6 +296,7 @@ namespace BoardGames.GhostGold.Tests
             Assert.IsFalse(s.Players[0].Decided);
         }
 
+        // 見えている局面で、山札の残りを数えられる
         [Test]
         public void View_CountsWhatIsLeftInTheDeck()
         {

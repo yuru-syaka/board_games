@@ -3,6 +3,7 @@ using BoardGames.Core;
 
 namespace BoardGames.GhostJewel
 {
+    // 手番の段階
     public enum JewelPhase
     {
         /// <summary>ふつうの手番(宝石を取る・予約・買う)。</summary>
@@ -24,10 +25,12 @@ namespace BoardGames.GhostJewel
         public readonly List<int> Reserved = new List<int>();
         /// <summary>Reserved と同じ並びで、山札から(相手には見えない)予約したか。</summary>
         public readonly List<bool> ReservedFromDeck = new List<bool>();
+        // 買ったカード、訪れた館の主、点数
         public readonly List<int> Bought = new List<int>();
         public readonly List<int> Nobles = new List<int>();
         public int Points;
 
+        // 持っている宝石の合計
         public int GemTotal
         {
             get
@@ -38,6 +41,7 @@ namespace BoardGames.GhostJewel
             }
         }
 
+        // 写しを作る
         public JewelPlayer Clone()
         {
             var p = new JewelPlayer { Points = Points };
@@ -56,6 +60,7 @@ namespace BoardGames.GhostJewel
     /// </summary>
     public sealed class JewelState
     {
+        // 人数と、それぞれの手元
         public int PlayerCount { get; }
         public JewelPlayer[] Players { get; }
         /// <summary>場に残っている宝石(長さ 6)。</summary>
@@ -66,11 +71,14 @@ namespace BoardGames.GhostJewel
         public int[][] Market { get; }
         /// <summary>まだだれも訪れていない館の主。</summary>
         public List<int> Nobles { get; }
+        // 画面に見せる出来事
         public List<JewelEvent> Events { get; }
 
+        // 手番の人
         public int CurrentPlayer;
         /// <summary>最初の手番の人。最終ラウンドは、手番がこの人に戻る直前で終わる。</summary>
         public int StartPlayer;
+        // 段階、最終ラウンドか、手数
         public JewelPhase Phase;
         public bool FinalRound;
         public int Ply;
@@ -78,6 +86,7 @@ namespace BoardGames.GhostJewel
         public int PassStreak;
         public GameResult Result = GameResult.Ongoing;
 
+        // 人数分の手元、場の宝石、段ごとの山札と場（空きは -1）を用意する
         public JewelState(int playerCount)
         {
             PlayerCount = playerCount;
@@ -96,8 +105,10 @@ namespace BoardGames.GhostJewel
             Events = new List<JewelEvent>();
         }
 
+        // 手番の人の手元
         public JewelPlayer Current => Players[CurrentPlayer];
 
+        // 写しを作る（出来事の一覧も写す）
         public JewelState Clone()
         {
             var s = new JewelState(PlayerCount)
@@ -122,6 +133,7 @@ namespace BoardGames.GhostJewel
             return s;
         }
 
+        // 出来事を足す（通し番号は一覧の長さ）
         public void AddEvent(EventKind kind, int player, int card = -1, int tier = -1, int slot = -1, int gem = -1, int noble = -1,
             int amount = 0, int[] gems = null)
         {

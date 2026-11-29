@@ -6,15 +6,19 @@ using NUnit.Framework;
 
 namespace BoardGames.Geister.Tests
 {
+    // ゴースト・ガイスターのルールのテスト
     public class GeisterRulesTests
     {
+        // 善玉・悪玉の短い名前
         static readonly GhostType G = GhostType.Good;
         static readonly GhostType E = GhostType.Evil;
 
         readonly GeisterRules _rules = new GeisterRules();
 
+        // 善玉 4・悪玉 4 の配置
         static GhostType[] Layout() => new[] { G, G, G, G, E, E, E, E };
 
+        // 盤上のおばけ・取られたおばけを作る近道
         static Ghost On(int id, int owner, GhostType type, int x, int y) =>
             new Ghost(id, owner, type, x, y, GhostStatus.OnBoard);
 
@@ -23,6 +27,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- 初期配置 ----------
 
+        // 最初の配置で、1 人 8 体が決まった場所に並ぶ
         [Test]
         public void Setup_PlacesEightGhostsPerPlayerInStartArea()
         {
@@ -39,6 +44,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(GameStatus.Ongoing, _rules.GetResult(s).Status);
         }
 
+        // おかしな配置は受け付けない
         [Test]
         public void Setup_RejectsInvalidLayout()
         {
@@ -47,6 +53,7 @@ namespace BoardGames.Geister.Tests
             Assert.Throws<ArgumentException>(() => GeisterSetup.Create(new[] { G, E }, Layout(), 0));
         }
 
+        // ランダムな配置はいつも善玉 4・悪玉 4
         [Test]
         public void RandomLayout_AlwaysHasFourOfEach()
         {
@@ -61,6 +68,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- 合法手 ----------
 
+        // 最初の局面の合法手の数
         [Test]
         public void InitialPosition_HasExpectedMoveCount()
         {
@@ -70,6 +78,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(8, _rules.GetLegalMoves(s).Count);
         }
 
+        // 自分のおばけの上や盤の外には動けない
         [Test]
         public void CannotMoveOntoOwnGhostOrOffBoard()
         {
@@ -85,6 +94,7 @@ namespace BoardGames.Geister.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, GeisterMove.Step(0, 1, 0, 1, -1)));
         }
 
+        // 斜めや 2 マス先には動けない
         [Test]
         public void CannotMoveDiagonallyOrTwoSquares()
         {
@@ -93,6 +103,7 @@ namespace BoardGames.Geister.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, GeisterMove.Step(4, 1, 1, 1, 3)));
         }
 
+        // 相手のおばけは動かせない
         [Test]
         public void CannotMoveOpponentGhost()
         {
@@ -100,6 +111,7 @@ namespace BoardGames.Geister.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, GeisterMove.Step(12, 1, 4, 1, 3)));
         }
 
+        // 指すと手番が移り、元の局面は変わらない
         [Test]
         public void ApplyMove_SwitchesTurnAndDoesNotMutateOriginal()
         {
@@ -112,6 +124,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(0, s.CurrentPlayer);
         }
 
+        // 相手のおばけのマスに動くと取れる
         [Test]
         public void MovingOntoOpponent_CapturesIt()
         {
@@ -130,6 +143,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- 脱出 ----------
 
+        // 相手側の角にいる善玉は脱出でき、勝つ
         [Test]
         public void GoodGhostOnOpponentCorner_CanEscapeAndWins()
         {
@@ -149,6 +163,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(GhostStatus.Escaped, next.GetGhost(0).Status);
         }
 
+        // 悪玉は角にいても脱出できない
         [Test]
         public void EvilGhostOnOpponentCorner_CannotEscape()
         {
@@ -161,6 +176,7 @@ namespace BoardGames.Geister.Tests
             Assert.Throws<ArgumentException>(() => _rules.ApplyMove(s, GeisterMove.Escape(0, 5, 5)));
         }
 
+        // 自陣の角や真ん中の善玉は脱出できない
         [Test]
         public void GoodGhostOnOwnCornerOrMiddle_CannotEscape()
         {
@@ -172,6 +188,7 @@ namespace BoardGames.Geister.Tests
             Assert.IsFalse(_rules.GetLegalMoves(s).Any(m => m.IsEscape));
         }
 
+        // 後手は下の角から脱出する
         [Test]
         public void Player1_EscapesFromBottomCorners()
         {
@@ -188,6 +205,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- 勝敗 ----------
 
+        // 相手の善玉を 4 体取れば勝ち
         [Test]
         public void CapturingFourthGoodGhost_Wins()
         {
@@ -204,6 +222,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(next.Result.Winner, _rules.GetResult(next).Winner);
         }
 
+        // 相手の悪玉を 4 体取ってしまうと負け
         [Test]
         public void CapturingFourthEvilGhost_LosesForCapturer()
         {
@@ -219,6 +238,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(EndReason.LostAllEvil, next.EndReason);
         }
 
+        // 善玉 3 体ではまだ終わらない
         [Test]
         public void CapturingThirdGoodGhost_DoesNotEndGame()
         {
@@ -232,6 +252,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(GameStatus.Ongoing, next.Result.Status);
         }
 
+        // 終わったあとは指せる手がない
         [Test]
         public void NoMovesAfterGameOver()
         {
@@ -243,6 +264,7 @@ namespace BoardGames.Geister.Tests
             Assert.IsEmpty(_rules.GetLegalMoves(next));
         }
 
+        // 手数の上限で引き分け
         [Test]
         public void ReachingPlyLimit_IsDraw()
         {
@@ -256,6 +278,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(EndReason.TurnLimit, next.EndReason);
         }
 
+        // 盤上におばけがいれば、指せる手はいつもある
         [Test]
         public void PlayerWithGhostsOnBoard_AlwaysHasMoves()
         {
@@ -271,6 +294,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- PlayerView ----------
 
+        // 見えている局面では、相手の盤上のおばけの正体が伏せられる
         [Test]
         public void PlayerView_HidesOpponentTypesOnBoard()
         {
@@ -283,6 +307,7 @@ namespace BoardGames.Geister.Tests
             }
         }
 
+        // 取られたおばけの正体は見える
         [Test]
         public void PlayerView_RevealsCapturedGhosts()
         {
@@ -298,6 +323,7 @@ namespace BoardGames.Geister.Tests
             Assert.AreEqual(1, view.CapturedCount(1, E));
         }
 
+        // 見えている局面の合法手はルールと同じ
         [Test]
         public void PlayerView_LegalMovesMatchRules()
         {
@@ -312,6 +338,7 @@ namespace BoardGames.Geister.Tests
             }
         }
 
+        // 自分の手番でなければ指せる手はない
         [Test]
         public void PlayerView_NotYourTurn_HasNoMoves()
         {
@@ -321,6 +348,7 @@ namespace BoardGames.Geister.Tests
 
         // ---------- ランダム対局 ----------
 
+        // でたらめに指しても必ず終わり、結果も正しい
         [Test]
         public void RandomGames_AlwaysTerminateWithValidResult()
         {

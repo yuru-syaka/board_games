@@ -18,6 +18,7 @@ public static class CspReports
     /// <summary>1 回の報告から書くログの行数の上限（同じページの違反がまとめて届くことがあるため）。</summary>
     public const int MaxEntries = 5;
 
+    // 本文を読み、違反 1 件ごとに 1 行の文字にする
     public static IReadOnlyList<string> Parse(string? body)
     {
         var lines = new List<string>();
@@ -26,12 +27,14 @@ public static class CspReports
         {
             using var doc = JsonDocument.Parse(body);
             var root = doc.RootElement;
+            // 古い形式（csp-report）
             if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("csp-report", out var classic))
             {
                 lines.Add(Line(Str(classic, "effective-directive") ?? Str(classic, "violated-directive"),
                     Str(classic, "blocked-uri"), Str(classic, "document-uri"), Str(classic, "source-file"),
                     Num(classic, "line-number"), Str(classic, "disposition")));
             }
+            // 新しい形式（報告の配列）
             else if (root.ValueKind == JsonValueKind.Array)
             {
                 foreach (var report in root.EnumerateArray())
@@ -51,6 +54,7 @@ public static class CspReports
         return lines;
     }
 
+    // 1 行のログの形にする
     static string Line(string? directive, string? blocked, string? page, string? source, long? line, string? disposition) =>
         "csp-violation" +
         $" directive={Clean(directive)}" +
@@ -75,6 +79,7 @@ public static class CspReports
         return oneLine.Length > 200 ? oneLine.Substring(0, 200) + "…" : oneLine;
     }
 
+    // 文字・数の値を取り出す（なければ null）
     static string? Str(JsonElement e, string name) =>
         e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 

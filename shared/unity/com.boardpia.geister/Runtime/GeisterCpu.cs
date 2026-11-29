@@ -10,11 +10,13 @@ namespace BoardGames.Geister
     /// </summary>
     public sealed class GeisterCpu : ICpuPlayer<GeisterPlayerView, GeisterMove>
     {
+        // 点数の目安: 勝ち、善玉を取る値打ち、悪玉を取ってしまう損、相手が取りに来る見込み
         const double WinScore = 100000;
         const double GoodValue = 120;
         const double EvilCaptureCost = 70;
         const double OpponentCaptureChance = 0.6;
 
+        // 乱数、相手のおばけごとの前進の回数、最後に見た手数
         readonly Random _rng;
         readonly Dictionary<int, int> _advanceCount = new Dictionary<int, int>();
         int _lastSeenPly = -1;
@@ -26,14 +28,17 @@ namespace BoardGames.Geister
 
         public GeisterMove ChooseMove(GeisterPlayerView view)
         {
+            // 指せる手と、相手の前の手の記録
             var moves = view.GetLegalMoves();
             if (moves.Count == 0) throw new InvalidOperationException("No legal moves for CPU");
 
             ObserveOpponent(view);
 
+            // 脱出できるなら必ず脱出する
             foreach (var m in moves)
                 if (m.IsEscape) return m;
 
+            // 手ごとに点を付け、少しだけ乱数を足して一番高い手を選ぶ
             var goodProb = EstimateGoodProbabilities(view);
             double bestScore = double.NegativeInfinity;
             var best = moves[0];
@@ -52,11 +57,13 @@ namespace BoardGames.Geister
         /// <summary>直前の相手の手を見て、前進した駒を記録する。</summary>
         void ObserveOpponent(GeisterPlayerView view)
         {
+            // 同じ局面を二度数えないようにする
             if (view.Ply == _lastSeenPly || view.LastMove == null) return;
             _lastSeenPly = view.Ply;
 
             var last = view.LastMove.Value;
             int idx = GeisterBoard.FindById(view.Ghosts, last.GhostId);
+            // 相手のおばけが、こちらの陣地へ近づいたら 1 回と数える
             if (idx < 0 || view.Ghosts[idx].Owner == view.Viewer || last.IsEscape) return;
 
             int opponent = 1 - view.Viewer;
@@ -73,6 +80,7 @@ namespace BoardGames.Geister
         internal Dictionary<int, double> EstimateGoodProbabilities(GeisterPlayerView view)
         {
             int opponent = 1 - view.Viewer;
+            // 残っている相手の善玉の数を、前進の回数で重みを付けて配る
             int goodLeft = GeisterBoard.GoodPerPlayer - view.CapturedCount(opponent, GhostType.Good);
             var weights = new Dictionary<int, double>();
             double total = 0;
@@ -93,6 +101,7 @@ namespace BoardGames.Geister
             return probs;
         }
 
+        // 1 手指したあとの盤を想像して点を付ける
         double Evaluate(GeisterPlayerView view, GeisterMove move, Dictionary<int, double> goodProb)
         {
             int me = view.Viewer;
@@ -108,6 +117,7 @@ namespace BoardGames.Geister
             int myGoodLeft = GeisterBoard.GoodPerPlayer - view.CapturedCount(me, GhostType.Good);
             int myEvilLeft = GeisterBoard.EvilPerPlayer - view.CapturedCount(me, GhostType.Evil);
 
+            // 相手のおばけを取る手: 善玉なら得、悪玉なら損（確率で重みを付ける）
             int target = GeisterBoard.FindAt(ghosts, move.ToX, move.ToY);
             if (target >= 0)
             {
@@ -179,6 +189,7 @@ namespace BoardGames.Geister
             return score;
         }
 
+        // owner のおばけが (x, y) の隣にいるか
         static bool AdjacentToOwner(IReadOnlyList<Ghost> ghosts, int owner, int x, int y)
         {
             foreach (var g in ghosts)
@@ -198,6 +209,7 @@ namespace BoardGames.Geister
             return true;
         }
 
+        // 自陣の角までの距離
         static int DistanceToOwnCorner(int me, int x, int y) => GeisterBoard.DistanceToEscape(1 - me, x, y);
     }
 }

@@ -5,18 +5,22 @@ using NUnit.Framework;
 
 namespace BoardGames.CenturyGhost.Tests
 {
+    // ゴースト・センチュリーの CPU のテスト
     public class CenturyCpuTests
     {
         readonly CenturyRules _rules = new CenturyRules();
 
+        // プレイヤーの情報を作る近道
         static PlayerData Player(string spirits, int[] hand, int[] played = null, int[] ghosts = null) =>
             new PlayerData(Spirits.Parse(spirits), hand, played ?? new int[0], ghosts ?? new int[0], 0, 0);
 
+        // 2 人の情報から局面を作る
         static CenturyState State(PlayerData p0, PlayerData p1) =>
             CenturySetup.CreateCustom(p0, p1,
                 new Table(new[] { 10, 11, 12, 13, 14, 15 }, Enumerable.Repeat(Spirits.Empty, 6), new[] { 0, 1, 2, 3, 4 }, 4, 4),
                 new[] { 16, 17 }, new[] { 5, 6 }, 0, 0);
 
+        // 払えるおばけは呼ぶ
         [Test]
         public void ClaimsAffordableGhost()
         {
@@ -25,6 +29,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreEqual(CenturyMove.Claim(0), move);
         }
 
+        // 手札に役立つものがなければ休む
         [Test]
         public void RestsWhenNothingUsefulIsInHand()
         {
@@ -35,6 +40,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.AreNotEqual(MoveKind.Play, move.Kind);
         }
 
+        // いつも合法な手を選ぶ
         [Test]
         public void AlwaysChoosesLegalMove()
         {
@@ -52,6 +58,7 @@ namespace BoardGames.CenturyGhost.Tests
             }
         }
 
+        // CPU 同士なら、おばけを集めて終わる
         [Test]
         public void CpuVsCpu_GamesFinishByCollectingGhosts()
         {
@@ -72,6 +79,7 @@ namespace BoardGames.CenturyGhost.Tests
             Assert.GreaterOrEqual(collected, games - 1);
         }
 
+        // でたらめに指す相手に勝つ
         [Test]
         public void CpuBeatsRandomPlayer()
         {

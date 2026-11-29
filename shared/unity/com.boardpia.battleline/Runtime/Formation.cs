@@ -6,6 +6,7 @@ namespace BoardGames.BattleLine
     /// <summary>隊列の役(数値が大きいほど強い)。</summary>
     public enum FormationType
     {
+        // 弱い順: バラ・連番・同色・同数字・同色連番
         Host,
         Skirmish,
         Battalion,
@@ -16,10 +17,12 @@ namespace BoardGames.BattleLine
     /// <summary>隊列の強さ。霧のフラッグでは役を無視して合計だけで比べる。</summary>
     public readonly struct FormationRank : IComparable<FormationRank>
     {
+        // 役、合計、霧のフラッグか
         public readonly FormationType Type;
         public readonly int Sum;
         public readonly bool Fog;
 
+        // 役と合計と霧を受け取る
         public FormationRank(FormationType type, int sum, bool fog)
         {
             Type = type;
@@ -30,8 +33,10 @@ namespace BoardGames.BattleLine
         /// <summary>比較用の値(役 × 100 + 合計。霧なら合計だけ)。</summary>
         public int Score => Fog ? Sum : (int)Type * 100 + Sum;
 
+        // 比較用の値で強さを比べる
         public int CompareTo(FormationRank other) => Score.CompareTo(other.Score);
 
+        // ログやテストで読みやすい文字にする
         public override string ToString() => Fog ? $"Fog({Sum})" : $"{Type}({Sum})";
     }
 
@@ -56,6 +61,7 @@ namespace BoardGames.BattleLine
         /// </summary>
         public static bool TryBest(IReadOnlyList<int> cards, int required, bool fog, bool[] pool, out FormationRank best)
         {
+            // 部隊カードの色と数字、士気戦術を分けて集める
             var colors = new List<int>(4);
             var values = new List<int>(4);
             var wilds = new List<TacticKind>(3);
@@ -71,17 +77,21 @@ namespace BoardGames.BattleLine
                     wilds.Add(Card.KindOf(c));
                 }
             }
+            // 足りない枚数、隊列の全枚数
             int k = Math.Max(0, required - cards.Count);
             int n = cards.Count + k;
             best = default;
 
+            // 部隊カードの合計と、士気戦術の最大の数字の合計
             int fixedSum = 0;
             foreach (int v in values) fixedSum += v;
             int wildSum = 0;
             foreach (var w in wilds) wildSum += MaxValue(w);
 
+            // 足りない分を補えないなら作れない
             if (k > 0 && CountPool(pool) < k) return false;
 
+            // 霧のフラッグでは役を見ず、合計だけ（足りない分は大きい数字で補う）
             if (fog)
             {
                 best = new FormationRank(FormationType.Host, fixedSum + wildSum + TopValues(pool, -1, k), true);
@@ -102,6 +112,7 @@ namespace BoardGames.BattleLine
                 return true;
             }
 
+            // 同数字: 全部同じ数字で、士気戦術もその数字になれる
             for (int v = Card.MaxValue; v >= 1; v--)
             {
                 if (!AllEqual(values, v)) continue;
@@ -114,6 +125,7 @@ namespace BoardGames.BattleLine
                 return true;
             }
 
+            // 同色: 全部同じ色
             int battalion = -1;
             for (int c = 0; c < Card.Colors; c++)
             {
@@ -128,6 +140,7 @@ namespace BoardGames.BattleLine
                 return true;
             }
 
+            // 連番（色はばらばらでよい）
             int skirmish = BestRun(values, wilds, n, k, pool, -1);
             if (skirmish >= 0)
             {
@@ -135,6 +148,7 @@ namespace BoardGames.BattleLine
                 return true;
             }
 
+            // どれでもなければバラ
             best = new FormationRank(FormationType.Host, fixedSum + wildSum + TopValues(pool, -1, k), false);
             return true;
         }
@@ -145,6 +159,7 @@ namespace BoardGames.BattleLine
         /// </summary>
         static int BestRun(List<int> values, List<TacticKind> wilds, int n, int k, bool[] pool, int color)
         {
+            // 大きい数字の並びから順に、並びに入れるか試す
             for (int start = Card.MaxValue - n + 1; start >= 1; start--)
             {
                 int end = start + n - 1;
@@ -193,6 +208,7 @@ namespace BoardGames.BattleLine
             return false;
         }
 
+        // pool にその数字（色の指定があればその色）のカードがあるか
         static bool PoolHas(bool[] pool, int value, int color)
         {
             if (pool == null) return false;
@@ -214,6 +230,7 @@ namespace BoardGames.BattleLine
             }
         }
 
+        // 士気戦術がなれる一番大きい数字
         static int MaxValue(TacticKind kind)
         {
             switch (kind)
@@ -225,6 +242,7 @@ namespace BoardGames.BattleLine
             }
         }
 
+        // 全部が同じ値か
         static bool AllEqual(List<int> list, int value)
         {
             foreach (int x in list)
@@ -232,6 +250,7 @@ namespace BoardGames.BattleLine
             return true;
         }
 
+        // pool の枚数、その数字の枚数、その色の枚数
         static int CountPool(bool[] pool)
         {
             if (pool == null) return 0;

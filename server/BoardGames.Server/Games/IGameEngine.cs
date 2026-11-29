@@ -28,6 +28,7 @@ public interface IGameEngine
 /// <summary>対局中の局面。サーバーは「種 ＋ 手の一覧」から毎回作り直す。</summary>
 public interface IGameSession
 {
+    // 終わったか
     bool IsOver { get; }
 
     /// <summary>勝敗（終局していなければ Ongoing）。</summary>

@@ -4,8 +4,10 @@ using BoardGames.Core;
 
 namespace BoardGames.Gobblet
 {
+    // ゴースト・ゴブレットのルール（大きい駒で小さい駒にかぶせられる三目並べ）
     public sealed class GobbletRules : IGameRules<GobbletState, GobbletMove>
     {
+        // 指せる手の一覧（終わっていれば空）
         public IReadOnlyList<GobbletMove> GetLegalMoves(GobbletState state)
         {
             if (state.Result.IsOver) return Array.Empty<GobbletMove>();
@@ -17,6 +19,7 @@ namespace BoardGames.Gobblet
         /// <summary>手持ちから置く手 → 盤上の駒を動かす手 の順に列挙する。</summary>
         internal static void AddMoves(GobbletState state, int player, List<GobbletMove> moves)
         {
+            // 手持ちの各大きさの駒を、置けるマスすべてに置く手
             for (int z = 0; z < 3; z++)
             {
                 var size = (PieceSize)z;
@@ -25,6 +28,7 @@ namespace BoardGames.Gobblet
                     if (state.CanCover(size, to)) moves.Add(GobbletMove.Place(size, to));
             }
 
+            // 盤上の自分の駒（一番上）を、ほかのマスへ動かす手
             for (int from = 0; from < GobbletState.CellCount; from++)
             {
                 var top = state.Top(from);
@@ -34,6 +38,7 @@ namespace BoardGames.Gobblet
             }
         }
 
+        // player に指せる手が 1 つでもあるか
         static bool HasAnyMove(GobbletState state, int player)
         {
             var moves = new List<GobbletMove>();
@@ -41,6 +46,7 @@ namespace BoardGames.Gobblet
             return moves.Count > 0;
         }
 
+        // 置く先にかぶせられるか、手持ち・動かす元の駒が正しいかを確かめる
         public bool IsLegal(GobbletState state, GobbletMove move)
         {
             if (state.Result.IsOver) return false;
@@ -52,6 +58,7 @@ namespace BoardGames.Gobblet
             return top.HasValue && top.Value.Owner == state.CurrentPlayer && top.Value.Size == move.Size;
         }
 
+        // 確かめてから指す
         public GobbletState ApplyMove(GobbletState state, GobbletMove move)
         {
             if (!IsLegal(state, move)) throw new ArgumentException($"Illegal move: {move}");
@@ -61,10 +68,12 @@ namespace BoardGames.Gobblet
         /// <summary>合法性チェックを省いた ApplyMove(CPU の探索用)。</summary>
         internal static GobbletState ApplyUnchecked(GobbletState state, GobbletMove move)
         {
+            // 手番の人と相手、盤の写し
             int mover = state.CurrentPlayer;
             int opponent = 1 - mover;
             var stacks = state.CopyStacks();
 
+            // 動かす手なら、元のマスから一番上の駒を持ち上げる
             if (!move.IsFromHand)
             {
                 var from = stacks[move.From];
@@ -72,6 +81,7 @@ namespace BoardGames.Gobblet
                 Array.Copy(from, lifted, lifted.Length);
                 stacks[move.From] = lifted;
             }
+            // 置く先に自分の駒を積む
             var dest = stacks[move.To];
             var pushed = new Piece[dest.Length + 1];
             Array.Copy(dest, pushed, dest.Length);
@@ -93,6 +103,7 @@ namespace BoardGames.Gobblet
                 reason = EndReason.Line;
             }
 
+            // 次の人に指せる手がなければ指した側の勝ち、手数の上限なら引き分け
             int ply = state.Ply + 1;
             var next = new GobbletState(stacks, opponent, ply, result, reason, move, line);
             if (result.IsOver) return next;
@@ -104,6 +115,7 @@ namespace BoardGames.Gobblet
             return next;
         }
 
+        // 結果は局面が持っている
         public GameResult GetResult(GobbletState state) => state.Result;
     }
 }

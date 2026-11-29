@@ -12,6 +12,7 @@ public delegate bool MoveDecoder<TMove>(string message, out TMove move);
 /// </summary>
 public sealed class RuleSession<TState, TMove> : IGameSession
 {
+    // ルール、合法か確かめる関数、手番の人を求める関数、手を読む・書く関数、局面を書く関数、今の局面
     readonly IGameRules<TState, TMove> _rules;
     readonly Func<TState, TMove, bool> _isLegal;
     readonly Func<TState, int> _currentPlayer;
@@ -29,6 +30,7 @@ public sealed class RuleSession<TState, TMove> : IGameSession
         Func<TMove, string> encodeMove,
         Func<TState, int, string> snapshotFor)
     {
+        // 渡された関数を覚える
         _state = initial;
         _rules = rules;
         _isLegal = isLegal;
@@ -38,12 +40,16 @@ public sealed class RuleSession<TState, TMove> : IGameSession
         _snapshotFor = snapshotFor;
     }
 
+    // 終わったか
     public bool IsOver => _rules.GetResult(_state).IsOver;
 
+    // 勝敗
     public GameResult Result => _rules.GetResult(_state);
 
+    // 今の手番の席
     public int CurrentPlayer => _currentPlayer(_state);
 
+    // 手のメッセージを読み、確かめて指す（保存用に整えた手も返す）
     public bool TryApply(int seat, string moveMessage, [NotNullWhen(true)] out string? normalizedMove)
     {
         normalizedMove = null;
@@ -54,5 +60,6 @@ public sealed class RuleSession<TState, TMove> : IGameSession
         return true;
     }
 
+    // その席に送る局面
     public string SnapshotFor(int seat) => _snapshotFor(_state, seat);
 }

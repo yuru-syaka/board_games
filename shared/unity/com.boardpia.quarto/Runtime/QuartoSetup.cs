@@ -26,6 +26,7 @@ namespace BoardGames.Quarto
         public static QuartoState CreateCustom(IReadOnlyList<int> cells, int currentPlayer, TurnPhase phase, int pieceInHand = -1,
             int ply = -1)
         {
+            // 矛盾がないか確かめてから作る
             if (!IsConsistent(cells, currentPlayer, phase, pieceInHand))
                 throw new ArgumentException("inconsistent position");
             var copy = Copy(cells);
@@ -43,6 +44,7 @@ namespace BoardGames.Quarto
             GameResult result, EndReason reason, QuartoMove? lastMove, out QuartoState state)
         {
             state = null;
+            // 手数・盤・終わった理由が矛盾していないか確かめる
             if (ply < 0 || ply > QuartoBoard.CellCount * 2) return false;
             if (!result.IsOver && !IsConsistent(cells, currentPlayer, phase, pieceInHand)) return false;
             if (result.IsOver && (cells == null || cells.Count != QuartoBoard.CellCount || !AllUnique(cells))) return false;
@@ -58,6 +60,7 @@ namespace BoardGames.Quarto
             return true;
         }
 
+        // 対局中の局面として矛盾がないか（駒の重なり・そろった列・手もちの駒）
         static bool IsConsistent(IReadOnlyList<int> cells, int currentPlayer, TurnPhase phase, int pieceInHand)
         {
             if (cells == null || cells.Count != QuartoBoard.CellCount) return false;
@@ -80,6 +83,7 @@ namespace BoardGames.Quarto
             return true;
         }
 
+        // 同じ駒が 2 回出てこないか
         static bool AllUnique(IReadOnlyList<int> cells)
         {
             int seen = 0;
@@ -92,6 +96,7 @@ namespace BoardGames.Quarto
             return true;
         }
 
+        // 盤を写す
         static int[] Copy(IReadOnlyList<int> cells)
         {
             var copy = new int[QuartoBoard.CellCount];
@@ -99,6 +104,7 @@ namespace BoardGames.Quarto
             return copy;
         }
 
+        // 盤上の駒の数
         static int CountPlaced(int[] cells)
         {
             int n = 0;

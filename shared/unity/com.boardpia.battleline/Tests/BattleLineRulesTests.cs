@@ -6,12 +6,14 @@ using static BoardGames.BattleLine.Tests.TestBoard;
 
 namespace BoardGames.BattleLine.Tests
 {
+    // ゴースト・バトルラインのルールのテスト
     public class BattleLineRulesTests
     {
         readonly BattleLineRules _rules = new BattleLineRules();
 
         // ---------- 準備 ----------
 
+        // 最初に 7 枚ずつ配る
         [Test]
         public void Setup_DealsSevenEach()
         {
@@ -26,6 +28,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(GameStatus.Ongoing, _rules.GetResult(s).Status);
         }
 
+        // おかしな山札は受け付けない
         [Test]
         public void Setup_RejectsInvalidDecks()
         {
@@ -36,6 +39,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.Throws<ArgumentException>(() => BattleLineSetup.Create(troops, tactics, 0));
         }
 
+        // 先手は対局ごとにランダム
         [Test]
         public void FirstPlayer_IsRandomOverGames()
         {
@@ -47,6 +51,7 @@ namespace BoardGames.BattleLine.Tests
 
         // ---------- 合法手 ----------
 
+        // 部隊カードは空きのあるどのフラッグにも置ける
         [Test]
         public void Troop_CanGoToAnyFlagWithSpace()
         {
@@ -60,6 +65,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.IsFalse(moves.Any(m => m.Kind == MoveKind.Pass), "部隊を出せるならパスできない");
         }
 
+        // パスは部隊カードを置けないときだけ
         [Test]
         public void Pass_OnlyWhenNoTroopPlayable()
         {
@@ -70,6 +76,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.IsTrue(moves.Any(m => m.Kind == MoveKind.Place && m.Card == Card.Fog), "戦術は出してもよい");
         }
 
+        // 戦術は相手より多く使えない
         [Test]
         public void Tactics_LimitedByOpponentCount()
         {
@@ -82,6 +89,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.IsTrue(_rules.GetLegalMoves(s).Any(m => m.Card == Card.Fog), "同数なら使える");
         }
 
+        // リーダーは 1 人 1 回だけ
         [Test]
         public void Leader_OnlyOncePerPlayer()
         {
@@ -92,6 +100,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.IsFalse(_rules.GetLegalMoves(s).Any(m => m.Card == Card.LeaderB));
         }
 
+        // 不正な行動は例外
         [Test]
         public void IllegalMove_Throws()
         {
@@ -103,6 +112,7 @@ namespace BoardGames.BattleLine.Tests
 
         // ---------- 手番の流れ ----------
 
+        // 手番は出す → 引く → 相手の番
         [Test]
         public void Turn_PlayThenDrawThenOpponent()
         {
@@ -123,6 +133,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(70, CountAll(s));
         }
 
+        // 空の山札からは引けない
         [Test]
         public void Draw_OnlyFromNonEmptyDeck()
         {
@@ -135,6 +146,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(DeckKind.Tactics, moves[0].Deck);
         }
 
+        // 山札がなければ引かずに手番が終わる
         [Test]
         public void NoDecks_TurnEndsWithoutDraw()
         {
@@ -147,6 +159,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(TurnPhase.Play, s.Phase);
         }
 
+        // パスしたら引かずに手番が終わる
         [Test]
         public void Pass_EndsTurnWithoutDraw()
         {
@@ -157,6 +170,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(1, s.HandOf(0).Count);
         }
 
+        // 2 回続けてパスしたら、確保の数で決着
         [Test]
         public void TwoPasses_EndGameByClaimCount()
         {
@@ -175,6 +189,7 @@ namespace BoardGames.BattleLine.Tests
 
         // ---------- 確保 ----------
 
+        // 両者完成なら強い方が確保する
         [Test]
         public void Claim_BothCompleteStrongerWins()
         {
@@ -186,6 +201,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(0, s.Flags[3].Claimer, "同色連番 > 同数字");
         }
 
+        // 弱ければ確保できない
         [Test]
         public void Claim_NotWhenWeaker()
         {
@@ -197,6 +213,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(-1, s.Flags[3].Claimer);
         }
 
+        // 同じ強さなら先に完成した方が確保する
         [Test]
         public void Claim_TieGoesToFirstCompleted()
         {
@@ -214,6 +231,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(1, s.Flags[3].Claimer);
         }
 
+        // 一番強い同色連番なら証明で確保できる
         [Test]
         public void Claim_ByProof_TopWedge()
         {
@@ -225,6 +243,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(0, s.Flags[2].Claimer, "8-9-10 の同色連番は、相手がどう足しても同点が最大で、同点は先に完成した側");
         }
 
+        // 見えているカードを使って証明する
         [Test]
         public void Claim_ByProof_UsesVisibleCards()
         {
@@ -239,6 +258,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(0, s.Flags[2].Claimer, "同数字(1-1-1) > 同色");
         }
 
+        // 相手がまだ上回れるなら証明できない
         [Test]
         public void Claim_ByProof_FailsWhenOpponentCanStillWin()
         {
@@ -250,6 +270,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(-1, s.Flags[2].Claimer, "青 3 か青 6 で同色連番になりうる");
         }
 
+        // 相手が完成できないなら証明できる
         [Test]
         public void Claim_ByProof_OpponentCannotComplete()
         {
@@ -263,6 +284,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(0, s.Flags[4].Claimer);
         }
 
+        // 確保できるのは指した人だけ
         [Test]
         public void Claim_OnlyByMover()
         {
@@ -275,6 +297,7 @@ namespace BoardGames.BattleLine.Tests
 
         // ---------- 勝敗 ----------
 
+        // 5 本確保で勝ち
         [Test]
         public void Win_FiveFlags()
         {
@@ -288,6 +311,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(0, _rules.GetLegalMoves(s).Count);
         }
 
+        // 隣り合う 3 本で勝ち（突破）
         [Test]
         public void Win_Breakthrough()
         {
@@ -300,6 +324,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(EndReason.Breakthrough, s.EndReason);
         }
 
+        // 隣り合う 2 本とほか 1 本では勝ちにならない
         [Test]
         public void NotWin_TwoAdjacentPlusOther()
         {
@@ -313,6 +338,7 @@ namespace BoardGames.BattleLine.Tests
 
         // ---------- 視点 ----------
 
+        // 見えている局面では相手の手札が伏せられる
         [Test]
         public void PlayerView_HidesOpponentHand()
         {
@@ -326,6 +352,7 @@ namespace BoardGames.BattleLine.Tests
             Assert.AreEqual(0, BattleLinePlayerView.Create(s, 1).GetLegalMoves().Count, "手番でない視点は合法手なし");
         }
 
+        // 見えている局面の合法手はルールと同じ
         [Test]
         public void PlayerView_LegalMovesMatchRules()
         {

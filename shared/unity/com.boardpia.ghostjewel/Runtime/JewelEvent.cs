@@ -1,5 +1,6 @@
 namespace BoardGames.GhostJewel
 {
+    // 出来事の種類
     public enum EventKind
     {
         /// <summary>対局が始まった(Player = 最初の手番)。</summary>
@@ -27,6 +28,7 @@ namespace BoardGames.GhostJewel
     /// <summary>画面に見せる出来事(公開情報)。CPU の手もこれを順に演出する。</summary>
     public readonly struct JewelEvent
     {
+        // 通し番号、種類、だれの、どのカード、段、場所、宝石、館の主、数
         public readonly int Seq;
         public readonly EventKind Kind;
         public readonly int Player;
@@ -39,6 +41,7 @@ namespace BoardGames.GhostJewel
         /// <summary>宝石の種類ごとの個数(TookGems・Bought のとき。長さ 6。それ以外は null)。</summary>
         public readonly int[] Gems;
 
+        // 値を覚える
         public JewelEvent(int seq, EventKind kind, int player, int card = -1, int tier = -1, int slot = -1, int gem = -1,
             int noble = -1, int amount = 0, int[] gems = null)
         {
@@ -54,8 +57,10 @@ namespace BoardGames.GhostJewel
             Gems = gems;
         }
 
+        // カードだけを変えた写し（伏せるとき）
         public JewelEvent WithCard(int card) => new JewelEvent(Seq, Kind, Player, card, Tier, Slot, Gem, Noble, Amount, Gems);
 
+        // ログやテストで読みやすい文字にする
         public override string ToString() => $"#{Seq} {Kind} p{Player} c{Card} t{Tier} s{Slot} g{Gem} n{Noble} a{Amount}";
     }
 }
