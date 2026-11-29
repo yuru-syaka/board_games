@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  開発日記の記事（https://boardgamepia.com/blog/2026-11-29-ghost-push.html）
+  - 記事: 押し出しゲームは終わらない。行ったり来たりを止める決まりと、先を読む CPU
+  - 新しい記事を作るときは、この形をコピーして、title / description / og:* / 日付 / 本文を書き換え、
+    blog/index.html の一覧と、対応するゲームの紹介ページからのリンクも追加する。
+  - 本文のコードは、shared/unity/com.boardpia.ghostpush の実装を短くしたもの。
+
+  共通の決まりごと:
+  - 見た目は css/style.css（共通）と css/page.css（サブページ）で決める。
+  - 公開: infra フォルダで cdk deploy WebStack を実行すると S3 にアップロードされ、
+    CloudFront のキャッシュも消えて boardgamepia.com に反映される。
+  =======================================================================
+-->
+<html lang="ja">
+<head>
+  <!-- 文字コード（日本語を正しく表示するため UTF-8） -->
+  <meta charset="UTF-8" />
+  <!-- スマートフォンでは画面の幅に合わせて表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- ページのタイトル（ブラウザのタブと検索結果に出る）と、説明文（検索結果の説明に使われる） -->
+  <title>押し出しゲームは終わらない。行ったり来たりを止める決まりと、先を読む CPU - 開発日記 - BOARD PIA</title>
+  <meta name="description" content="おばけを列ごと押して落とす「ゴースト・プッシュ」。列を押す処理の書き方、同じ手の行ったり来たりを止める決まり、アルファベータ法で先を読む CPU、落ちるおばけを前もって見せる工夫についてまとめます。" />
+
+  <!-- ファビコン（タブのアイコン）と、iPhone でホーム画面に追加したときのアイコン -->
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
+
+  <!-- OGP：SNS で URL がシェアされたときのカード（タイトル・説明・画像）。画像は images/ogp.png（1200×630） -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="押し出しゲームは終わらない。行ったり来たりを止める決まりと、先を読む CPU" />
+  <meta property="og:description" content="列を押す処理の書き方、同じ手の行ったり来たりを止める決まり、アルファベータ法で先を読む CPU、落ちるおばけを前もって見せる工夫についてまとめます。" />
+  <meta property="og:url" content="https://boardgamepia.com/blog/2026-11-29-ghost-push.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Fonts（英字ロゴの Orbitron と、日本語の M PLUS Rounded 1c）。preconnect で先に接続して表示を速くする -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&amp;family=M+PLUS+Rounded+1c:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <!-- サイト共通のスタイル（style.css）と、サブページ用のスタイル（page.css） -->
+  <link href="../css/style.css" rel="stylesheet" />
+  <link href="../css/page.css" rel="stylesheet" />
+  <!-- Google AdSense：広告を表示するためのコード（ca-pub-… はサイト運営者 ID）。審査とサイトの確認にも使う。
+       ゲームの邪魔にならないよう、プレイページ（play/）には入れていない -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <!-- ログイン（ステップ 5）。auth-config.js はデプロイのときに書き出される。ヘッダーに「ログイン / マイページ」を出す -->
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <!-- 上部のナビゲーション（左：トップへ戻るロゴ、右：メニュー。aria-current="page" が今いる場所） -->
+  <nav class="site-nav">
+    <a class="brand" href="../">BOARD PIA</a>
+    <ul>
+      <li><a href="../">ゲーム</a></li>
+      <li><a href="/ranking/">ランキング</a></li>
+      <li><a href="./" aria-current="page">開発日記</a></li>
+    </ul>
+  </nav>
+
+  <!-- ページ本体 -->
+  <main class="page">
+    <!-- パンくずリスト（今いる場所） -->
+    <p class="breadcrumb"><a href="../">ホーム</a> ＞ <a href="./">開発日記</a> ＞ 記事</p>
+
+    <!-- 記事のタイトル -->
+    <h1 class="page-title">押し出しゲームは終わらない。行ったり来たりを止める決まりと、先を読む CPU</h1>
+    <!-- 記事の日付とタグ -->
+    <div class="post-meta">
+      <time datetime="2026-11-29">2026.11.29</time>
+      <span class="tag">Unity</span>
+      <span class="tag">CPU の思考</span>
+      <span class="tag">ゴースト・プッシュ</span>
+    </div>
+
+    <!-- 記事の本文（h2 / h3 の見出し、段落、リスト、<pre><code> のコード、<div class="note"> の POINT の囲み） -->
+    <article class="prose">
+      <p>
+        こんにちは、ゆるめの社会人です。13本目のゲームとして、
+        <a href="../games/ghost-push.html">ゴースト・プッシュ</a>を追加しました。
+        5×5の盤でおばけを列ごと押し合い、相手を盤の外か墓穴へ落とす2人用のゲームです。
+        運の要素がなく、盤の上の情報もすべて見えている、このサイトではめずらしい<strong>完全情報ゲーム</strong>です。
+      </p>
+
+      <h2>どんなゲームか</h2>
+      <p>
+        おたがい5体のおばけを手前の列に並べ、まん中の1体を<strong>親分</strong>にします。盤のまん中には<strong>墓穴</strong>が1つ。
+        自分の番には、おばけを1マス動かすか、墓穴を空いているマスへ1マス動かします。
+        おばけの前にほかのおばけがいれば、敵も味方もまとめて押し、列の先が盤の外か墓穴なら、いちばん先のおばけが落ちます。
+        相手の親分を落とすか、2体落とせば勝ちです。
+      </p>
+      <p>
+        押し出すという種類は「オストル」と同じですが、親分、勝ち負けの条件、手数の上限、すぐ戻す手の禁止は、このゲームのために決めました。
+        はじめは「押す側の数が多くないと押せない」という押す力のルールも考えましたが、覚えることを減らしたかったので外し、<strong>何体でも押せる</strong>ことにしました。
+      </p>
+
+      <h2>列を押す処理は「列を集めて、先頭から動かす」</h2>
+      <p>
+        何体でも押せるので、1手で動くおばけの数は決まっていません。
+        処理は、動かすおばけから押す向きに進んで、空きマスか墓穴か盤の外に出るまでのおばけを<strong>列</strong>として集めるところから始めます。
+        列の先が盤の外か墓穴なら、列のいちばん先のおばけが落ちます。
+      </p>
+<pre><code>// 押す列: 動かすおばけと、その前に続くおばけ
+var chain = new List&lt;int&gt; { move.From };
+int cur = to;
+while (cur != OffBoard &amp;&amp; cur != hole &amp;&amp; cells[cur] != Cell.Empty)
+{
+    chain.Add(cur);
+    cur = Step(cur, move.Dir);
+}
+// cur は列の先(空き・墓穴・盤の外)。盤の外か墓穴なら、列の先頭が落ちる</code></pre>
+      <p>
+        動かすときは<strong>列の先頭から</strong>1マスずつずらします。後ろから動かすと、まだ動いていない前のおばけを上書きしてしまうからです。
+        この関数は「盤を書き換えずに、結果だけを返す」作りにしました。あとで書く CPU も画面も、同じ関数で「この手を指したらどうなるか」を調べています。
+      </p>
+
+      <h2>押し出しゲームは、放っておくと終わらない</h2>
+      <p>
+        押し出しゲームには、<strong>押されたらすぐ押し返せる</strong>という性質があります。
+        片方がおばけを1マス押すと、もう片方が同じ列をすぐ押し戻す。どちらもそれがいちばん安全な手なら、同じ2手の行ったり来たりがいつまでも続きます。
+        CPU は迷わず安全な手を選ぶので、なおさらです。
+      </p>
+      <p>そこで、仕様を決める段階で2つの決まりを入れました。</p>
+      <ul>
+        <li><strong>すぐ戻す手の禁止</strong>：相手が直前に指した手の「前の局面」に戻す手は指せない</li>
+        <li><strong>120手の上限</strong>：120手で決着しなければ、落とされた数が少ない方の勝ち（同じなら引き分け）</li>
+      </ul>
+      <p>
+        すぐ戻す手の禁止は、局面（25マスと墓穴の場所）を文字列の<strong>鍵</strong>にして持っておき、合法手を作るときに比べるだけで実装できました。
+      </p>
+<pre><code>// 指した結果が、相手の直前の手の前の局面と同じなら、その手は作らない
+if (BackKey.Length &gt; 0 &amp;&amp; PushBoard.Key(o.Cells, o.Hole) == BackKey) continue;</code></pre>
+      <p>
+        鍵はオンライン対戦で送る局面にも入れています。サーバーとブラウザが同じ鍵を持つので、どちらで合法手を数えても同じ結果になります。
+      </p>
+
+      <div class="note">
+        「戻せる手」があるゲームでは、終わらせる決まりを<strong>最初から</strong>考えておきます。人が遊ぶと「なんとなく避ける」行ったり来たりも、CPU は迷わず続けるからです。
+      </div>
+
+      <h2>CPU は「危なさ」を数えて先を読む</h2>
+      <p>
+        完全情報ゲームなので、CPU は将棋やリバーシと同じ<strong>アルファベータ法</strong>で数手先まで読みます。
+        強さは読む深さで変えていて、やさしいが2手先、ふつうが3手先、つよいが4手先です。
+      </p>
+      <p>
+        読みの先で局面に点をつける「評価」は、落とされた数の差をいちばん重くし、そのうえで各おばけの<strong>危なさ</strong>を数えています。
+      </p>
+<pre><code>double weight = PushBoard.IsBoss(c) ? 6 : 1;  // 親分は6倍だいじ
+danger += edges * 8 * weight;                // 盤のはしにいる
+if (n == hole) danger += 10 * weight;        // 墓穴のとなりにいる
+// 落ちる向きの反対側に相手のおばけがいる = 次の手で押し出される
+if (exposed &amp;&amp; enemyBehind) danger += 25 * weight;</code></pre>
+      <p>
+        いちばん重くしたのは最後の「うしろに相手がいる」です。はしにいるだけなら押されるまで1手以上かかりますが、
+        うしろに相手がいれば<strong>次の手で落とされます</strong>。読みの深さが足りない「やさしい」でも、この点数があれば目の前の危険には気づけます。
+      </p>
+      <p>手元で CPU どうしを戦わせた結果です。</p>
+      <div class="table-wrap">
+      <table style="min-width: 0">
+        <thead><tr><th>対戦</th><th>結果</th><th>1手の最長</th></tr></thead>
+        <tbody>
+          <tr><td>3手先 対 3手先（40局）</td><td>19勝 11敗 10分け</td><td>9ミリ秒</td></tr>
+          <tr><td>4手先 対 3手先（30局）</td><td>13勝 6敗 11分け</td><td>84ミリ秒</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>
+        深く読む方がはっきり勝ち越していて、強さの段階として意味があることが分かりました。4手先でも1手0.1秒以下なので、スマホのブラウザでも待たされません。
+        一方で、強い CPU どうしだとおたがい守りが固く、120手まで決着しない対局も多くなりました。上限を決めておいてよかったところです。
+      </p>
+      <p>
+        同じくらいの点の手からは、少しだけ乱数を混ぜて選んでいます。完全情報ゲームの CPU は、放っておくと毎回同じ手を指すので、何度遊んでも同じ展開にならないようにするためです。
+      </p>
+
+      <h2>どのおばけが落ちるかを、指す前に見せる</h2>
+      <p>
+        遊んでみて分かったのは、列が長くなると<strong>どのおばけが落ちるのか、指すまで分かりにくい</strong>ことでした。
+        特に、列の先に自分のおばけがいると、相手を押したつもりで自分のおばけを落としてしまいます。
+      </p>
+      <p>
+        そこで、おばけを選んで行き先にカーソルを乗せると、その手で落ちるおばけを光らせ、
+        「この手で相手のおばけが落ちる！」「注意：自分のおばけが落ちます」と表示するようにしました。
+        中身は、さきほどの列を押す関数を呼んで、結果の「落ちたおばけ」を見ているだけです。
+      </p>
+<pre><code>if (!PushBoard.TrySimulate(cells, hole, m, out var o) || o.Fallen == Cell.Empty) return;
+int victim = o.Moved[o.Moved.Length - 1];   // 列のいちばん先が落ちる
+bool mineFalls = PushBoard.OwnerOf(o.Fallen) == Local;
+_hintText.text = mineFalls ? "注意：自分のおばけが落ちます" : "この手で相手のおばけが落ちる！";</code></pre>
+      <p>
+        ルールの関数を盤を書き換えない作りにしておいたので、画面からも安心して「試しに指す」ことができました。
+      </p>
+
+      <h2>隠すものがないので、オンラインはいちばん簡単だった</h2>
+      <p>
+        これまでのゲームは、手札や伏せた賭けなど、相手に見せてはいけない情報を席ごとに消してから送る必要がありました。
+        ゴースト・プッシュは盤の上がすべて見えているので、<strong>どちらの席にも同じ局面</strong>を送ります。違うのは「どちらの席から見ているか」だけです。
+      </p>
+      <p>
+        公開の前には、本番のサーバーに2つのテスト用の接続をつなぎ、ルームコードで同じ部屋に入って、ランダムな手で最後まで対局させました。
+        42手で決着し、両方の接続に同じ結果が届くことを確かめてから、プレイページを公開しました。
+      </p>
+
+      <h2>作ってみて分かったこと</h2>
+      <ul>
+        <li>押し出しのように「戻せる手」があるゲームは、<strong>終わらせる決まり</strong>を最初から考えておく</li>
+        <li>CPU どうしの対局で、強さの段階に意味があるか、決着がつかない対局がどれくらいあるかを数字で確かめられる</li>
+        <li>ルールの処理を「盤を書き換えずに結果を返す」作りにすると、CPU の読みにも画面のお知らせにも同じものが使える</li>
+        <li>CPU の評価には、今の形だけでなく「次の手で落とされる形か」を入れておくと、浅い読みでも大きな失敗をしにくい</li>
+      </ul>
+
+      <p><a href="../play/ghost-push/">▶ ゴースト・プッシュを遊ぶ</a></p>
+    </article>
+
+    <!-- ページ下部の戻るリンク -->
+    <div class="pager">
+      <a href="./">← 開発日記一覧</a>
+      <a href="../games/ghost-push.html">ゲームの詳細を見る →</a>
+    </div>
+  </main>
+
+  <!-- フッター：プライバシーポリシー・お問い合わせへのリンクと、コピーライト -->
+  <footer>
+    <nav class="footer-links"><a href="../about.html">運営者情報</a><a href="../terms.html">利用規約</a><a href="../privacy.html">プライバシーポリシー</a><a href="../contact.html">お問い合わせ</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>
