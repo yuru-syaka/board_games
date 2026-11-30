@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「ゴースト・プッシュ」の英語の紹介ページ（https://boardgamepia.com/en/games/ghost-push.html）
+  - 日本語のページ（../../games/ghost-push.html）の英語版。
+  - scratchpad の build_en_games.py が games_en/ghost_push.py の英文から作る。
+    直すときは、このファイルを直接直してよい（作り直すときは英文のファイルも合わせる）。
+  - ゲームの画面（Unity）は日本語なので、画面の日本語と英語の対応表を載せている。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost Push | How to Play and Rules - BOARD PIA</title>
+  <meta name="description" content="How to play Ghost Push, a two-player board game where you push whole rows of ghosts on a 5×5 board to drop your opponent&#x27;s off the edge or into the grave. Rules, a sample game and tips." />
+  <link rel="canonical" href="https://boardgamepia.com/en/games/ghost-push.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/ghost-push.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/ghost-push.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/ghost-push.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="Ghost Push | How to Play and Rules" />
+  <meta property="og:description" content="Push, drop, and protect your boss. Push whole rows of ghosts to send your opponent&#x27;s off the board or into the grave." />
+  <meta property="og:url" content="https://boardgamepia.com/en/games/ghost-push.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/" aria-current="page">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/games/ghost-push.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Ghost Push</p>
+
+    <h1 class="page-title">Ghost Push</h1>
+    <p class="lead">Push, drop, and protect your boss.<br />A two-player board game where you push whole rows of ghosts to send your opponent's off the board or into the grave.</p>
+
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A blue ghost pushing a pink ghost toward the grave">
+        <path d="M12 106 H188" stroke="#9b5cff" stroke-width="3" />
+        <path d="M18 98 V58 a20 20 0 0 1 40 0 V98 l-6.7 -6 -6.6 6 -6.7 -6 -6.7 6 -6.6 -6 z" stroke="#22f3ff" stroke-width="3.5" />
+        <circle cx="32" cy="60" r="3.2" fill="#ffffff" /><circle cx="46" cy="60" r="3.2" fill="#ffffff" />
+        <path d="M62 74 H80 M74 68 l6 6 -6 6" stroke="#b6ff3b" stroke-width="3" />
+        <path d="M86 98 V58 a20 20 0 0 1 40 0 V98 l-6.7 -6 -6.6 6 -6.7 -6 -6.7 6 -6.6 -6 z" stroke="#ff2fd6" stroke-width="3.5" />
+        <circle cx="99" cy="60" r="3.2" fill="#ffffff" /><circle cx="113" cy="60" r="3.2" fill="#ffffff" />
+        <path d="M100 76 h12 M106 70 v14" stroke="#ffd23f" stroke-width="2.5" />
+        <ellipse cx="160" cy="96" rx="26" ry="9" stroke="#9b5cff" stroke-width="3.5" fill="rgba(155, 92, 255, 0.3)" />
+        <path d="M150 62 q10 -14 20 0 M146 74 q14 -10 28 0" stroke="#9b5cff" stroke-width="2.5" stroke-dasharray="4 4" />
+      </svg>
+    </div>
+
+    <a class="play-big" href="/play/ghost-push/">▶ PLAY</a>
+
+    <section class="panel">
+      <dl class="spec">
+        <dt>Genre</dt><dd>Board game / pushing and reading ahead</dd>
+        <dt>Players</dt><dd>1–2 (vs CPU / online)</dd>
+        <dt>Play time</dt><dd>About 5–10 minutes per game</dd>
+        <dt>Board and pieces</dt><dd>5×5 board / 5 ghosts each (one is the boss) + one shared grave</dd>
+        <dt>CPU levels</dt><dd>Easy, Normal and Hard</dd>
+        <dt>Controls</dt><dd>Mouse click / tap</dd>
+        <dt>Devices</dt><dd>Browsers on PC and smartphone (play right on this site)</dd>
+      </dl>
+    </section>
+
+    <article class="prose">
+      <h2>What kind of game is it?</h2>
+      <p>
+        Each player moves five ghosts on a 5×5 board and tries to <strong>push</strong> the other side's ghosts around.
+        When you move a ghost one square and another ghost is in the way, you <strong>push the whole row</strong> along with it.
+        If the end of the pushed row is <strong>off the board</strong> or the <strong>grave</strong>, the ghost at the front falls out.
+        Drop your opponent's <strong>boss</strong>, or drop <strong>two</strong> of their ghosts, to win.
+        There is no luck, and everything on the board is visible. It is a pure battle of reading ahead to see who corners the other first.
+      </p>
+
+      <h2>Rules</h2>
+      <ol>
+        <li>Each player lines up <strong>five ghosts</strong> on the row nearest to them. The one in the middle is the <strong>boss</strong> (marked with the character 親). There is one <strong>grave</strong> in the center of the board. The first player is chosen at random.</li>
+        <li>On your turn, do one of the following:
+          <ul>
+            <li><strong>Move a ghost</strong>: move one of your ghosts one square up, down, left or right. If ghosts are in the way, <strong>push the whole row one square</strong>, up to the first gap. You can push any number of ghosts, yours or your opponent's.</li>
+            <li><strong>Move the grave</strong>: move the grave one square up, down, left or right onto an <strong>empty square</strong> (the grave does not push ghosts).</li>
+          </ul>
+        </li>
+        <li>If the end of the pushed row is <strong>off the board</strong> or the <strong>grave</strong>, the ghost at the front of the row falls out. This happens even to your own ghosts.</li>
+        <li>You cannot walk off the board or into the grave on your own (being pushed there is what drops a ghost).</li>
+        <li>You win at once if you <strong>drop your opponent's boss</strong>. You also win by <strong>dropping any two</strong> of your opponent's ghosts.</li>
+      </ol>
+
+      <div class="note">
+        <strong>No undoing the last move</strong>: you cannot make a move that simply reverses your opponent's last move (one that would return the ghosts and the grave to where they were before it).
+        This stops games from going back and forth forever.
+        If the game is not decided within <strong>120 moves</strong>, the player who has lost fewer ghosts wins (a tie is a draw). A player with no legal move on their turn loses.
+      </div>
+
+      <h2>How to play</h2>
+      <h3>1. Choose how to play</h3>
+      <p>On the title screen, choose <strong>Play vs CPU</strong> (CPUと対戦) or <strong>Play online</strong> (オンライン対戦). Before playing the CPU, you can pick its level (Easy, Normal or Hard).</p>
+
+      <h3>2. Choose a ghost (or the grave)</h3>
+      <p>On your turn, click (or tap) the ghost you want to move, or the grave. Arrows appear on the squares it can move to.</p>
+
+      <h3>3. Choose where to go</h3>
+      <p>Pick a square with an arrow and the ghost moves (pushing the row if ghosts are in the way). On a PC, hovering over a destination shows in advance <strong>which ghost would fall</strong>. To change your mind, click a different ghost.</p>
+
+      <h2>A sample game</h2>
+      <ol>
+        <li>You start with five ghosts on the bottom row and your opponent on the top row. The grave is in the middle.</li>
+        <li>You move your leftmost ghost up one square. Your opponent moves the grave down one square, bringing it closer to your side.</li>
+        <li>When you spot an opposing ghost right next to the grave, that is your chance. Bring one of your ghosts around to where it can push that ghost toward the grave.</li>
+        <li>You push, the row ends at the grave, and one of your opponent's ghosts falls in. One more and you win.</li>
+        <li>Your opponent moves the boss toward the center and pushes your ghosts sideways toward the edge. Now you are the one in danger of being pushed off...</li>
+      </ol>
+
+      <h2>Tips for winning</h2>
+      <ul>
+        <li><strong>Keep your boss away from the edge</strong>: a ghost on an edge square falls with a single push from inside. Keep the boss near the center.</li>
+        <li><strong>Watch the squares next to the grave</strong>: a ghost beside the grave falls in if pushed from the other side. The grave can move, so carrying it toward your opponent's boss is a strong idea.</li>
+        <li><strong>Count the length of the row</strong>: before pushing, check where the row ends. If your own ghost is at the front, you will drop it yourself.</li>
+        <li><strong>Build lines that cannot be pushed back</strong>: an opposing ghost right behind yours can push it out. Keep your ghosts together and make a wall.</li>
+      </ul>
+
+      <h2>Thinking like a stronger player</h2>
+      <h3>Opening: take the center</h3>
+      <p>
+        At the start, every ghost is on an edge (the back row), where a single push can drop it.
+        Bring a few ghosts forward one square and take the central squares. A ghost in the center does not fall right away, whichever way it is pushed.
+      </p>
+      <h3>Middle game: where to put the grave</h3>
+      <p>
+        The grave works like an extra edge of the board. Near your side it is a danger; near your opponent's side it is a weapon.
+        Spending a move on the grave instead of a ghost can open a hole in your opponent's defense.
+      </p>
+      <h3>Endgame: every ghost counts</h3>
+      <p>
+        Losing two ghosts loses the game, so once you have dropped one, your opponent will defend hard.
+        When you are one ghost from losing, put not losing another first and avoid forcing an attack. As move 120 approaches, remember that the number of lost ghosts decides the game.
+      </p>
+
+      <h2>Common mistakes for new players</h2>
+      <ul>
+        <li><strong>Pushing can drop your own ghost</strong>: if your ghost is at the front of the row, pushing it out still drops it, and it counts against you.</li>
+        <li><strong>Only one ghost falls per move</strong>: even when you push a whole row, only the ghost at the very front falls.</li>
+        <li><strong>The grave cannot push</strong>: the grave only moves onto empty squares and never pushes ghosts.</li>
+        <li><strong>You cannot undo the last move</strong>: you cannot push a ghost or the grave your opponent just moved straight back to where it was.</li>
+      </ul>
+
+      <h2>Who will enjoy it</h2>
+      <p>
+        Recommended for anyone who likes luck-free games of reading ahead, like chess or Go.
+        The rules are just move, push and drop, so they are easy to learn, yet one move can swing the whole game.
+        The CPU has three levels: start on Easy to get a feel for pushing, then take on Hard.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Can I play on a smartphone?</h3>
+      <p>Yes. Press PLAY on this page in your phone's browser and play right away.</p>
+      <h3>How do I start an online game?</h3>
+      <p>Choose <strong>Play online</strong> and then <strong>Random match</strong> to find an opponent automatically. To play with a friend, one of you chooses <strong>Create a room</strong> and shares the 4-digit code, and the other enters it under <strong>Join a room</strong>.</p>
+      <h3>Is it better to go first or second?</h3>
+      <p>The first player is chosen at random. Going first lets you set up your position first, while going second lets you react with the grave and your defense, so both sides have ways to win.</p>
+
+      <h2>Japanese on the game screen</h2>
+      <p>The game screens are still in Japanese. Here is what the main labels mean.</p>
+      <div class="table-wrap">
+        <table class="terms">
+          <tr><th>On screen</th><th>Meaning</th></tr>
+          <tr><td lang="ja">親（おばけに付いた字）</td><td>Boss</td></tr>
+          <tr><td lang="ja">墓穴</td><td>Grave</td></tr>
+          <tr><td lang="ja">落とされた ○○</td><td>Ghosts lost (circles fill in)</td></tr>
+          <tr><td lang="ja">親分 無事</td><td>Boss is safe</td></tr>
+          <tr><td lang="ja">手数 00 / 120</td><td>Move count (game ends at 120)</td></tr>
+          <tr><td lang="ja">CPUと対戦</td><td>Play vs CPU</td></tr>
+          <tr><td lang="ja">オンライン対戦</td><td>Play online</td></tr>
+          <tr><td lang="ja">あそびかた</td><td>How to play (rules screen)</td></tr>
+          <tr><td lang="ja">CPUの強さ：やさしい・ふつう・つよい</td><td>CPU level: Easy / Normal / Hard</td></tr>
+          <tr><td lang="ja">ランダムマッチ</td><td>Random match (play whoever is free)</td></tr>
+          <tr><td lang="ja">ルームを作る ／ ルームに入る</td><td>Create a room / Join a room (4-digit code)</td></tr>
+          <tr><td lang="ja">あなたの番 ／ CPUの番 ／ 相手の番</td><td>Your turn / CPU's turn / Opponent's turn</td></tr>
+          <tr><td lang="ja">勝ち ／ 負け ／ 引き分け</td><td>Win / Lose / Draw</td></tr>
+          <tr><td lang="ja">もう一度 ／ タイトル</td><td>Play again / Back to title</td></tr>
+          <tr><td lang="ja">サウンド：オン ／ オフ</td><td>Sound: on / off</td></tr>
+        </table>
+      </div>
+      <h2>Development diary</h2>
+      <p>How this game was built is described in the <a href="/blog/2026-11-29-ghost-push.html" hreflang="ja">development diary</a> (in Japanese).</p>
+    </article>
+
+    <a class="play-big" href="/play/ghost-push/">▶ PLAY</a>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

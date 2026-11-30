@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  英語のランキング（https://boardgamepia.com/en/ranking/）
+  - 日本語のページ（../../ranking/index.html）の英語版。表は js/ranking.js が作る
+    （<html lang="en"> を見て、ゲーム名と文を英語にする）。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rankings - BOARD PIA</title>
+  <meta name="description" content="Online rating (Elo) rankings for BOARD PIA. The top 100 players for each game, ordered by rating." />
+  <link rel="canonical" href="https://boardgamepia.com/en/ranking/" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/ranking/" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/ranking/" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/ranking/" />
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <link href="/css/player.css" rel="stylesheet" />
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+  <script src="/js/game-list.js" defer></script>
+  <script src="/js/ranking.js" defer></script>
+  <script src="/js/ads.js" defer></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/">Games</a></li>
+      <li><a href="/en/ranking/" aria-current="page">Ranking</a></li>
+      <li class="lang-switch"><a href="/ranking/" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Rankings</p>
+    <h1 class="page-title">Rankings</h1>
+    <p class="lead">Players ordered by their online rating (a measure of strength).</p>
+
+    <!-- ゲームの切り替え（js/ranking.js が作る） -->
+    <ul class="game-tabs" id="game-tabs"></ul>
+
+    <section class="panel">
+      <h2 id="ranking-title" class="ranking-title">&nbsp;</h2>
+      <p class="status-text" id="ranking-status">Loading…</p>
+      <div class="table-wrap">
+        <table class="stats-table" id="ranking-table" hidden>
+          <thead>
+            <tr><th class="rank">Rank</th><th class="name">Name</th><th>Rating</th><th>Rated</th><th>Wins</th><th>Losses</th><th>Draws</th></tr>
+          </thead>
+          <tbody id="ranking-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 広告④（日本語のページと同じ枠） -->
+    <div class="ad-slot" data-ad-name="ranking" hidden></div>
+
+    <article class="prose">
+      <h2>How to get on the rankings</h2>
+      <ul>
+        <li>Log in and play a <strong>Random match</strong> online against another logged-in player, and your rating changes (a rated game).</li>
+        <li>Play at least one rated game and you appear in that game's rankings. Everyone starts at 1500.</li>
+        <li>Games with a room code, or against players who are not logged in, do not change your rating (they still count toward wins and losses).</li>
+        <li>You can set your name on <a href="/en/mypage/">My page</a>. It can take about a minute for the table to update.</li>
+      </ul>
+
+      <h2>Reading the table</h2>
+      <ul>
+        <li><strong>Rating</strong>: a measure of strength. It goes up when you win and down when you lose.</li>
+        <li><strong>Rated</strong>: the number of games that changed your rating.</li>
+        <li><strong>Wins, losses and draws</strong>: results of online games played while logged in, including room-code games.</li>
+        <li>For each game, the table lists the top 100 players by rating.</li>
+      </ul>
+
+      <h2>How ratings are calculated</h2>
+      <p>
+        Ratings use the Elo rating system, also used in chess and elsewhere.
+        Before each game, the difference in the two players' ratings gives an expected score for each,
+        and your rating goes up if you do better than expected and down if you do worse. The most a rating can move in one game is 32.
+      </p>
+      <ul>
+        <li>Beat an opponent with the same rating and you gain <strong>+16</strong>; lose and you drop <strong>−16</strong>. A draw changes nothing.</li>
+        <li>Beat an opponent rated 200 higher and you gain a big <strong>+24</strong>; lose and you only drop <strong>−8</strong>.</li>
+        <li>Conversely, beating someone rated 200 lower gains only <strong>+8</strong>, and losing costs <strong>−24</strong>.</li>
+        <li>One player's gain always equals the other's loss (the total of everyone's ratings never changes).</li>
+      </ul>
+      <p>
+        Wins against stronger players count for more, so simply playing a lot does not get you to the top.
+        After a few games, your rating settles close to your real strength.
+      </p>
+
+      <h2>Ratings in games for three or more</h2>
+      <p>
+        Games for three or more players, such as Ghost Trend, Ghost Jewel and Ghost Secret, use the final ranking.
+        The logged-in players are split into every possible pair, the higher-ranked player of each pair counts as the winner (equal ranks are a draw),
+        and the calculation above is done for each pair and added up. Players who are not logged in, and seats taken over by the CPU, are left out.
+        So that a game with many players does not move ratings too much, the maximum of 32 is divided by the number of players minus one.
+      </p>
+      <p>For example, in a game of three players all rated 1500, first place gets +16, second ±0 and third −16.</p>
+
+      <h2>Leaving partway through</h2>
+      <p>
+        A player who leaves a game, or whose connection drops and who does not return within 90 seconds, is counted as losing (or as last in games for three or more).
+        The CPU takes over their seat so the others can finish the game.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>I won but my rating did not change</h3>
+      <p>
+        Ratings only change in games set up by <strong>Random match</strong> with at least two logged-in players
+        (in a two-player game, both you and your opponent must be logged in).
+        Games with friends through a room code are treated as practice or friendly games: they do not change ratings, but wins and losses still count.
+      </p>
+      <h3>My name does not appear in the table</h3>
+      <p>
+        You appear after playing at least one rated game of that game. If you have not chosen a name, “No name” is shown,
+        so set one on <a href="/en/mypage/">My page</a>. The table may show data from about a minute ago.
+      </p>
+      <h3>Can I reset my rating?</h3>
+      <p>
+        You cannot reset only your rating. Deleting your account from My page erases your results and ratings too (this cannot be undone).
+      </p>
+    </article>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

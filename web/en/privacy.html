@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  プライバシーポリシーの英語版（https://boardgamepia.com/en/privacy.html）
+  - 日本語のページ（../privacy.html）の英語版。内容を変えたら、両方を直す。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy - BOARD PIA</title>
+  <meta name="description" content="Privacy Policy for BOARD PIA (boardgamepia.com): what information is collected, how it is used, external services, advertising and account deletion." />
+  <link rel="canonical" href="https://boardgamepia.com/en/privacy.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/privacy.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/privacy.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/privacy.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/privacy.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Privacy Policy</p>
+    <h1 class="page-title">Privacy Policy</h1>
+
+    <article class="prose">
+      <div class="note">
+        This is an English translation for convenience. If the English and the <a href="/privacy.html" hreflang="ja">Japanese version</a> differ, the Japanese version prevails.
+      </div>
+
+      <p>
+        BOARD PIA (https://boardgamepia.com/, the “Site”) handles user information as described below.
+        Registering (logging in) is optional, and you can play the games without logging in. The Site does not ask for your real name, address or similar details.
+      </p>
+
+      <h2>1. Operator</h2>
+      <p>Operator: ゆるめの社会人. Contact: through the form on the <a href="/en/contact.html">contact page</a>.</p>
+
+      <h2>2. Information the Site collects and how it is used</h2>
+      <ul>
+        <li>
+          <strong>Access logs</strong>: to display and deliver pages, the servers (Amazon Web Services) process your IP address, browser type, the pages you view, the date and time, and similar information.
+          This is used to run the Site, prevent unauthorized access and investigate problems.
+        </li>
+        <li>
+          <strong>Storage in your browser</strong>: data that makes games start faster (cached game files) and settings such as sound on/off may be stored in your browser (IndexedDB, etc.).
+          This is not sent to the Site's servers, and you can delete it from your browser settings.
+          So that you can rejoin the same online game after a disconnection, a passphrase for that game (a random string) is also stored in the browser tab (sessionStorage). It disappears when the game ends or the tab is closed.
+          If you log in, information that keeps you logged in (tokens) is stored in your browser (localStorage). It is removed when you log out (and expires after 30 days at most).
+        </li>
+        <li>
+          <strong>Accounts (login)</strong>: logging in is optional; you can play without it.
+          If you create an account, your email address, password (in encrypted form), account ID and sign-in times are stored in the Site's sign-in system (Amazon Cognito on Amazon Web Services).
+          You enter your password only on the Amazon Cognito sign-in screen (auth.boardgamepia.com), and the operator cannot see it.
+          Your email address is used only to verify you (sending confirmation codes) and to reset your password, and is never shown to other users.
+          If you sign in with a Google account, the Site receives only the email address and ID of that Google account from Google (not your name or profile picture).
+          Your Google password is entered only on Google's screens and is never sent to the Site.
+          Signing in with an email address and signing in with Google create separate accounts, even if the email address is the same.
+        </li>
+        <li>
+          <strong>Display name and results (if you log in)</strong>: the display name you choose on My page and the results of online games you play while logged in
+          (rating, number of games, wins, losses and draws for each game) are stored and shown publicly in the rankings, on profile pages and on your opponents' screens.
+          The URL of your profile page contains your account ID. Your email address is never made public.
+        </li>
+        <li>
+          <strong>Deleting your account</strong>: you can delete your account from My page at any time. Deleting it erases your sign-in information (such as your email address), display name and results,
+          and removes your account ID from stored game results (the results remain only in a form that cannot be traced to anyone).
+        </li>
+        <li>
+          <strong>Online play</strong>: when you choose “Online” in a game, you connect to the Site's game server (Amazon Web Services), which processes
+          a connection ID, your IP address and the content of the game (moves, room codes, turn times, etc.).
+          This is used to match you with opponents and to run the game according to its rules.
+          Data for a game in progress is deleted automatically within a few days at most after the game ends (no connection is made when you only play against the CPU).
+        </li>
+        <li>
+          <strong>Online game results</strong>: when a game ends, its result is stored (the game, when it ended, the outcome, how it ended and the record of moves).
+          If you played while logged in, your account ID and rating change are stored with it to calculate your results and rating
+          (if you were not logged in, the result contains nothing that identifies you). Results are used to calculate ratings, improve the Site and games, and for statistics.
+        </li>
+        <li>
+          <strong>Inquiries</strong>: what you enter in the contact form is used only to respond to your inquiry and to improve the Site and games.
+        </li>
+      </ul>
+
+      <h2>3. Information sent to external services</h2>
+      <p>
+        The Site uses the following services, and displaying pages or playing games sends information from your device to them
+        (published under the external transmission rules of Japan's Telecommunications Business Act).
+      </p>
+      <h3>Google Fonts (Google LLC)</h3>
+      <ul>
+        <li>Information sent: IP address, browser type, URL of the page you are viewing, etc.</li>
+        <li>Purpose: to display the Site's fonts</li>
+        <li>When: when you view a page of the Site</li>
+        <li>Privacy policy: https://policies.google.com/privacy</li>
+      </ul>
+      <h3>Google sign-in (Google LLC)</h3>
+      <ul>
+        <li>Information sent: your Google account sign-in information, IP address, browser information, etc. (exchanged on Google's screens)</li>
+        <li>Purpose: to sign in to the Site with a Google account</li>
+        <li>When: when you choose “Sign in with Google” on the sign-in screen</li>
+        <li>Privacy policy: https://policies.google.com/privacy</li>
+      </ul>
+      <h3>Google Forms (Google LLC)</h3>
+      <ul>
+        <li>Information sent: what you enter in the form, IP address, browser information, etc.</li>
+        <li>Purpose: to receive inquiries</li>
+        <li>When: when you open and submit the contact form</li>
+        <li>Privacy policy: https://policies.google.com/privacy</li>
+      </ul>
+
+      <h2>4. Advertising</h2>
+      <p>
+        The Site may use Google AdSense, a third-party advertising service.
+        When ads are used, third-party vendors including Google use cookies to serve ads based on your past visits to this and other websites.
+      </p>
+      <ul>
+        <li>Information sent: cookies, advertising identifiers, IP address, pages viewed, browser information, etc.</li>
+        <li>Purpose: to deliver ads, measure their effectiveness and prevent fraudulent clicks</li>
+      </ul>
+      <p>
+        Google's use of advertising cookies enables it and its partners to show you suitable ads based on your visits to this and other sites.
+        You can turn off personalized advertising in Google's <a href="https://adssettings.google.com/" rel="noopener">Ads Settings</a>,
+        and turn off third-party vendors' cookies at <a href="https://www.aboutads.info/" rel="noopener">www.aboutads.info</a>.
+        How Google handles information: <a href="https://policies.google.com/technologies/ads" rel="noopener">Google's advertising policies</a>.
+      </p>
+
+      <h2>5. Provision to third parties</h2>
+      <p>Except as required by law, the Site does not provide collected information to third parties without your consent (other than the external transmissions in sections 3 and 4).</p>
+
+      <h2>6. Disclaimer</h2>
+      <p>
+        The Site makes every effort to keep its games and information working and accurate, but does not guarantee their accuracy or operation.
+        The operator is not liable for any damage arising from use of the Site, nor for the content of external sites linked from it.
+      </p>
+
+      <h2>7. Copyright</h2>
+      <p>The copyright in the Site's games, text and images belongs to the operator. Please do not reproduce or redistribute them without permission.</p>
+
+      <h2>8. Changes to this policy</h2>
+      <p>This policy may be changed when necessary. Changes will be announced on this page.</p>
+      <p>Established: October 18, 2026 (most recently revised: October 23, 2026). The revision history is on the <a href="/privacy.html" hreflang="ja">Japanese version</a>.</p>
+    </article>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

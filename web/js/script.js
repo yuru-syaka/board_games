@@ -414,8 +414,41 @@ const games = [
 // ---------------------------------------------------------------------------
 const container = document.getElementById("games");
 
-// 人数の表示（[2, 2] →「2人」、[3, 5] →「3〜5人」）
+// ---------------------------------------------------------------------------
+// 英語のページ（/en/。<html lang="en">）
+//   ゲームの名前と説明を英語にし、リンクをサイトの一番上からの道筋にする
+//   （/en/ から相対で書くと /en/play/… になってしまうため）。
+//   紹介ページは /en/games/<slug>.html。プレイページ（Unity）は日本語のものと共通。
+//   ゲームを足したら、ここにも英語の名前と説明を足す（キーは url）。
+// ---------------------------------------------------------------------------
+const EN = (document.documentElement.lang || "").startsWith("en");
+const GAMES_EN = {
+  "play/ghost-tic-tac-toe/": ["Ghost Tic-Tac-Toe", "Tic-tac-toe where your own pieces fade away."],
+  "play/ghost-gobble/": ["Ghost Gobble", "Tic-tac-toe with big, medium and small pieces. Cover smaller ghosts, move them, and watch what appears underneath."],
+  "play/ghost-bluff/": ["Ghost Bluff", "A game of nerve on a 6×6 board with good and bad ghosts. You only learn what the other side's ghosts are when you capture them."],
+  "play/ghost-quarto/": ["Ghost Quarto", "Place the ghost your opponent picks, then pick the one they must place. Line up four that share a trait to win."],
+  "play/ghost-line/": ["Ghost Line", "Fight over nine flags. Take any five, or three side by side, to win."],
+  "play/century-ghost/": ["Century Ghost", "A card game of gathering, trading and upgrading four colors of souls to summon ghosts."],
+  "play/ghost-reversa/": ["Ghost Reversa", "Place ghosts face up or down on a 3×3 board and flip whole rows. Show three of your hidden color to win."],
+  "play/ghost-trend/": ["Ghost Trend", "Buy and sell paintings by five ghost artists in five kinds of auctions. A game for 3–5 players."],
+  "play/ghost-jewel/": ["Ghost Jewel", "Collect gems, buy cards, build discounts and attract the mansion's masters. A game for 2–4 players."],
+  "play/ghost-secret/": ["Ghost Secret", "One card in hand. Draw, play one, and deduce your rivals' ghosts to knock them out. For 2–4 players."],
+  "play/ghost-gold/": ["Ghost Gold", "Explore a haunted mansion where everyone decides at once to go on or go home. For 2–5 players."],
+  "play/ghost-derby/": ["Ghost Derby", "Bet coins on a race of six ghosts. Trick cards and late bets keep the order changing to the end. For 2–5 players."],
+  "play/ghost-push/": ["Ghost Push", "Push whole rows of ghosts to drop your opponent's off the board or into the grave. A game for 2 players."],
+};
+if (EN) {
+  for (const g of games) {
+    const en = GAMES_EN[g.url];
+    if (en) [g.title, g.description] = en;
+    if (g.url && !/^https?:/.test(g.url)) g.url = "/" + g.url;
+    if (g.detail) g.detail = "/en/" + g.detail;
+  }
+}
+
+// 人数の表示（[2, 2] →「2人」、[3, 5] →「3〜5人」。英語では "2 players"、"3–5 players"）
 function playersText(p) {
+  if (EN) return p[0] === p[1] ? `${p[0]} players` : `${p[0]}–${p[1]} players`;
   return p[0] === p[1] ? `${p[0]}人` : `${p[0]}〜${p[1]}人`;
 }
 
@@ -451,7 +484,7 @@ for (const g of games) {
         ${g.players ? `<span class="players-badge">${playersText(g.players)}</span>` : ""}
         <p>${g.description}</p>
         <a class="play" href="${g.url}"${external}>▶ PLAY</a>
-        ${g.detail ? `<a class="detail" href="${g.detail}">遊び方・ルールを見る</a>` : ""}
+        ${g.detail ? `<a class="detail" href="${g.detail}">${EN ? "How to play" : "遊び方・ルールを見る"}</a>` : ""}
       </div>`;
   }
   // 作ったカードをページに追加する（games 配列の順番で並ぶ）
@@ -477,11 +510,11 @@ for (const g of games) {
 
   const bar = document.createElement("nav");
   bar.className = "player-filter";
-  bar.setAttribute("aria-label", "遊ぶ人数で絞り込む");
+  bar.setAttribute("aria-label", EN ? "Filter by number of players" : "遊ぶ人数で絞り込む");
   bar.innerHTML = `
-    <span class="player-filter-label">遊ぶ人数</span>
+    <span class="player-filter-label">${EN ? "Players" : "遊ぶ人数"}</span>
     <div class="player-filter-buttons"></div>
-    <p class="player-filter-note">どのゲームも、足りない席は CPU が入るので 1 人でも遊べます。</p>`;
+    <p class="player-filter-note">${EN ? "Empty seats are filled by the CPU, so every game can be played solo." : "どのゲームも、足りない席は CPU が入るので 1 人でも遊べます。"}</p>`;
   const buttons = bar.querySelector(".player-filter-buttons");
   const empty = document.createElement("p");
   empty.className = "player-filter-empty";
@@ -492,7 +525,7 @@ for (const g of games) {
     const b = document.createElement("button");
     b.type = "button";
     b.dataset.players = n;
-    b.textContent = n === 0 ? "すべて" : `${n}人`;
+    b.textContent = n === 0 ? (EN ? "All" : "すべて") : EN ? String(n) : `${n}人`;
     b.addEventListener("click", () => apply(n, true));
     buttons.appendChild(b);
   }
@@ -511,7 +544,7 @@ for (const g of games) {
     }
     for (const b of buttons.children) b.setAttribute("aria-pressed", String(Number(b.dataset.players) === n));
     empty.hidden = shown > 0;
-    empty.textContent = shown > 0 ? "" : `${n}人で遊べるゲームは、まだありません。`;
+    empty.textContent = shown > 0 ? "" : EN ? `No games for ${n} players yet.` : `${n}人で遊べるゲームは、まだありません。`;
     if (fromClick) {
       // URL を書き換える（ページは読み込み直さない）
       const url = new URL(location.href);

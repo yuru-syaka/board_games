@@ -3,59 +3,59 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://boardgamepia.com/</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/century-ghost.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-bluff.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-derby.html</loc>
-    <lastmod>2026-11-23</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-gobble.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-gold.html</loc>
-    <lastmod>2026-11-20</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-jewel.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-line.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-push.html</loc>
-    <lastmod>2026-11-29</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-quarto.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-reversa.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-secret.html</loc>
-    <lastmod>2026-11-08</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-tic-tac-toe.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/games/ghost-trend.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/blog/</loc>
@@ -67,78 +67,154 @@
   </url>
   <url>
     <loc>https://boardgamepia.com/blog/2026-11-23-ghost-derby.html</loc>
-    <lastmod>2026-11-23</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-11-20-ghost-gold.html</loc>
-    <lastmod>2026-11-20</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-11-08-ghost-secret.html</loc>
-    <lastmod>2026-11-08</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-11-04-two-player-guide.html</loc>
-    <lastmod>2026-11-04</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-11-04-party-games.html</loc>
-    <lastmod>2026-11-04</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-11-04-beginner-order.html</loc>
-    <lastmod>2026-11-04</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-10-23-serverless-online.html</loc>
-    <lastmod>2026-10-28</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-10-21-brotli.html</loc>
-    <lastmod>2026-10-28</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-10-20-century-ghost.html</loc>
-    <lastmod>2026-10-28</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-10-19-ghost-quarto.html</loc>
-    <lastmod>2026-10-28</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-10-19-ghost-line.html</loc>
-    <lastmod>2026-10-28</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-10-19-ghost-gobble.html</loc>
-    <lastmod>2026-10-28</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-10-19-ghost-bluff.html</loc>
-    <lastmod>2026-10-28</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/blog/2026-10-12-ghost-tic-tac-toe.html</loc>
-    <lastmod>2026-11-19</lastmod>
-  </url>
-  <url>
-    <loc>https://boardgamepia.com/about.html</loc>
     <lastmod>2026-11-29</lastmod>
   </url>
   <url>
+    <loc>https://boardgamepia.com/blog/2026-11-20-ghost-gold.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-11-08-ghost-secret.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-11-04-two-player-guide.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-11-04-party-games.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-11-04-beginner-order.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-10-23-serverless-online.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-10-21-brotli.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-10-20-century-ghost.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-10-19-ghost-quarto.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-10-19-ghost-line.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-10-19-ghost-gobble.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-10-19-ghost-bluff.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/blog/2026-10-12-ghost-tic-tac-toe.html</loc>
+    <lastmod>2026-11-29</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/about.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
     <loc>https://boardgamepia.com/contact.html</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/privacy.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/ranking/</loc>
-    <lastmod>2026-11-19</lastmod>
+    <lastmod>2026-11-30</lastmod>
   </url>
   <url>
     <loc>https://boardgamepia.com/terms.html</loc>
-    <lastmod>2026-10-28</lastmod>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/about.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/contact.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/century-ghost.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-bluff.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-derby.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-gobble.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-gold.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-jewel.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-line.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-push.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-quarto.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-reversa.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-secret.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-tic-tac-toe.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/games/ghost-trend.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/privacy.html</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/ranking/</loc>
+    <lastmod>2026-11-30</lastmod>
+  </url>
+  <url>
+    <loc>https://boardgamepia.com/en/terms.html</loc>
+    <lastmod>2026-11-30</lastmod>
   </url>
 </urlset>

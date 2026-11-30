@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「ゴースト・クアルト」の英語の紹介ページ（https://boardgamepia.com/en/games/ghost-quarto.html）
+  - 日本語のページ（../../games/ghost-quarto.html）の英語版。
+  - scratchpad の build_en_games.py が games_en/ghost_quarto.py の英文から作る。
+    直すときは、このファイルを直接直してよい（作り直すときは英文のファイルも合わせる）。
+  - ゲームの画面（Unity）は日本語なので、画面の日本語と英語の対応表を載せている。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost Quarto | How to Play and Rules - BOARD PIA</title>
+  <meta name="description" content="How to play Ghost Quarto, a board game where you place the ghost your opponent hands you and choose the one they must place next. Rules, a sample game and tips." />
+  <link rel="canonical" href="https://boardgamepia.com/en/games/ghost-quarto.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/ghost-quarto.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/ghost-quarto.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/ghost-quarto.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="Ghost Quarto | How to Play and Rules" />
+  <meta property="og:description" content="Line them up to win. Outthink with the piece you hand over. A curious four-in-a-row where your opponent chooses which ghost you place." />
+  <meta property="og:url" content="https://boardgamepia.com/en/games/ghost-quarto.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/" aria-current="page">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/games/ghost-quarto.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Ghost Quarto</p>
+
+    <h1 class="page-title">Ghost Quarto</h1>
+    <p class="lead">Line them up to win. Outthink with the piece you hand over.<br />A curious four-in-a-row where your opponent chooses which ghost you place.</p>
+
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Four ghosts with different traits in a row">
+        <path d="M18 92 V50 a14 14 0 0 1 28 0 V92 l-4.7 -4 -4.6 4 -4.7 -4 -4.7 4 -4.6 -4 z" stroke="#22f3ff" stroke-width="3.5" />
+        <circle cx="27" cy="52" r="2.6" fill="#ffffff" /><circle cx="37" cy="52" r="2.6" fill="#ffffff" />
+        <path d="M62 92 V68 a14 14 0 0 1 28 0 V92 l-4.7 -4 -4.6 4 -4.7 -4 -4.7 4 -4.6 -4 z" stroke="#ff2fd6" stroke-width="3.5" fill="rgba(255, 47, 214, 0.35)" />
+        <circle cx="71" cy="70" r="2.6" fill="#ffffff" /><circle cx="81" cy="70" r="2.6" fill="#ffffff" />
+        <path d="M110 92 V50 a14 14 0 0 1 28 0 V92 l-4.7 -4 -4.6 4 -4.7 -4 -4.7 4 -4.6 -4 z" stroke="#b6ff3b" stroke-width="3.5" fill="rgba(182, 255, 59, 0.3)" />
+        <circle cx="119" cy="52" r="2.6" fill="#ffffff" /><circle cx="129" cy="52" r="2.6" fill="#ffffff" />
+        <path d="M154 92 V68 a14 14 0 0 1 28 0 V92 l-4.7 -4 -4.6 4 -4.7 -4 -4.7 4 -4.6 -4 z" stroke="#9b5cff" stroke-width="3.5" />
+        <circle cx="163" cy="70" r="2.6" fill="#ffffff" /><circle cx="173" cy="70" r="2.6" fill="#ffffff" />
+        <line x1="14" y1="106" x2="186" y2="106" stroke="#ffffff" stroke-width="3" />
+      </svg>
+    </div>
+
+    <a class="play-big" href="/play/ghost-quarto/">▶ PLAY</a>
+
+    <section class="panel">
+      <dl class="spec">
+        <dt>Genre</dt><dd>Board game / four in a row, reading ahead</dd>
+        <dt>Players</dt><dd>1–2 (vs CPU / online)</dd>
+        <dt>Play time</dt><dd>About 5–10 minutes per game</dd>
+        <dt>Board and pieces</dt><dd>4×4 board / 16 ghosts (shared by both players)</dd>
+        <dt>Controls</dt><dd>Mouse click / tap</dd>
+        <dt>Devices</dt><dd>Browsers on PC and smartphone (play right on this site)</dd>
+      </dl>
+    </section>
+
+    <article class="prose">
+      <h2>What kind of game is it?</h2>
+      <p>
+        You fill a 4×4 board with 16 ghosts, and <strong>none of the ghosts belong to either player</strong>.
+        Your opponent chooses the ghost you place, and you choose the ghost they place.
+        The game is decided by reading ahead so you never hand over a ghost that completes a line.
+      </p>
+
+      <h2>The four traits of the ghosts</h2>
+      <p>Every one of the 16 ghosts has a different combination of these four traits.</p>
+      <ul>
+        <li><strong>Color</strong>: blue / pink</li>
+        <li><strong>Size</strong>: large / small</li>
+        <li><strong>Head</strong>: round / square</li>
+        <li><strong>Body</strong>: solid / see-through</li>
+      </ul>
+
+      <h2>Rules</h2>
+      <ol>
+        <li>The first player starts by choosing a ghost and handing it to the other player to place.</li>
+        <li>On your turn, place the ghost you were handed on any empty square.</li>
+        <li>Then choose one of the remaining ghosts and hand it to your opponent to place next.</li>
+        <li>If four ghosts line up in a row, column or diagonal and <strong>share at least one trait</strong>, the player who placed the last one wins.</li>
+        <li>If all 16 ghosts are placed and no line is complete, the game is a draw.</li>
+      </ol>
+
+      <div class="note">
+        Nobody has their own color or pieces. Even if the line includes ghosts your opponent placed, whoever places the ghost that completes it wins.
+      </div>
+
+      <h2>How to play</h2>
+      <h3>1. Choose how to play</h3>
+      <p>On the title screen, choose <strong>Play vs CPU</strong> (CPUと対戦) or <strong>Play online</strong> (オンライン対戦). A coin toss decides who goes first.</p>
+
+      <h3>2. Place</h3>
+      <p>Click (or tap) the square where you want to put the ghost you were handed. Click it again, or press <strong>Confirm</strong> (決定), to place it.</p>
+
+      <h3>3. Hand over</h3>
+      <p>Click the ghost you want to hand to your opponent from the remaining pieces. Click it again to confirm.</p>
+
+      <h2>There are 10 lines</h2>
+      <p>
+        On a 4×4 board there are <strong>4 rows, 4 columns and 2 diagonals</strong> (corner to corner), 10 lines in all.
+        A 2×2 square or a short diagonal that does not pass through the corners does not count.
+      </p>
+      <p>
+        The 16 ghosts all have different combinations of the four traits, and each trait splits them exactly in half (8 blue and 8 pink, 8 large and 8 small, and so on).
+        Each ghost also has exactly one “opposite” ghost with <strong>all four traits reversed</strong>. For example, the opposite of blue, large, round and solid is pink, small, square and see-through.
+      </p>
+
+      <h2>A sample game</h2>
+      <ol>
+        <li>Going first, you hand your opponent “blue, small, round, see-through”. Any ghost is safe at the very start.</li>
+        <li>Your opponent places it in the top-left corner and hands you “pink, large, square, solid”.</li>
+        <li>A few moves later, the top row has three ghosts: “blue, small”, “blue, large” and “blue, small”. All three are <strong>blue</strong>.</li>
+        <li>At this point, <strong>every blue ghost is dangerous</strong>. Hand over a blue one and your opponent completes the top row in its empty square.</li>
+        <li>You hand over a pink ghost, and your opponent places it in the empty square of the top row. Blue, blue, blue, pink is not a match, and the four share no other trait, so that line <strong>can never be completed</strong> now.</li>
+      </ol>
+      <p>
+        As you can see, a line of three creates “dangerous traits”. The more such lines there are, the more the dangerous traits pile up.
+        Late in the game, the player left with no safe ghost to hand over loses.
+      </p>
+
+      <h2>Tips for winning</h2>
+      <ul>
+        <li><strong>Count the dangerous traits</strong>: if a line has three ghosts, never hand over a ghost that shares a trait common to all three.</li>
+        <li><strong>Keep safe ghosts in reserve</strong>: safe choices run out late in the game. Think ahead so you are not left with nothing safe to hand over.</li>
+        <li><strong>Squeeze your opponent</strong>: as dangerous lines multiply, your opponent will run out of safe ghosts to give you.</li>
+      </ul>
+
+      <h2>Thinking like a stronger player</h2>
+      <h3>Opening: placing to “kill” a line</h3>
+      <p>
+        When placing, think about which lines your ghost makes dangerous. The third ghost in a line creates danger.
+        On the other hand, putting ghosts with nothing in common on the same line means that line can never be completed.
+        For example, two opposite ghosts on the same line make it impossible to complete with any ghost. It is a useful way to play safe.
+      </p>
+      <h3>Middle game: decide what you will hand over first</h3>
+      <p>
+        Your turn has two parts: placing and handing over. Rather than choosing a square and then wondering what to hand over, choose your square by asking <strong>“will I still have a safe ghost to hand over after this?”</strong>
+        Some placements suddenly create many dangerous traits and leave you with nothing safe to give.
+      </p>
+      <h3>Endgame: count the safe ghosts</h3>
+      <p>
+        When few ghosts are left, check each one to see whether it is safe to hand over.
+        Whether the number of safe ghosts is odd or even can decide who gets squeezed at the end. When choosing what to hand over, think about what your opponent will hand you next.
+      </p>
+
+      <h2>Common mistakes for new players</h2>
+      <ul>
+        <li><strong>There are no “your” pieces</strong>: ghosts placed by you and by your opponent are the same. Whoever completes the line wins.</li>
+        <li><strong>One shared trait is enough</strong>: four ghosts of the same color count as a match even if their sizes and shapes differ.</li>
+        <li><strong>You can lose by handing over</strong>: hand over a dangerous ghost and your opponent completes a line and wins. Be careful when handing over, not only when placing.</li>
+      </ul>
+
+      <h2>Who will enjoy it</h2>
+      <p>
+        A pure game of reading ahead with no luck and all information in plain sight. It suits people who like to think things through, as in chess or reversi.
+        The rule is just “line up four that share a trait”, so newcomers can start right away.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Can I play on a smartphone?</h3>
+      <p>Yes. Press PLAY on this page in your phone's browser and play right away.</p>
+      <h3>Does a 2×2 square of four ghosts count?</h3>
+      <p>No. Only the 10 lines count: rows, columns and the two corner-to-corner diagonals.</p>
+      <h3>How do I start an online game?</h3>
+      <p>Choose <strong>Play online</strong> and then <strong>Random match</strong> to find an opponent automatically. To play with a friend, one of you chooses <strong>Create a room</strong> and shares the 4-digit code, and the other enters it under <strong>Join a room</strong>.</p>
+
+      <h2>Japanese on the game screen</h2>
+      <p>The game screens are still in Japanese. Here is what the main labels mean.</p>
+      <div class="table-wrap">
+        <table class="terms">
+          <tr><th>On screen</th><th>Meaning</th></tr>
+          <tr><td lang="ja">置く ／ 渡す</td><td>Place / Hand over</td></tr>
+          <tr><td lang="ja">決定</td><td>Confirm</td></tr>
+          <tr><td lang="ja">CPUと対戦</td><td>Play vs CPU</td></tr>
+          <tr><td lang="ja">オンライン対戦</td><td>Play online</td></tr>
+          <tr><td lang="ja">あそびかた</td><td>How to play (rules screen)</td></tr>
+          <tr><td lang="ja">CPUの強さ：やさしい・ふつう・つよい</td><td>CPU level: Easy / Normal / Hard</td></tr>
+          <tr><td lang="ja">ランダムマッチ</td><td>Random match (play whoever is free)</td></tr>
+          <tr><td lang="ja">ルームを作る ／ ルームに入る</td><td>Create a room / Join a room (4-digit code)</td></tr>
+          <tr><td lang="ja">あなたの番 ／ CPUの番 ／ 相手の番</td><td>Your turn / CPU's turn / Opponent's turn</td></tr>
+          <tr><td lang="ja">勝ち ／ 負け ／ 引き分け</td><td>Win / Lose / Draw</td></tr>
+          <tr><td lang="ja">もう一度 ／ タイトル</td><td>Play again / Back to title</td></tr>
+          <tr><td lang="ja">サウンド：オン ／ オフ</td><td>Sound: on / off</td></tr>
+        </table>
+      </div>
+      <h2>Development diary</h2>
+      <p>How this game was built is described in the <a href="/blog/2026-10-19-ghost-quarto.html" hreflang="ja">development diary</a> (in Japanese).</p>
+    </article>
+
+    <a class="play-big" href="/play/ghost-quarto/">▶ PLAY</a>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

@@ -2,6 +2,10 @@
    マイページからも同じ形の表を作るので、表を作る関数を window.boardpiaStatsRows として出しておく。 */
 (function () {
   'use strict';
+  const EN = (document.documentElement.lang || '').startsWith('en'); // 英語のページ（/en/）か
+  // 言語の切り替え（EN / JA）のリンクに、今のページの ?id= や ?game= を引き継ぐ
+  const langLink = document.querySelector('.site-nav .lang-switch a');
+  if (langLink && location.search) langLink.href = langLink.getAttribute('href').split('?')[0] + location.search;
 
   /** ゲームごとの成績の行を tbody に入れる（ゲームは一覧の順。ランキングへのリンク付き）。 */
   function statsRows(tbody, games) {
@@ -16,7 +20,7 @@
       const nameCell = document.createElement('td');
       nameCell.className = 'name';
       const link = document.createElement('a');
-      link.href = '/ranking/?game=' + game.id;
+      link.href = (EN ? '/en/ranking/?game=' : '/ranking/?game=') + game.id;
       link.textContent = game.name;
       nameCell.appendChild(link);
       tr.appendChild(nameCell);
@@ -42,7 +46,7 @@
 
   async function load() {
     if (!/^[0-9A-Za-z-]{1,64}$/.test(id)) {
-      status.textContent = 'プレイヤーが見つかりません。';
+      status.textContent = EN ? 'Player not found.' : 'プレイヤーが見つかりません。';
       return;
     }
     let res;
@@ -53,20 +57,20 @@
       res = { status: 0, data: null };
     }
     if (res.status !== 200 || !res.data) {
-      status.textContent = 'プロフィールを読み込めませんでした。時間をおいて、ページを読み込み直してください。';
+      status.textContent = EN ? 'Could not load the profile. Please wait a moment and reload the page.' : 'プロフィールを読み込めませんでした。時間をおいて、ページを読み込み直してください。';
       status.classList.add('error');
       return;
     }
     const player = res.data.player;
     if (!player) {
-      status.textContent = 'プレイヤーが見つかりません（アカウントが削除された可能性があります）。';
+      status.textContent = EN ? 'Player not found (the account may have been deleted).' : 'プレイヤーが見つかりません（アカウントが削除された可能性があります）。';
       return;
     }
     const name = player.name || window.BOARDPIA_NO_NAME;
     heading.textContent = name;
-    document.title = name + ' のプロフィール - BOARD PIA';
+    document.title = EN ? name + ' - Profile - BOARD PIA' : name + ' のプロフィール - BOARD PIA';
     if (statsRows(body, player.games) === 0) {
-      status.textContent = 'まだオンライン対戦の記録がありません。';
+      status.textContent = EN ? 'No online games yet.' : 'まだオンライン対戦の記録がありません。';
       return;
     }
     status.hidden = true;

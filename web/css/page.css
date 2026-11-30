@@ -56,6 +56,16 @@
 /* マウスを乗せたときと、今いるページ（aria-current="page"）は金色 */
 .site-nav ul a:hover,
 .site-nav ul a[aria-current="page"] { color: var(--gold); opacity: 1; }
+/* 言語の切り替え（日本語のページは「EN」、英語のページは「JA」）。小さな丸い枠で、ほかのリンクと見分ける */
+.site-nav .lang-switch a {
+  display: inline-block;
+  padding: 0 9px;
+  font-size: 0.85em;
+  line-height: 1.6;
+  border: 1.5px solid rgba(242, 232, 213, 0.5);
+  border-radius: 999px;
+}
+.site-nav .lang-switch a:hover { border-color: var(--gold); }
 
 /* ===== ページ本体 ===== */
 /* style.css の main（グリッド）を打ち消し、読みやすい幅の 1 段組みにする */
@@ -206,6 +216,9 @@ main.page {
 .prose th { color: var(--gold); font-weight: 700; background: rgba(0, 0, 0, 0.25); white-space: nowrap; }
 .prose tr:last-child td { border-bottom: 0; }
 .prose td a { white-space: nowrap; }
+/* 英語の紹介ページの「画面の日本語」の早見表（2 列）。狭い画面でも横にスクロールさせず、幅に収める */
+.prose table.terms { min-width: 0; }
+.prose table.terms td:first-child { white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
 
 /* ポイント・注意の囲み（<div class="note">）。上に「POINT」のラベルを自動で付ける */
 .note {
@@ -283,10 +296,12 @@ main.page {
 /* ===== スマートフォン（画面幅 600px 以下）向けの調整 ===== */
 @media (max-width: 600px) {
   /* メニューを 1 行に収める。「ゲーム」はロゴと同じくトップへのリンクなので、スマホでは隠す */
-  .site-nav { min-height: 50px; padding: 6px 14px; gap: 10px; }
-  .site-nav .brand { font-size: 1.05rem; }
-  .site-nav ul { gap: 14px; font-size: 0.85rem; }
-  .site-nav li:has(> a[href="../"]), .site-nav li:has(> a[href="./"]), .site-nav li:has(> a[href="/"]) { display: none; }
+  .site-nav { min-height: 50px; padding: 6px 12px; gap: 10px; }
+  .site-nav .brand { font-size: 0.98rem; }
+  .site-nav ul { gap: 10px; font-size: 0.8rem; }
+  .site-nav .lang-switch a { padding: 0 7px; }
+  .site-nav li:has(> a[href="../"]), .site-nav li:has(> a[href="./"]), .site-nav li:has(> a[href="/"]), .site-nav li:has(> a[href="/en/"]) { display: none; }
+  .site-nav .lang-switch { display: list-item !important; } /* 言語の切り替えは、リンク先がトップでも隠さない */
   main.page { padding: 20px 16px 0; }
   .lead { font-size: 0.95rem; }
   .panel { padding: 16px; }

@@ -25,7 +25,7 @@ function collect(dir, rel = '') {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const relPath = rel ? `${rel}/${entry.name}` : entry.name;
     if (entry.isDirectory()) {
-      if (['play', 'auth', 'player', 'mypage'].includes(relPath)) continue; // ログインの戻り先・人ごとのページ・マイページは noindex
+      if (['play', 'auth', 'player', 'mypage', 'en/player', 'en/mypage'].includes(relPath)) continue; // ログインの戻り先・人ごとのページ・マイページは noindex（英語版も）
       out.push(...collect(path.join(dir, entry.name), relPath));
     } else if (entry.name.endsWith('.html') && relPath !== '404.html' && relPath !== 'offline.html') { // 404 とオフラインのページは noindex なので載せない
       out.push(relPath);
@@ -48,8 +48,9 @@ function lastModified(relPath) {
   return committed || new Date().toISOString().slice(0, 10);
 }
 
-// 並び順: トップ → ゲーム紹介 → 開発日記の一覧 → 記事（新しい順）→ その他
+// 並び順: トップ → ゲーム紹介 → 開発日記の一覧 → 記事（新しい順）→ その他 → 英語のページ（/en/）
 function rank(relPath) {
+  if (relPath.startsWith('en/')) return [5, relPath === 'en/index.html' ? '' : relPath];
   if (relPath === 'index.html') return [0, ''];
   if (relPath.startsWith('games/')) return [1, relPath];
   if (relPath === 'blog/index.html') return [2, ''];

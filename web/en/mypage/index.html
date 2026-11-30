@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  英語のマイページ（https://boardgamepia.com/en/mypage/）
+  - 日本語のページ（../../mypage/index.html）の英語版。動きは js/mypage.js（<html lang="en"> を見て文を英語にする）。
+  - 部品の id は日本語のページと同じにすること（スクリプトが id で探す）。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My page - BOARD PIA</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <link href="/css/player.css" rel="stylesheet" />
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+  <script src="/js/game-list.js" defer></script>
+  <script src="/js/player.js" defer></script>
+  <script src="/js/mypage.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/mypage/" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; My page</p>
+    <h1 class="page-title">My page</h1>
+    <p class="status-text" id="mypage-status">Loading…</p>
+
+    <!-- ログインしていないとき -->
+    <section class="panel" id="signed-out" hidden>
+      <p>Please log in to use My page. You can play the games without logging in.</p>
+      <p class="status-text">The sign-in screen is in Japanese: ログイン means “Log in”, アカウントを作成 means “Create an account”, and Google でサインイン means “Sign in with Google”.</p>
+      <div class="page-actions"><button class="button" type="button" id="login-button">Log in</button></div>
+    </section>
+
+    <div id="signed-in" hidden>
+      <!-- 名前 -->
+      <section class="panel">
+        <h2>Name</h2>
+        <p id="welcome" hidden>Welcome! First, choose the name shown in the rankings and to your opponents (you can change it later).</p>
+        <form id="name-form" autocomplete="off">
+          <div class="form-row">
+            <input type="text" id="name-input" maxlength="40" aria-label="Name" placeholder="2–12 characters" />
+            <button class="button" type="submit" id="name-save">Save</button>
+          </div>
+          <p class="form-message" id="name-message" role="status"></p>
+        </form>
+        <p class="status-text">Names do not need to be unique. Your email address is never shown. For names you cannot use, see “3. Display names” in the <a href="/en/terms.html">Terms of Use</a>.</p>
+        <p id="next-link" hidden><a class="button" id="next-anchor" href="/en/">Back to where you were</a></p>
+      </section>
+
+      <!-- 成績 -->
+      <section class="panel purple">
+        <h2>Results</h2>
+        <p class="status-text" id="stats-empty" hidden>No online games yet. Play online while logged in and your games will be recorded.</p>
+        <div class="table-wrap">
+          <table class="stats-table" id="stats-table" hidden>
+            <thead>
+              <tr><th class="name">Game</th><th>Rating</th><th>Rated</th><th>Games</th><th>Wins</th><th>Losses</th><th>Draws</th></tr>
+            </thead>
+            <tbody id="stats-body"></tbody>
+          </table>
+        </div>
+        <p><a id="profile-link" href="/en/player/">See your public profile</a></p>
+      </section>
+
+      <!-- ログアウト -->
+      <section class="panel">
+        <h2>Log out</h2>
+        <p id="signed-in-as" class="status-text"></p>
+        <p class="status-text">Signing in with an email address and signing in with Google are separate accounts, even with the same email address (results are recorded separately too).</p>
+        <div class="page-actions"><button class="button" type="button" id="logout-button">Log out</button></div>
+      </section>
+
+      <!-- アカウントの削除 -->
+      <section class="panel pink">
+        <h2>Delete account</h2>
+        <p>
+          Deleting your account permanently erases your sign-in information (such as your email address), your name, and your results and ratings. This cannot be undone.
+          Results of past games remain only in a form that cannot be traced to you.
+        </p>
+        <label class="check-row"><input type="checkbox" id="delete-confirm" /> I understand this cannot be undone</label>
+        <div class="page-actions"><button class="button danger" type="button" id="delete-button" disabled>Delete my account</button></div>
+        <p class="form-message" id="delete-message" role="status"></p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

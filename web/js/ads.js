@@ -24,7 +24,7 @@
       if (!slot) return;
       const label = document.createElement('p');
       label.className = 'ad-label';
-      label.textContent = '広告';
+      label.textContent = (document.documentElement.lang || '').startsWith('en') ? 'Advertisement' : '広告';
       const ins = document.createElement('ins');
       ins.className = 'adsbygoogle';
       ins.style.display = 'block';

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  運営者情報の英語版（https://boardgamepia.com/en/about.html）
+  - 日本語のページ（../about.html）の英語版。内容を変えたら、両方を直す。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About - BOARD PIA</title>
+  <meta name="description" content="About BOARD PIA (boardgamepia.com), a site of board games playable in your browser, run by one person. Its purpose, games, how it is made and how to get in touch." />
+  <link rel="canonical" href="https://boardgamepia.com/en/about.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/about.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/about.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/about.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/about.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; About</p>
+    <h1 class="page-title">About</h1>
+    <p class="lead">BOARD PIA is a site of board games you can play in your browser,<br />built and run by one person.</p>
+
+    <article class="prose">
+      <h2>Site overview</h2>
+      <ul>
+        <li><strong>Site name</strong>: BOARD PIA</li>
+        <li><strong>URL</strong>: https://boardgamepia.com/</li>
+        <li><strong>Operator</strong>: ゆるめの社会人 (an individual)</li>
+        <li><strong>Launched</strong>: October 2026</li>
+        <li><strong>Contact</strong>: through the form on the <a href="/en/contact.html">contact page</a></li>
+      </ul>
+
+      <h2>Why I made this site</h2>
+      <p>
+        I think the best part of board games is reading your opponent and outmaneuvering them.
+        But playing one means finding an opponent and getting out the pieces, which makes it hard to start on a whim.
+        So I set out to build a place where you can play just by opening a browser, practice alone against the CPU,
+        and take on people online once you are comfortable.
+      </p>
+      <p>
+        Every game was chosen so its rules can be learned in a few minutes and a game finishes quickly.
+        To make them friendly for everyone, the stars of every game are a cast of ghosts.
+      </p>
+
+      <h2>Games you can play</h2>
+      <p>There are 13 games right now. Each has a page with its rules, how to play and tips for winning.</p>
+      <ul>
+        <li><a href="/en/games/ghost-tic-tac-toe.html">Ghost Tic-Tac-Toe</a> (2 players): tic-tac-toe where your pieces fade away in order</li>
+        <li><a href="/en/games/ghost-gobble.html">Ghost Gobble</a> (2 players): tic-tac-toe where big pieces cover small ones</li>
+        <li><a href="/en/games/ghost-bluff.html">Ghost Bluff</a> (2 players): a game of nerve hiding which ghosts are good and which are bad</li>
+        <li><a href="/en/games/ghost-quarto.html">Ghost Quarto</a> (2 players): four in a row where you choose the ghost your opponent places</li>
+        <li><a href="/en/games/ghost-line.html">Ghost Line</a> (2 players): a territory card game fought over nine flags</li>
+        <li><a href="/en/games/century-ghost.html">Century Ghost</a> (2 players): a card game of gathering souls, learning spells and summoning ghosts</li>
+        <li><a href="/en/games/ghost-reversa.html">Ghost Reversa</a> (2 players): flip whole rows and show three ghosts of one color</li>
+        <li><a href="/en/games/ghost-trend.html">Ghost Trend</a> (3–5 players): buy and sell ghost artists' paintings at auction</li>
+        <li><a href="/en/games/ghost-jewel.html">Ghost Jewel</a> (2–4 players): collect gems, buy cards and invite the mansion's masters</li>
+        <li><a href="/en/games/ghost-secret.html">Ghost Secret</a> (2–4 players): a one-card game of deducing your rivals' ghosts to knock them out</li>
+        <li><a href="/en/games/ghost-gold.html">Ghost Gold</a> (2–5 players): explore a mansion at night and decide together whether to go on or go home</li>
+        <li><a href="/en/games/ghost-derby.html">Ghost Derby</a> (2–5 players): bet coins on a race of six ghosts and swing it with trick cards</li>
+        <li><a href="/en/games/ghost-push.html">Ghost Push</a> (2 players): push whole rows of ghosts to drop your opponent's off the board or into the grave</li>
+      </ul>
+
+      <h2>How it is made</h2>
+      <p>
+        The game screens are built in Unity and run in the browser with WebGL.
+        The rules and the CPU are written in C#, and the same code runs both in the game screens and on the online server.
+        The server runs on Amazon Web Services (AWS) and is designed to cost almost nothing when nobody is playing.
+      </p>
+      <p>
+        What I learned and what went wrong while building it is written up in the <a href="/blog/" hreflang="ja">development diary</a> (in Japanese).
+      </p>
+
+      <h2>How the site is run</h2>
+      <ul>
+        <li>Every game is free to play, with or without logging in (logging in keeps your online results and rating).</li>
+        <li>Ads may be shown to cover running costs. To keep them out of your way, no ads appear on the game screens.</li>
+        <li>What information is collected and how it is used is described in the <a href="/en/privacy.html">Privacy Policy</a>, and the rules for using the site in the <a href="/en/terms.html">Terms of Use</a>.</li>
+        <li>The site is run by one person, so bug fixes and replies may take some time.</li>
+      </ul>
+
+      <h2>Contact</h2>
+      <p>
+        Please send bug reports, opinions, requests or your impressions through the form on the <a href="/en/contact.html">contact page</a>.
+        Your feedback helps improve the games and shape new ones. Messages in English are welcome.
+      </p>
+    </article>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

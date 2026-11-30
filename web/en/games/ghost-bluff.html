@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「ゴースト・ブラフ」の英語の紹介ページ（https://boardgamepia.com/en/games/ghost-bluff.html）
+  - 日本語のページ（../../games/ghost-bluff.html）の英語版。
+  - scratchpad の build_en_games.py が games_en/ghost_bluff.py の英文から作る。
+    直すときは、このファイルを直接直してよい（作り直すときは英文のファイルも合わせる）。
+  - ゲームの画面（Unity）は日本語なので、画面の日本語と英語の対応表を載せている。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost Bluff | How to Play and Rules - BOARD PIA</title>
+  <meta name="description" content="How to play Ghost Bluff, a board game of nerve and deception with good and bad ghosts. Rules, a sample game and tips for winning." />
+  <link rel="canonical" href="https://boardgamepia.com/en/games/ghost-bluff.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/ghost-bluff.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/ghost-bluff.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/ghost-bluff.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="Ghost Bluff | How to Play and Rules" />
+  <meta property="og:description" content="Hide who you are. See through who they are. A board game of bluffing with good ghosts and bad ghosts." />
+  <meta property="og:url" content="https://boardgamepia.com/en/games/ghost-bluff.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/" aria-current="page">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/games/ghost-bluff.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Ghost Bluff</p>
+
+    <h1 class="page-title">Ghost Bluff</h1>
+    <p class="lead">Hide who you are. See through who they are.<br />A board game of bluffing with good ghosts and bad ghosts.</p>
+
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A good ghost, a mystery ghost and a bad ghost">
+        <path d="M14 100 V58 a22 22 0 0 1 44 0 V100 l-7.3 -6 -7.4 6 -7.3 -6 -7.3 6 -7.4 -6 z" stroke="#22f3ff" stroke-width="3.5" />
+        <circle cx="28" cy="60" r="3.4" fill="#ffffff" /><circle cx="44" cy="60" r="3.4" fill="#ffffff" />
+        <path d="M28 72 q8 6 16 0" stroke="#ffffff" stroke-width="2.5" />
+        <path d="M78 104 V48 a22 22 0 0 1 44 0 V104 l-7.3 -6 -7.4 6 -7.3 -6 -7.3 6 -7.4 -6 z" stroke="#9b5cff" stroke-width="3.5" />
+        <path d="M91 44 a9 9 0 1 1 13 8 c-3 2 -4 4 -4 8" stroke="#ffffff" stroke-width="3.5" />
+        <circle cx="100" cy="70" r="2.6" fill="#ffffff" />
+        <path d="M142 100 V58 a22 22 0 0 1 44 0 V100 l-7.3 -6 -7.4 6 -7.3 -6 -7.3 6 -7.4 -6 z" stroke="#ff2fd6" stroke-width="3.5" />
+        <path d="M152 54 l10 5 M176 54 l-10 5" stroke="#ffffff" stroke-width="3" />
+        <circle cx="157" cy="63" r="3" fill="#ffffff" /><circle cx="171" cy="63" r="3" fill="#ffffff" />
+        <path d="M156 76 q8 -6 16 0" stroke="#ffffff" stroke-width="2.5" />
+      </svg>
+    </div>
+
+    <a class="play-big" href="/play/ghost-bluff/">▶ PLAY</a>
+
+    <section class="panel">
+      <dl class="spec">
+        <dt>Genre</dt><dd>Board game / bluffing</dd>
+        <dt>Players</dt><dd>1–2 (vs CPU / online)</dd>
+        <dt>Play time</dt><dd>About 5–10 minutes per game</dd>
+        <dt>Board and pieces</dt><dd>6×6 board / 4 good + 4 bad ghosts (eight per player)</dd>
+        <dt>Controls</dt><dd>Mouse click / tap</dd>
+        <dt>Devices</dt><dd>Browsers on PC and smartphone (play right on this site)</dd>
+      </dl>
+    </section>
+
+    <article class="prose">
+      <h2>What kind of game is it?</h2>
+      <p>
+        Each player has good ghosts and bad ghosts.
+        You can see what your own ghosts are, but <strong>your opponent's ghosts are hidden behind a “?”</strong>.
+        Read their identities from how your opponent moves, hide your own with bluffs, and play for the win.
+      </p>
+
+      <h2>Rules</h2>
+      <ol>
+        <li>Each player has <strong>eight ghosts</strong>: four good (blue, ○) and four bad (red, ×). They are set up at random.</li>
+        <li>On your turn, move one of your ghosts <strong>one square up, down, left or right</strong>.</li>
+        <li>Move onto a square with an opposing ghost to capture it. A captured ghost's identity is revealed.</li>
+        <li>You win if any of the following happens:
+          <ul>
+            <li>You <strong>capture all four</strong> of your opponent's good ghosts</li>
+            <li>Your opponent <strong>captures all four</strong> of your bad ghosts</li>
+            <li>One of your good ghosts <strong>escapes from a top corner</strong> of the board (the glowing squares)</li>
+          </ul>
+        </li>
+      </ol>
+
+      <div class="note">
+        On the other hand, you lose if all four of your good ghosts are captured, or if you capture all four of your opponent's bad ghosts. When you capture, be careful not to get stuck with a bad ghost.
+      </div>
+
+      <h2>How to play</h2>
+      <h3>1. Choose how to play</h3>
+      <p>On the title screen, choose <strong>Play vs CPU</strong> (CPUと対戦) or <strong>Play online</strong> (オンライン対戦). A coin toss decides who goes first.</p>
+
+      <h3>2. Pick a ghost and choose a glowing square</h3>
+      <p>Click (or tap) one of your ghosts and the squares it can move to light up. A square with a pink target is one where you will capture an opposing ghost.</p>
+
+      <h3>3. Escape</h3>
+      <p>When a good ghost reaches a top corner, press <strong>Escape</strong> (脱出) <strong>on your next turn</strong> to win. Note that your opponent gets one turn right after your ghost reaches the corner.</p>
+
+      <h2>A sample game</h2>
+      <p>A real game usually goes something like this.</p>
+      <ol>
+        <li><strong>Opening</strong>: both players edge their ghosts forward. Nothing is known yet.</li>
+        <li>One of your opponent's ghosts marches boldly forward. You think, “Something that confident might be bad,” and step aside instead of capturing it.</li>
+        <li>You deliberately move one of your bad ghosts close to your opponent. They capture it, its identity is revealed, and they realize they have been handed a bad ghost.</li>
+        <li><strong>Middle game</strong>: after a few captures, you can see how many good and bad ghosts each side has left. Your opponent has two good ghosts left, and you have two bad ghosts left.</li>
+        <li>One of your opponent's ghosts heads for a corner on your side. You read it as a good ghost trying to escape and step into its path.</li>
+        <li><strong>Endgame</strong>: with few ghosts left, a single capture can decide the game. Will you take their last good ghost, or will your good ghost escape from a corner? You cannot relax until the very end.</li>
+      </ol>
+
+      <h2>Tips for winning</h2>
+      <ul>
+        <li><strong>Use bad ghosts as bait</strong>: push a bad ghost forward boldly as if it were good, and your opponent will want to take it. Every bad ghost they take brings you closer to winning.</li>
+        <li><strong>Read identities from movement</strong>: a ghost hurrying toward a corner may be good. Watch which ghosts run away and which come forward.</li>
+        <li><strong>Block the escape routes</strong>: when an opposing ghost nears a corner on your side, capture it or stand in its way.</li>
+      </ul>
+
+      <h2>Thinking like a stronger player</h2>
+      <h3>Opening: act the part</h3>
+      <p>
+        Only you can see what your ghosts are. Move good ghosts like bad ones and bad ghosts like good ones, and your opponent will guess wrong.
+        For example, hold good ghosts back a little and send bad ghosts forward to be captured. Or do the opposite: push a good ghost forward so your opponent decides it must be bad.
+        If you always move the same way, your opponent will pick up on your habits.
+      </p>
+      <h3>Middle game: count what is left</h3>
+      <p>
+        Every captured ghost, yours or theirs, is revealed. Count how many good and bad ghosts are left among your opponent's “?” pieces.
+        If you have already captured three bad ghosts, capturing another one loses the game, so capturing at all becomes very risky.
+        If you have not captured any bad ghosts yet, taking a chance on a capture can be worth it.
+      </p>
+      <h3>Endgame: escaping takes two moves</h3>
+      <p>
+        Escaping takes two moves: one to reach the corner and one to leave from it. A ghost sitting on the corner gives your opponent one chance to capture it.
+        The best time to escape is when no opposing ghost is nearby, or when your opponent suspects that ghost is bad and hesitates to take it.
+      </p>
+
+      <h2>Common mistakes for new players</h2>
+      <ul>
+        <li><strong>No diagonal moves</strong>: ghosts move only one square up, down, left or right.</li>
+        <li><strong>Capturing four bad ghosts loses</strong>: capturing too much is dangerous too. Always check how many bad ghosts you have taken.</li>
+        <li><strong>Escape happens the turn after reaching the corner</strong>: reaching the corner does not win by itself.</li>
+        <li><strong>Only good ghosts can escape</strong>: a bad ghost on a corner cannot escape, though it still works as bait because your opponent cannot tell.</li>
+      </ul>
+
+      <h2>Who will enjoy it</h2>
+      <p>
+        The rules are simple and there is almost no luck: everything comes down to reading your opponent.
+        Play online with friends or family and you will be talking long after the game: “How did you know that one was bad?”
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Can I play on a smartphone?</h3>
+      <p>Yes. Press PLAY on this page in your phone's browser and play right away.</p>
+      <h3>Can the game end in a draw?</h3>
+      <p>If nobody has won when <strong>move 200</strong> is reached, the game is a draw. Also, if your opponent has no ghost that can move, the player who moved last wins.</p>
+      <h3>Can I choose how my ghosts are set up?</h3>
+      <p>In this game the ghosts are set up at random. Look at the arrangement you are given and decide which ghosts will attack and which will be bait.</p>
+      <h3>How do I start an online game?</h3>
+      <p>Choose <strong>Play online</strong> and then <strong>Random match</strong> to find an opponent automatically. To play with a friend, one of you chooses <strong>Create a room</strong> and shares the 4-digit code, and the other enters it under <strong>Join a room</strong>.</p>
+
+      <h2>Japanese on the game screen</h2>
+      <p>The game screens are still in Japanese. Here is what the main labels mean.</p>
+      <div class="table-wrap">
+        <table class="terms">
+          <tr><th>On screen</th><th>Meaning</th></tr>
+          <tr><td lang="ja">善玉（青・○）</td><td>Good ghost (blue, ○)</td></tr>
+          <tr><td lang="ja">悪玉（赤・×）</td><td>Bad ghost (red, ×)</td></tr>
+          <tr><td lang="ja">？</td><td>Opponent's ghost whose identity is hidden</td></tr>
+          <tr><td lang="ja">脱出</td><td>Escape (press when a good ghost is on a top corner)</td></tr>
+          <tr><td lang="ja">CPUと対戦</td><td>Play vs CPU</td></tr>
+          <tr><td lang="ja">オンライン対戦</td><td>Play online</td></tr>
+          <tr><td lang="ja">あそびかた</td><td>How to play (rules screen)</td></tr>
+          <tr><td lang="ja">CPUの強さ：やさしい・ふつう・つよい</td><td>CPU level: Easy / Normal / Hard</td></tr>
+          <tr><td lang="ja">ランダムマッチ</td><td>Random match (play whoever is free)</td></tr>
+          <tr><td lang="ja">ルームを作る ／ ルームに入る</td><td>Create a room / Join a room (4-digit code)</td></tr>
+          <tr><td lang="ja">あなたの番 ／ CPUの番 ／ 相手の番</td><td>Your turn / CPU's turn / Opponent's turn</td></tr>
+          <tr><td lang="ja">勝ち ／ 負け ／ 引き分け</td><td>Win / Lose / Draw</td></tr>
+          <tr><td lang="ja">もう一度 ／ タイトル</td><td>Play again / Back to title</td></tr>
+          <tr><td lang="ja">サウンド：オン ／ オフ</td><td>Sound: on / off</td></tr>
+        </table>
+      </div>
+      <h2>Development diary</h2>
+      <p>How this game was built is described in the <a href="/blog/2026-10-19-ghost-bluff.html" hreflang="ja">development diary</a> (in Japanese).</p>
+    </article>
+
+    <a class="play-big" href="/play/ghost-bluff/">▶ PLAY</a>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

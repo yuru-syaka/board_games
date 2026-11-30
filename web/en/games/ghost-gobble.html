@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「ゴースト・ゴブル」の英語の紹介ページ（https://boardgamepia.com/en/games/ghost-gobble.html）
+  - 日本語のページ（../../games/ghost-gobble.html）の英語版。
+  - scratchpad の build_en_games.py が games_en/ghost_gobble.py の英文から作る。
+    直すときは、このファイルを直接直してよい（作り直すときは英文のファイルも合わせる）。
+  - ゲームの画面（Unity）は日本語なので、画面の日本語と英語の対応表を載せている。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost Gobble | How to Play and Rules - BOARD PIA</title>
+  <meta name="description" content="How to play Ghost Gobble, tic-tac-toe with big, medium and small ghosts that gobble each other up. Rules, a sample game and tips for winning." />
+  <link rel="canonical" href="https://boardgamepia.com/en/games/ghost-gobble.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/ghost-gobble.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/ghost-gobble.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/ghost-gobble.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="Ghost Gobble | How to Play and Rules" />
+  <meta property="og:description" content="Gobble them up with your big ghosts. Tic-tac-toe where you cover, move and line up three." />
+  <meta property="og:url" content="https://boardgamepia.com/en/games/ghost-gobble.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/" aria-current="page">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/games/ghost-gobble.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Ghost Gobble</p>
+
+    <h1 class="page-title">Ghost Gobble</h1>
+    <p class="lead">Gobble them up with your big ghosts.<br />Tic-tac-toe where you cover, move and line up three.</p>
+
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Small, medium and large ghosts">
+        <path d="M18 104 V74 a14 14 0 0 1 28 0 V104 l-4.7 -4 -4.6 4 -4.7 -4 -4.7 4 -4.6 -4 z" stroke="#b6ff3b" stroke-width="3.5" />
+        <circle cx="27" cy="75" r="2.6" fill="#ffffff" /><circle cx="37" cy="75" r="2.6" fill="#ffffff" />
+        <path d="M62 104 V62 a20 20 0 0 1 40 0 V104 l-6.7 -6 -6.6 6 -6.7 -6 -6.7 6 -6.6 -6 z" stroke="#ff2fd6" stroke-width="3.5" />
+        <circle cx="75" cy="63" r="3.2" fill="#ffffff" /><circle cx="89" cy="63" r="3.2" fill="#ffffff" />
+        <path d="M118 104 V48 a28 28 0 0 1 56 0 V104 l-9.3 -8 -9.4 8 -9.3 -8 -9.4 8 -9.3 -8 z" stroke="#22f3ff" stroke-width="4" />
+        <circle cx="136" cy="50" r="4" fill="#ffffff" /><circle cx="156" cy="50" r="4" fill="#ffffff" />
+      </svg>
+    </div>
+
+    <a class="play-big" href="/play/ghost-gobble/">▶ PLAY</a>
+
+    <section class="panel">
+      <dl class="spec">
+        <dt>Genre</dt><dd>Board game / tic-tac-toe</dd>
+        <dt>Players</dt><dd>1–2 (vs CPU / online)</dd>
+        <dt>Play time</dt><dd>About 3–5 minutes per game</dd>
+        <dt>Board and pieces</dt><dd>3×3 board / two each of large, medium and small ghosts (six per player)</dd>
+        <dt>Controls</dt><dd>Mouse click / tap</dd>
+        <dt>Devices</dt><dd>Browsers on PC and smartphone (play right on this site)</dd>
+      </dl>
+    </section>
+
+    <article class="prose">
+      <h2>What kind of game is it?</h2>
+      <p>
+        This is tic-tac-toe played with ghosts in three sizes: large, medium and small.
+        A larger ghost can <strong>cover and gobble up</strong> a smaller one.
+        Take squares by gobbling your opponent's ghosts, move ghosts that are already on the board, and be the first to line up three.
+      </p>
+
+      <h2>Rules</h2>
+      <ol>
+        <li>Each player has <strong>six ghosts</strong>: two large, two medium and two small.</li>
+        <li>On your turn, do one of the following:
+          <ul>
+            <li>Place a ghost from your hand on the board</li>
+            <li>Move one of your ghosts on the board to a different square</li>
+          </ul>
+        </li>
+        <li>A larger ghost can <strong>cover and gobble</strong> a smaller one, whether it is your opponent's or your own.</li>
+        <li>You cannot cover a ghost of the <strong>same size</strong>.</li>
+        <li>Dots under a square show that a ghost is hidden underneath.</li>
+        <li>Line up three of your ghosts in a row, column or diagonal to win.</li>
+      </ol>
+
+      <div class="note">
+        <strong>Careful!</strong> If moving a ghost uncovers one of your opponent's ghosts and that completes a line for them, your opponent wins.
+      </div>
+
+      <h2>How to play</h2>
+      <h3>1. Choose how to play</h3>
+      <p>On the title screen, choose <strong>Play vs CPU</strong> (CPUと対戦) or <strong>Play online</strong> (オンライン対戦). A coin toss decides who goes first.</p>
+
+      <h3>2. Pick a ghost and choose a glowing square</h3>
+      <p>Click (or tap) a ghost in your hand or on the board, and the squares it can go to light up. A square with a pink target is one where you will gobble an opposing ghost.</p>
+
+      <h3>3. Three in a row wins</h3>
+      <p>The first player to line up three wins. If nobody has won when the move limit (80 moves) is reached, the game is a draw.</p>
+
+      <h2>A sample game</h2>
+      <p>Let's look at the first few moves between you and your opponent.</p>
+      <ol>
+        <li>You place a medium ghost from your hand in the center.</li>
+        <li>Your opponent gobbles your medium ghost with a large one. The center now belongs to them, and your medium ghost is hidden underneath.</li>
+        <li>You place a large ghost in the top-left corner. Nothing can gobble a large ghost, so that square is yours.</li>
+        <li>Your opponent would like the bottom-right corner to go with their large center ghost, but your large ghost in the top left blocks that diagonal. They place a medium ghost somewhere else.</li>
+        <li>You start building lines from your large ghost in the top left with your small and medium ghosts...</li>
+      </ol>
+      <p>
+        The key here is your medium ghost hidden under the center. If your opponent ever moves their large center ghost, your medium ghost reappears.
+        That makes them reluctant to move it. A gobbled ghost is <strong>still very much alive underneath</strong>.
+      </p>
+
+      <h2>Tips for winning</h2>
+      <ul>
+        <li><strong>Save your large ghosts</strong>: large ghosts can never be gobbled, so they are your trump cards. Use them up too early and you cannot stop your opponent's threats.</li>
+        <li><strong>Check underneath before moving</strong>: look at the dots to make sure none of your opponent's ghosts are hidden under the one you are moving.</li>
+        <li><strong>Gobble to break threats</strong>: when your opponent has two in a line, gobbling one of them with a larger ghost works well.</li>
+      </ul>
+
+      <h2>Thinking like a stronger player</h2>
+      <h3>Opening: large ghosts are your trump cards</h3>
+      <p>
+        Nothing is larger than a large ghost, so once placed it holds its square for as long as you leave it there.
+        But you only have two. Place both early and you will not be able to gobble a threat your opponent builds with medium ghosts.
+        Keeping one in hand is reassuring.
+      </p>
+      <h3>Middle game: place or move?</h3>
+      <p>
+        Placing a ghost from your hand adds to your ghosts on the board. Moving a ghost on the board changes two squares at once (where it goes and where it left).
+        A move can sometimes block your opponent's line and build your own in a single turn. Moving onto a square shared by two lines, such as the center or a corner, can force your opponent to defend in two places.
+      </p>
+      <h3>Endgame: when your hand is empty</h3>
+      <p>
+        Once you have placed all your ghosts, all you can do is move the ones on the board, and each move uncovers whatever was hidden underneath.
+        Check the dots to see whose ghost is under each square before moving. Keeping one ghost in hand until the end gives you more options late in the game.
+      </p>
+
+      <h2>Common mistakes for new players</h2>
+      <ul>
+        <li><strong>You cannot cover a ghost of the same size</strong>: no medium on a medium or large on a large. Nothing can gobble a large ghost.</li>
+        <li><strong>You can gobble straight from your hand</strong>: covering a smaller ghost works when placing from your hand, not only when moving a ghost on the board.</li>
+        <li><strong>Moving can reveal your opponent's line</strong>: if your move uncovers an opposing ghost that completes their line, they win. Even if the same move completes your line too, <strong>their line takes priority</strong>.</li>
+        <li><strong>You cannot "move" to the same square</strong>: a ghost on the board can only move to a different square.</li>
+      </ul>
+
+      <h2>Who will enjoy it</h2>
+      <p>
+        It combines the simplicity of tic-tac-toe with the fun of gobbling and moving pieces. A game takes 3–5 minutes, so you can play again and again in a short time.
+        The rules are quick to learn, but it tests both your memory of what is hidden underneath and your ability to think ahead.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Can I play on a smartphone?</h3>
+      <p>Yes. Press PLAY on this page in your phone's browser and play right away.</p>
+      <h3>Can the game end in a draw?</h3>
+      <p>If nobody finds a winning move before <strong>move 80</strong>, the game is a draw. Also, if your opponent has no legal move at all, the player who moved last wins (this rarely happens).</p>
+      <h3>How can I tell a ghost is hidden underneath?</h3>
+      <p>Dots appear under a square when ghosts are hidden there. Remember whose ghost you gobbled, and check carefully before moving.</p>
+      <h3>How do I start an online game?</h3>
+      <p>Choose <strong>Play online</strong> and then <strong>Random match</strong> to find an opponent automatically. To play with a friend, one of you chooses <strong>Create a room</strong> and shares the 4-digit code, and the other enters it under <strong>Join a room</strong>.</p>
+
+      <h2>Japanese on the game screen</h2>
+      <p>The game screens are still in Japanese. Here is what the main labels mean.</p>
+      <div class="table-wrap">
+        <table class="terms">
+          <tr><th>On screen</th><th>Meaning</th></tr>
+          <tr><td lang="ja">大 ／ 中 ／ 小</td><td>Large / Medium / Small</td></tr>
+          <tr><td lang="ja">手持ち</td><td>Pieces in hand (not yet on the board)</td></tr>
+          <tr><td lang="ja">CPUと対戦</td><td>Play vs CPU</td></tr>
+          <tr><td lang="ja">オンライン対戦</td><td>Play online</td></tr>
+          <tr><td lang="ja">あそびかた</td><td>How to play (rules screen)</td></tr>
+          <tr><td lang="ja">CPUの強さ：やさしい・ふつう・つよい</td><td>CPU level: Easy / Normal / Hard</td></tr>
+          <tr><td lang="ja">ランダムマッチ</td><td>Random match (play whoever is free)</td></tr>
+          <tr><td lang="ja">ルームを作る ／ ルームに入る</td><td>Create a room / Join a room (4-digit code)</td></tr>
+          <tr><td lang="ja">あなたの番 ／ CPUの番 ／ 相手の番</td><td>Your turn / CPU's turn / Opponent's turn</td></tr>
+          <tr><td lang="ja">勝ち ／ 負け ／ 引き分け</td><td>Win / Lose / Draw</td></tr>
+          <tr><td lang="ja">もう一度 ／ タイトル</td><td>Play again / Back to title</td></tr>
+          <tr><td lang="ja">サウンド：オン ／ オフ</td><td>Sound: on / off</td></tr>
+        </table>
+      </div>
+      <h2>Development diary</h2>
+      <p>How this game was built is described in the <a href="/blog/2026-10-19-ghost-gobble.html" hreflang="ja">development diary</a> (in Japanese).</p>
+    </article>
+
+    <a class="play-big" href="/play/ghost-gobble/">▶ PLAY</a>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

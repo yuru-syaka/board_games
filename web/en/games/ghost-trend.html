@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「ゴースト・トレンド」の英語の紹介ページ（https://boardgamepia.com/en/games/ghost-trend.html）
+  - 日本語のページ（../../games/ghost-trend.html）の英語版。
+  - scratchpad の build_en_games.py が games_en/ghost_trend.py の英文から作る。
+    直すときは、このファイルを直接直してよい（作り直すときは英文のファイルも合わせる）。
+  - ゲームの画面（Unity）は日本語なので、画面の日本語と英語の対応表を載せている。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost Trend | How to Play and Rules - BOARD PIA</title>
+  <meta name="description" content="How to play Ghost Trend, an auction game for 3–5 players where you buy and sell paintings by five ghost artists in five kinds of auctions. Rules and tips for winning." />
+  <link rel="canonical" href="https://boardgamepia.com/en/games/ghost-trend.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/ghost-trend.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/ghost-trend.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/ghost-trend.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="Ghost Trend | How to Play and Rules" />
+  <meta property="og:description" content="Read the trend. Win the ghost paintings at auction. An auction game for 3–5 players with five ghost artists and five kinds of auctions." />
+  <meta property="og:url" content="https://boardgamepia.com/en/games/ghost-trend.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/" aria-current="page">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/games/ghost-trend.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Ghost Trend</p>
+
+    <h1 class="page-title">Ghost Trend</h1>
+    <p class="lead">Read the trend. Win the ghost paintings at auction.<br />An auction game for 3–5 players: buy and sell paintings by five ghost artists in five kinds of auctions.</p>
+
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A framed ghost painting, a rising trend arrow and a ghost bidding with a paddle">
+        <rect x="12" y="22" width="64" height="78" rx="4" stroke="#22f3ff" stroke-width="3.5" />
+        <rect x="20" y="30" width="48" height="62" rx="2" stroke="#22f3ff" stroke-width="2" opacity="0.6" />
+        <path d="M30 86 V60 a14 14 0 0 1 28 0 V86 l-4.7 -4 -4.6 4 -4.7 -4 -4.7 4 -4.6 -4 z" stroke="#ffffff" stroke-width="3" />
+        <circle cx="39" cy="61" r="2.6" fill="#ffffff" /><circle cx="49" cy="61" r="2.6" fill="#ffffff" />
+        <path d="M84 92 L100 74 L110 82 L128 56" stroke="#b6ff3b" stroke-width="3.5" />
+        <path d="M128 56 l-9 1 M128 56 l-1 9" stroke="#b6ff3b" stroke-width="3.5" />
+        <path d="M140 104 V64 a20 20 0 0 1 40 0 V104 l-6.7 -6 -6.6 6 -6.7 -6 -6.7 6 -6.6 -6 z" stroke="#ff2fd6" stroke-width="3.5" />
+        <circle cx="153" cy="65" r="3.2" fill="#ffffff" /><circle cx="167" cy="65" r="3.2" fill="#ffffff" />
+        <path d="M180 74 L190 40" stroke="#ff2fd6" stroke-width="3" />
+        <rect x="178" y="18" width="20" height="22" rx="3" stroke="#9b5cff" stroke-width="3" fill="rgba(155, 92, 255, 0.35)" />
+      </svg>
+    </div>
+
+    <a class="play-big" href="/play/ghost-trend/">▶ PLAY</a>
+
+    <section class="panel">
+      <dl class="spec">
+        <dt>Genre</dt><dd>Card game / auction</dd>
+        <dt>Players</dt><dd>3–5 (vs CPU: you + CPUs / online: 3–5 humans only)</dd>
+        <dt>Play time</dt><dd>About 15–20 minutes per game</dd>
+        <dt>Cards</dt><dd>70 paintings by five ghost artists (five kinds of auction)</dd>
+        <dt>Controls</dt><dd>Mouse click / tap</dd>
+        <dt>Devices</dt><dd>Browsers on PC and smartphone (play right on this site)</dd>
+      </dl>
+    </section>
+
+    <article class="prose">
+      <h2>What kind of game is it?</h2>
+      <p>
+        Players take turns putting paintings by five ghost artists up for <strong>auction</strong>.
+        The more paintings of an artist come up, the more <strong>in trend</strong> that artist becomes and the more their paintings sell for.
+        Read which artists will be popular, buy low and sell high, and the player with <strong>the most money after four rounds</strong> wins.
+        Everyone's money stays secret until the very end.
+      </p>
+      <p>
+        The rules resemble Modern Art, a board game about auctioning paintings, reworked with a ghost theme.
+      </p>
+
+      <h2>Rules</h2>
+      <ol>
+        <li>Everyone starts with <strong>100 money</strong>. Cards are dealt at the start of each round (you keep your hand into the next round).</li>
+        <li>On your turn, <strong>put up</strong> one painting from your hand and run the auction type shown on the card. The winner <strong>pays the seller</strong> (if you win your own painting, you pay the bank).</li>
+        <li>There are five kinds of auction.
+          <ul>
+            <li>Open: players raise the bid or drop out in turn; when the turn comes back to the highest bidder, they win</li>
+            <li>Once around: each player bids once, with the seller last</li>
+            <li>Sealed: everyone bids once in secret, and the highest bid wins</li>
+            <li>Fixed price: the seller sets a price, and players in turn buy or pass; if nobody buys, the seller must</li>
+            <li>Double: add a second card by the same artist and auction both as a pair</li>
+          </ul>
+        </li>
+        <li>When the <strong>fifth</strong> painting by any one artist is put up, the round ends (the fifth is not auctioned).</li>
+        <li>Artists with the most paintings put up this round are valued <strong>30 for 1st, 20 for 2nd and 10 for 3rd</strong>. Paintings you bought sell for the artist's total value so far. But <strong>paintings by artists outside the top three this round are worth 0</strong>.</li>
+      </ol>
+
+      <div class="note">
+        Values <strong>build up</strong> from round to round. Artists who are in trend again and again sell for more and more, but in any round they fall out of the top three, their paintings sell for nothing.
+        After four rounds, the player with the most money wins. A tie for first is a draw.
+      </div>
+
+      <h2>How to play</h2>
+      <h3>1. Choose the number of players and how to play</h3>
+      <p>For a CPU game, choose the number of players (3–5) on the title screen and press <strong>Play vs CPU</strong> (CPUと対戦). Online games use however many players have gathered. A roulette decides who sells first.</p>
+      <h3>2. Put up a painting</h3>
+      <p>On your turn, click (or tap) a card in your hand at the bottom of the screen and press <strong>Put up for auction</strong> (出品する).</p>
+      <h3>3. Bid</h3>
+      <p>When it is your turn in the auction, set an amount with −10, −1, +1 and +10 and bid, or choose <strong>Drop out</strong> (降りる) or <strong>Pass</strong> (見送る). At the end of each round, the artists' ranking and your sales are shown.</p>
+
+      <h2>The five ghost artists</h2>
+      <p>Each artist has a different number of cards. Artists with more cards come up more often and are more likely to be in trend.</p>
+      <ul>
+        <li><strong>Lumina</strong> (ルミナ): 12 cards (fewest)</li>
+        <li><strong>Yomi</strong> (ヨミ): 13 cards</li>
+        <li><strong>Crow</strong> (クロウ): 14 cards</li>
+        <li><strong>Shion</strong> (シオン): 15 cards</li>
+        <li><strong>Neo</strong> (ネオ): 16 cards (most)</li>
+      </ul>
+      <p>
+        If artists are tied for the number of paintings put up in a round, <strong>the artist with fewer cards</strong> (higher in the list above) ranks higher.
+        Artists with few cards come up less often but win ties.
+      </p>
+
+      <h2>Cards dealt each round</h2>
+      <p>The number of cards dealt at the start of each round depends on the number of players and the round.</p>
+      <ul>
+        <li><strong>3 players</strong>: 10 cards in round 1, 6 each in rounds 2 and 3</li>
+        <li><strong>4 players</strong>: 9 cards in round 1, 4 each in rounds 2 and 3</li>
+        <li><strong>5 players</strong>: 8 cards in round 1, 3 each in rounds 2 and 3</li>
+      </ul>
+      <p>
+        <strong>No new cards are dealt in round 4</strong>. You play only with the cards you have saved.
+        If you have used up your hand, you cannot put anything up in the final round and can only bid on other players' auctions.
+      </p>
+
+      <h2>A sample round</h2>
+      <ol>
+        <li>You put up a Neo painting with an Open auction. The others raise in turn, and player A wins it for 20. The 20 goes to you.</li>
+        <li>Player A puts up a Neo painting with a Fixed price of 15. Thinking Neo will be in trend, you buy it for 15, which goes to A.</li>
+        <li>After a few more auctions, Neo has 4 paintings, Crow 3 and Yomi 2.</li>
+        <li>Player B puts up the fifth Neo, so the round ends (the fifth is not auctioned).</li>
+        <li>The ranking is Neo 1st (30), Crow 2nd (20) and Yomi 3rd (10). Your Neo painting sells for 30. You bought it for 15, so you made 15.</li>
+      </ol>
+      <p>
+        If Neo makes the top three again next round, Neo paintings will sell for 30 plus that round's value. Artists who stay in trend keep getting more valuable.
+      </p>
+
+      <h2>Tips for winning</h2>
+      <ul>
+        <li><strong>Ride the trend</strong>: putting up paintings by an artist you own helps that artist rank higher and raises the value of the paintings you hold.</li>
+        <li><strong>Do not overpay</strong>: when you buy from another player, the money goes to the seller. About half of the expected sale price is a good guide.</li>
+        <li><strong>End the round with the fifth painting</strong>: putting up the fifth painting by an artist who already has four ends the round at once. Do it when the ranking favors you.</li>
+        <li><strong>Doubles are big chances</strong>: a pair sells for a lot more. Add a card by the same artist and you become the seller.</li>
+      </ul>
+
+      <h2>Thinking like a stronger player</h2>
+      <h3>Round 1: get a feel for prices</h3>
+      <p>
+        In round 1 a painting sells for at most 30 (first place). Buying above 30 always loses money.
+        And money you pay another player becomes theirs: buy a 30-value painting for 20 and you gain 10 but the seller gains 20.
+        In games with more players, not letting others profit too much matters as much as your own gains.
+      </p>
+      <h3>Rounds 2 and 3: watch the values build up</h3>
+      <p>
+        An artist who was first last round sells for 30 plus more if they make the top three again. Paintings likely to sell high are worth buying even at high prices.
+        But a round outside the top three makes them worth 0, however much value has built up. If everyone piles onto the same artist, others may push different artists on purpose to knock that one out of the ranking.
+      </p>
+      <h3>Round 4: save some cards</h3>
+      <p>
+        No new cards are dealt in the final round. Saving a few cards by high-value artists through round 3 lets you earn big at the end.
+        The game ends right after the final round's paintings are sold, and your money is your score, so avoid purchases you cannot earn back.
+      </p>
+
+      <h2>Common mistakes for new players</h2>
+      <ul>
+        <li><strong>Winning your own painting pays the bank</strong>: unlike buying from someone else, the money goes to nobody.</li>
+        <li><strong>The fifth painting is not auctioned</strong>: putting up an artist's fifth painting ends the round on the spot.</li>
+        <li><strong>Artists outside the ranking are worth 0</strong>: even with value built up from earlier rounds, they do not sell unless they are in the top three this round.</li>
+        <li><strong>Other players' money is hidden</strong>: nobody knows who has how much until the final results.</li>
+      </ul>
+
+      <h2>Who will enjoy it</h2>
+      <p>
+        A game of auction tactics for 3–5 players: everyone reads each other over how much to pay for a painting and which artist to push.
+        It involves a little money math, so it is especially good for people who like working with numbers. Against the CPU you can start right away on your own.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Can I play on a smartphone?</h3>
+      <p>Yes. Press PLAY on this page in your phone's browser and play right away.</p>
+      <h3>How do I start an online game?</h3>
+      <p>Online games are <strong>for 3–5 human players only</strong>. Press <strong>Random match</strong> to join a room where players are waiting (or create a new one if there is none). The first player in the room is the host, who can press <strong>Start</strong> (開始する) once three players are in. With five players it starts automatically. To play with friends, the host chooses <strong>Create a room</strong> and shares the 4-digit code, and the others enter it under <strong>Join a room</strong>.</p>
+      <h3>What happens if someone leaves partway through?</h3>
+      <p>If a player leaves, or their connection drops and they do not return within 90 seconds, the CPU takes over their seat until the end. If a player runs out the 90-second move timer, others can press <strong>Skip a timed-out player</strong> (手を進める) to move on automatically, and after three times in a row the CPU takes over. A player who leaves is recorded as last.</p>
+      <h3>How are online results decided?</h3>
+      <p>By the <strong>ranking</strong> of final money. A sole first place is a win, a tie for first is a draw, and second place or below is recorded as a loss. In random matches between logged-in players, ratings change according to the ranking (calculated over every pair of players). There is one ranking, not split by player count.</p>
+
+      <h2>Japanese on the game screen</h2>
+      <p>The game screens are still in Japanese. Here is what the main labels mean.</p>
+      <div class="table-wrap">
+        <table class="terms">
+          <tr><th>On screen</th><th>Meaning</th></tr>
+          <tr><td lang="ja">プレイ人数 3人・4人・5人</td><td>Number of players: 3 / 4 / 5</td></tr>
+          <tr><td lang="ja">出品する</td><td>Put up for auction</td></tr>
+          <tr><td lang="ja">公開 ・ 一巡 ・ 入札 ・ 指値 ・ ダブル</td><td>Open / Once around / Sealed / Fixed price / Double</td></tr>
+          <tr><td lang="ja">−10 ・ −1 ・ ＋1 ・ ＋10</td><td>Change your bid</td></tr>
+          <tr><td lang="ja">降りる ／ 見送る</td><td>Drop out / Pass</td></tr>
+          <tr><td lang="ja">開始する ／ 手を進める</td><td>Start (host) / Skip a timed-out player</td></tr>
+          <tr><td lang="ja">所持金</td><td>Money</td></tr>
+          <tr><td lang="ja">CPUと対戦</td><td>Play vs CPU</td></tr>
+          <tr><td lang="ja">オンライン対戦</td><td>Play online</td></tr>
+          <tr><td lang="ja">あそびかた</td><td>How to play (rules screen)</td></tr>
+          <tr><td lang="ja">CPUの強さ：やさしい・ふつう・つよい</td><td>CPU level: Easy / Normal / Hard</td></tr>
+          <tr><td lang="ja">ランダムマッチ</td><td>Random match (play whoever is free)</td></tr>
+          <tr><td lang="ja">ルームを作る ／ ルームに入る</td><td>Create a room / Join a room (4-digit code)</td></tr>
+          <tr><td lang="ja">あなたの番 ／ CPUの番 ／ 相手の番</td><td>Your turn / CPU's turn / Opponent's turn</td></tr>
+          <tr><td lang="ja">勝ち ／ 負け ／ 引き分け</td><td>Win / Lose / Draw</td></tr>
+          <tr><td lang="ja">もう一度 ／ タイトル</td><td>Play again / Back to title</td></tr>
+          <tr><td lang="ja">サウンド：オン ／ オフ</td><td>Sound: on / off</td></tr>
+        </table>
+      </div>
+    </article>
+
+    <a class="play-big" href="/play/ghost-trend/">▶ PLAY</a>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

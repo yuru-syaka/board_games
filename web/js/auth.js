@@ -14,6 +14,7 @@
    ========================================================================= */
 (function () {
   'use strict';
+  const EN = (document.documentElement.lang || '').startsWith('en'); // 英語のページ（/en/）か
 
   const config = window.BOARDPIA_AUTH || null;
   const STORE_KEY = 'boardpia.auth';        // localStorage: トークン
@@ -206,10 +207,10 @@
       const q = new URLSearchParams(location.search);
       const pending = read(sessionStorage, PKCE_KEY);
       write(sessionStorage, PKCE_KEY, null); // 1 回だけ使う
-      if (!config) throw new Error('ログインの設定を読み込めませんでした。');
-      if (q.get('error')) throw new Error('ログインを中止しました。');
+      if (!config) throw new Error(EN ? 'Could not load the sign-in settings.' : 'ログインの設定を読み込めませんでした。');
+      if (q.get('error')) throw new Error(EN ? 'Sign-in was canceled.' : 'ログインを中止しました。');
       if (!pending || !q.get('code') || q.get('state') !== pending.state) {
-        throw new Error('ログインの手続きが見つかりませんでした。もう一度ログインしてください。');
+        throw new Error(EN ? 'The sign-in request was not found. Please sign in again.' : 'ログインの手続きが見つかりませんでした。もう一度ログインしてください。');
       }
       try {
         const body = await tokenRequest({
@@ -220,7 +221,7 @@
         });
         saveTokens(body);
       } catch (e) {
-        throw new Error('ログインに失敗しました。時間をおいて、もう一度お試しください。');
+        throw new Error(EN ? 'Sign-in failed. Please wait a moment and try again.' : 'ログインに失敗しました。時間をおいて、もう一度お試しください。');
       }
       return safeReturnPath(pending.returnTo);
     },
@@ -236,12 +237,12 @@
     link.className = 'auth-link';
     if (auth.isSignedIn()) {
       const claims = auth.getClaims();
-      link.textContent = 'マイページ';
-      link.href = '/mypage/';
-      if (claims && claims.email) link.title = claims.email + ' でログイン中';
-      if (location.pathname === '/mypage/' || location.pathname === '/mypage/index.html') link.setAttribute('aria-current', 'page');
+      link.textContent = EN ? 'My page' : 'マイページ';
+      link.href = EN ? '/en/mypage/' : '/mypage/';
+      if (claims && claims.email) link.title = EN ? 'Signed in as ' + claims.email : claims.email + ' でログイン中';
+      if (/^(\/en)?\/mypage\/(index\.html)?$/.test(location.pathname)) link.setAttribute('aria-current', 'page');
     } else {
-      link.textContent = 'ログイン';
+      link.textContent = EN ? 'Log in' : 'ログイン';
       link.addEventListener('click', function (e) { e.preventDefault(); auth.signIn(); });
     }
     // プレイページ（/play/<slug>/）は上部のバーのボタンの先頭（ほかのボタンと同じ見た目）

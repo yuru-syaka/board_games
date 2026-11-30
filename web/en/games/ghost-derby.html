@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「ゴースト・ダービー」の英語の紹介ページ（https://boardgamepia.com/en/games/ghost-derby.html）
+  - 日本語のページ（../../games/ghost-derby.html）の英語版。
+  - scratchpad の build_en_games.py が games_en/ghost_derby.py の英文から作る。
+    直すときは、このファイルを直接直してよい（作り直すときは英文のファイルも合わせる）。
+  - ゲームの画面（Unity）は日本語なので、画面の日本語と英語の対応表を載せている。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost Derby | How to Play and Rules - BOARD PIA</title>
+  <meta name="description" content="How to play Ghost Derby, a game for 2–5 players where you bet soul coins on a race of six ghosts. Betting, odds, run cards, trick cards, late bets and tips for winning." />
+  <link rel="canonical" href="https://boardgamepia.com/en/games/ghost-derby.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/ghost-derby.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/ghost-derby.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/ghost-derby.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="Ghost Derby | How to Play and Rules" />
+  <meta property="og:description" content="Which ghost will you back? Bet on a race of six ghosts through a midnight graveyard." />
+  <meta property="og:url" content="https://boardgamepia.com/en/games/ghost-derby.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/" aria-current="page">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/games/ghost-derby.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Ghost Derby</p>
+
+    <h1 class="page-title">Ghost Derby</h1>
+    <p class="lead">Which ghost will you back?<br />A game for 2–5 players: bet on a race of six ghosts through a midnight graveyard.</p>
+
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Two racing ghosts, soul coins and a finish flag">
+        <path d="M18 102 H182" stroke="#9b5cff" stroke-width="3" />
+        <path d="M30 96 V62 a18 18 0 0 1 36 0 V96 l-6 -5 -6 5 -6 -5 -6 5 -6 -5 z" stroke="#22f3ff" stroke-width="3.5" />
+        <circle cx="42" cy="63" r="2.8" fill="#ffffff" />
+        <circle cx="54" cy="63" r="2.8" fill="#ffffff" />
+        <path d="M84 96 V52 a18 18 0 0 1 36 0 V96 l-6 -5 -6 5 -6 -5 -6 5 -6 -5 z" stroke="#ff2fd6" stroke-width="3.5" />
+        <circle cx="96" cy="53" r="2.8" fill="#ffffff" />
+        <circle cx="108" cy="53" r="2.8" fill="#ffffff" />
+        <path d="M8 58 H22 M4 72 H20" stroke="#b6ff3b" stroke-width="3" />
+        <path d="M150 102 V22" stroke="#ffffff" stroke-width="3" />
+        <path d="M150 24 H184 V48 H150 z" stroke="#ffd23f" stroke-width="3" />
+        <path d="M150 36 H184 M162 24 V48 M173 24 V48" stroke="#ffd23f" stroke-width="2" />
+        <circle cx="134" cy="84" r="10" stroke="#ffd23f" stroke-width="3" fill="rgba(255, 210, 63, 0.25)" />
+      </svg>
+    </div>
+
+    <a class="play-big" href="/play/ghost-derby/">▶ PLAY</a>
+
+    <section class="panel">
+      <dl class="spec">
+        <dt>Genre</dt><dd>Race betting / reading your rivals, cards</dd>
+        <dt>Players</dt><dd>2–5 (vs CPU: you + CPUs / online: 2–5 humans only)</dd>
+        <dt>Play time</dt><dd>About 5–8 minutes per game (3 races)</dd>
+        <dt>Cards</dt><dd>30 run cards (6 ghosts × 5) and 30 trick cards (5 kinds × 6)</dd>
+        <dt>Controls</dt><dd>Mouse click / tap (just choose a ghost, an amount and a card)</dd>
+        <dt>Devices</dt><dd>Browsers on PC and smartphone (play right on this site)</dd>
+      </dl>
+    </section>
+
+    <article class="prose">
+      <h2>What kind of game is it?</h2>
+      <p>
+        You bet soul coins on a <strong>race of six ghosts</strong> through a midnight graveyard.
+        Each race, the ghosts are given odds of <strong>×2, ×3, ×5 or ×8</strong>. Low-odds ghosts win often; high-odds ghosts rarely win but pay big when they do.
+      </p>
+      <p>
+        After betting, you slip a <strong>trick card</strong> from your hand face down into the race deck to help the ghost you backed or slow down a rival's.
+        After three races, the player with the most coins wins.
+      </p>
+      <p>
+        It belongs to the same family as Hot Streak, a lively board game about betting on races,
+        but the odds, run cards, late bets and trick cards were designed for this game.
+      </p>
+
+      <h2>Rules</h2>
+      <p>Everyone starts with <strong>10 coins</strong> and <strong>3 trick cards</strong>. Each race goes like this:</p>
+      <ol>
+        <li><strong>Odds revealed</strong>: the odds ×2, ×2, ×3, ×3, ×5 and ×8 are dealt to the six ghosts at random.</li>
+        <li><strong>Opening bet</strong>: everyone secretly chooses one ghost and bets <strong>1–5 coins</strong>. When all have chosen, the bets are revealed together.</li>
+        <li><strong>Tricks</strong>: choose one card from your hand (and a ghost, for cards that need one) and shuffle it face down into the race deck.</li>
+        <li><strong>The race</strong>: cards are turned over one at a time and the ghosts move. The finish line is 12 squares away.</li>
+        <li><strong>Late bet</strong>: once the leader passes the 6th square, you may bet <strong>1–3 more coins</strong> once (or pass). The odds depend on the positions at that moment.</li>
+        <li><strong>Payout</strong>: the race ends when three ghosts have finished.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width: 10em" /><col /></colgroup>
+          <thead><tr><th>Place</th><th>Coins you receive</th></tr></thead>
+          <tbody>
+            <tr><td>1st</td><td>Your bet × the odds</td></tr>
+            <tr><td>2nd</td><td>Your bet back</td></tr>
+            <tr><td>3rd or lower</td><td>Lost</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        For example, 3 coins on a ×3 ghost returns 9 if it wins and 3 if it comes second.
+        Anyone with fewer than 3 coins at the start of a race is topped up to 3. Each race you draw one card to get back to three trick cards in hand.
+      </p>
+
+      <h2>Winning</h2>
+      <p>After three races, the player with <strong>the most coins</strong> wins. In a tie, the player who picked <strong>the winner more often</strong> ranks higher. If that is tied too, the game is a draw.</p>
+
+      <h2>Run cards</h2>
+      <p>Each ghost has five run cards depending on its odds. The number is how many squares it moves; a “Rest” card means no move. You can check them at any time during the game under <strong>Card list</strong> (カード一覧).</p>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width: 5em" /><col style="width: 5em" /><col style="width: 12em" /><col /></colgroup>
+          <thead><tr><th>Odds</th><th>Ghosts</th><th>Run cards</th><th>Character</th></tr></thead>
+          <tbody>
+            <tr><td>×2</td><td>2</td><td>2, 2, 2, 2, 3</td><td>Always 2 or more. Steady and fast</td></tr>
+            <tr><td>×3</td><td>2</td><td>1, 1, 2, 2, 3</td><td>1–3 squares</td></tr>
+            <tr><td>×5</td><td>1</td><td>Rest, 1, 1, 2, 4</td><td>A rest and a 4 make it streaky</td></tr>
+            <tr><td>×8</td><td>1</td><td>Rest, Rest, 1, 1, 5</td><td>Two rests, but a 5 can change everything</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Trick cards</h2>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width: 7em" /><col style="width: 5em" /><col /></colgroup>
+          <thead><tr><th>Name</th><th>Copies</th><th>Effect (when turned over from the deck)</th></tr></thead>
+          <tbody>
+            <tr><td>Dash</td><td>6</td><td>The chosen ghost moves 3 squares forward</td></tr>
+            <tr><td>Stumble</td><td>6</td><td>The chosen ghost moves 2 squares back</td></tr>
+            <tr><td>Swap</td><td>6</td><td>The chosen ghost swaps places with the ghost just ahead of it</td></tr>
+            <tr><td>Freeze</td><td>6</td><td>The chosen ghost skips its next move</td></tr>
+            <tr><td>Tailwind</td><td>6</td><td>The ghost in last place moves 2 squares forward (no target chosen)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Late bet odds</h2>
+      <p>Late bet odds depend on the positions at the time. The leader is likely to win but pays nothing extra, and the further back a ghost is, the higher the odds. You cannot bet on a ghost that has already finished.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Leader</th><th>2nd</th><th>3rd</th><th>4th or lower</th></tr></thead>
+          <tbody><tr><td>×1</td><td>×2</td><td>×3</td><td>×5</td></tr></tbody>
+        </table>
+      </div>
+
+      <h2>Tips for winning</h2>
+      <ul>
+        <li><strong>Do not choose by odds alone</strong>: ×8 pays big but has two rest cards. Building steadily with ×2 and ×3 ghosts is a perfectly good plan.</li>
+        <li><strong>Watch the other bets</strong>: opening bets are revealed. A ghost everyone backed becomes a favorite target for trick cards.</li>
+        <li><strong>Pair your trick with your bet</strong>: Dash your own ghost, and use Stumble or Freeze on your most dangerous rival.</li>
+        <li><strong>Late bets on 2nd and 3rd</strong>: the leader is only ×1, so it gains nothing even if it wins. Look for a ghost that can still come back.</li>
+        <li><strong>In the last race, watch the score gap</strong>: if you are behind, bet big for a comeback; if you are ahead, bet small and hold on.</li>
+      </ul>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Can I play alone?</h3>
+      <p>Yes. Choose the number of players on the title screen and press <strong>Play vs CPU</strong> (CPUと対戦) to play against the CPU. The CPU only uses information it can see.</p>
+      <h3>Can I play online with friends?</h3>
+      <p>Online games are <strong>for 2–5 human players only</strong>. Press <strong>Random match</strong> to join a room where players are waiting (or create a new one if there is none). The first player in the room is the host, who can press <strong>Start</strong> (開始する) once two players are in. With five players it starts automatically. To play with friends, the host chooses <strong>Create a room</strong> and shares the 4-digit code, and the others enter it under <strong>Join a room</strong>.</p>
+      <h3>Can I see other players' bets or hands before deciding?</h3>
+      <p>No. Bets are not sent by the server until everyone has decided, and other players' hands and the order of the deck are never sent. You only see whether each player has decided.</p>
+      <h3>What happens if someone leaves partway through?</h3>
+      <p>If a player leaves, or their connection drops and they do not return within 90 seconds, the CPU takes over their seat until the end. If a player runs out the 90-second move timer, others can press <strong>Skip a timed-out player</strong> (手を進める) to move on automatically, and after three times in a row the CPU takes over. A player who leaves is recorded as last.</p>
+      <h3>How are online results decided?</h3>
+      <p>By the <strong>ranking</strong> of final coins. A sole first place is a win, a tie for first is a draw, and second place or below is recorded as a loss. In random matches between logged-in players, ratings change according to the ranking.</p>
+
+      <h2>Japanese on the game screen</h2>
+      <p>The game screens are still in Japanese. Here is what the main labels mean.</p>
+      <div class="table-wrap">
+        <table class="terms">
+          <tr><th>On screen</th><th>Meaning</th></tr>
+          <tr><td lang="ja">先賭け ／ 追い賭け</td><td>Opening bet / Late bet</td></tr>
+          <tr><td lang="ja">倍率（2倍・3倍・5倍・8倍）</td><td>Odds (×2, ×3, ×5, ×8)</td></tr>
+          <tr><td lang="ja">いたずら札</td><td>Trick card</td></tr>
+          <tr><td lang="ja">ダッシュ・つまずき・入れ替え・金縛り・追い風</td><td>Dash / Stumble / Swap / Freeze / Tailwind</td></tr>
+          <tr><td lang="ja">休</td><td>Rest (no move)</td></tr>
+          <tr><td lang="ja">1着 ／ 2着</td><td>1st place / 2nd place</td></tr>
+          <tr><td lang="ja">カード一覧</td><td>Card list</td></tr>
+          <tr><td lang="ja">パス</td><td>Pass</td></tr>
+          <tr><td lang="ja">開始する ／ 手を進める</td><td>Start (host) / Skip a timed-out player</td></tr>
+          <tr><td lang="ja">CPUと対戦</td><td>Play vs CPU</td></tr>
+          <tr><td lang="ja">オンライン対戦</td><td>Play online</td></tr>
+          <tr><td lang="ja">あそびかた</td><td>How to play (rules screen)</td></tr>
+          <tr><td lang="ja">CPUの強さ：やさしい・ふつう・つよい</td><td>CPU level: Easy / Normal / Hard</td></tr>
+          <tr><td lang="ja">ランダムマッチ</td><td>Random match (play whoever is free)</td></tr>
+          <tr><td lang="ja">ルームを作る ／ ルームに入る</td><td>Create a room / Join a room (4-digit code)</td></tr>
+          <tr><td lang="ja">あなたの番 ／ CPUの番 ／ 相手の番</td><td>Your turn / CPU's turn / Opponent's turn</td></tr>
+          <tr><td lang="ja">勝ち ／ 負け ／ 引き分け</td><td>Win / Lose / Draw</td></tr>
+          <tr><td lang="ja">もう一度 ／ タイトル</td><td>Play again / Back to title</td></tr>
+          <tr><td lang="ja">サウンド：オン ／ オフ</td><td>Sound: on / off</td></tr>
+        </table>
+      </div>
+      <h2>Development diary</h2>
+      <p>How this game was built is described in the <a href="/blog/2026-11-23-ghost-derby.html" hreflang="ja">development diary</a> (in Japanese).</p>
+    </article>
+
+    <a class="play-big" href="/play/ghost-derby/">▶ PLAY</a>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

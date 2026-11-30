@@ -2,6 +2,10 @@
    名前は利用者が決めたものなので、HTML としてではなく文字として入れる（textContent）。 */
 (function () {
   'use strict';
+  const EN = (document.documentElement.lang || '').startsWith('en'); // 英語のページ（/en/）か
+  // 言語の切り替え（EN / JA）のリンクに、今のページの ?id= や ?game= を引き継ぐ
+  const langLink = document.querySelector('.site-nav .lang-switch a');
+  if (langLink && location.search) langLink.href = langLink.getAttribute('href').split('?')[0] + location.search;
   const games = window.BOARDPIA_GAMES;
   const params = new URLSearchParams(location.search);
   const current = window.boardpiaGame(params.get('game')) || games[0];
@@ -23,7 +27,7 @@
     tabs.appendChild(li);
   });
   title.textContent = current.name;
-  document.title = current.name + ' ランキング - BOARD PIA';
+  document.title = EN ? current.en + ' Rankings - BOARD PIA' : current.name + ' ランキング - BOARD PIA';
 
   function cell(row, text, className) {
     const td = document.createElement('td');
@@ -43,13 +47,13 @@
       res = { status: 0, data: null };
     }
     if (res.status !== 200 || !res.data || !Array.isArray(res.data.players)) {
-      status.textContent = 'ランキングを読み込めませんでした。時間をおいて、ページを読み込み直してください。';
+      status.textContent = EN ? 'Could not load the rankings. Please wait a moment and reload the page.' : 'ランキングを読み込めませんでした。時間をおいて、ページを読み込み直してください。';
       status.classList.add('error');
       return;
     }
     const players = res.data.players;
     if (players.length === 0) {
-      status.textContent = 'まだ誰も載っていません。ログインしてランダムマッチで遊ぶと、ここに載ります。';
+      status.textContent = EN ? 'No one is listed yet. Log in and play a random match to appear here.' : 'まだ誰も載っていません。ログインしてランダムマッチで遊ぶと、ここに載ります。';
       return;
     }
     const me = window.BoardPiaAuth && window.BoardPiaAuth.getClaims();
@@ -59,7 +63,7 @@
       cell(tr, String(p.rank), 'rank');
       const nameCell = cell(tr, '', 'name');
       const link = document.createElement('a');
-      link.href = '/player/?id=' + encodeURIComponent(p.id);
+      link.href = (EN ? '/en/player/?id=' : '/player/?id=') + encodeURIComponent(p.id);
       link.textContent = p.name || window.BOARDPIA_NO_NAME;
       nameCell.appendChild(link);
       cell(tr, String(p.rating), 'rating');

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「ゴースト・ジュエル」の英語の紹介ページ（https://boardgamepia.com/en/games/ghost-jewel.html）
+  - 日本語のページ（../../games/ghost-jewel.html）の英語版。
+  - scratchpad の build_en_games.py が games_en/ghost_jewel.py の英文から作る。
+    直すときは、このファイルを直接直してよい（作り直すときは英文のファイルも合わせる）。
+  - ゲームの画面（Unity）は日本語なので、画面の日本語と英語の対応表を載せている。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ghost Jewel | How to Play and Rules - BOARD PIA</title>
+  <meta name="description" content="How to play Ghost Jewel, a card game for 2–4 players where you collect gems, buy cards, build discounts and race to 15 points. Rules and tips for winning." />
+  <link rel="canonical" href="https://boardgamepia.com/en/games/ghost-jewel.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/ghost-jewel.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/ghost-jewel.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/ghost-jewel.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="Ghost Jewel | How to Play and Rules" />
+  <meta property="og:description" content="Collect gems. Invite the mansion&#x27;s masters. Buy cards with gems, build discounts and race to 15 points." />
+  <meta property="og:url" content="https://boardgamepia.com/en/games/ghost-jewel.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/" aria-current="page">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/games/ghost-jewel.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Ghost Jewel</p>
+
+    <h1 class="page-title">Ghost Jewel</h1>
+    <p class="lead">Collect gems. Invite the mansion's masters.<br />A card game for 2–4 players: buy cards with gems, build discounts and race to 15 points.</p>
+
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A large gem, a ghost holding gems, and a pile of gems with a star">
+        <path d="M14 46 L28 28 H58 L72 46 L43 96 Z" stroke="#22f3ff" stroke-width="3.5" />
+        <path d="M14 46 H72 M28 28 L36 46 L43 96 M58 28 L50 46 L43 96 M36 46 L43 28 L50 46" stroke="#22f3ff" stroke-width="2" opacity="0.7" />
+        <path d="M84 102 V58 a22 22 0 0 1 44 0 V102 l-7.3 -6 -7.3 6 -7.4 -6 -7.3 6 -7.4 -6 z" stroke="#ff2fd6" stroke-width="3.5" />
+        <circle cx="99" cy="60" r="3.2" fill="#ffffff" /><circle cx="113" cy="60" r="3.2" fill="#ffffff" />
+        <path d="M98 74 L106 68 L114 74 L106 86 Z" stroke="#ffd23f" stroke-width="2.5" fill="rgba(255, 210, 63, 0.25)" />
+        <circle cx="152" cy="96" r="9" stroke="#ff8c2e" stroke-width="3" />
+        <circle cx="172" cy="96" r="9" stroke="#9b5cff" stroke-width="3" />
+        <circle cx="162" cy="78" r="9" stroke="#59ff80" stroke-width="3" />
+        <path d="M168 22 l4.5 9 10 1.5 -7.2 7 1.7 10 -9 -4.7 -9 4.7 1.7 -10 -7.2 -7 10 -1.5 z" stroke="#ffffff" stroke-width="2.5" />
+      </svg>
+    </div>
+
+    <a class="play-big" href="/play/ghost-jewel/">▶ PLAY</a>
+
+    <section class="panel">
+      <dl class="spec">
+        <dt>Genre</dt><dd>Card game / engine building</dd>
+        <dt>Players</dt><dd>2–4 (vs CPU: you + CPUs / online: 2–4 humans only)</dd>
+        <dt>Play time</dt><dd>About 15–25 minutes per game</dd>
+        <dt>Cards</dt><dd>90 gem cards (3 tiers), 10 masters of the mansion, gems in 5 colors + gold</dd>
+        <dt>Controls</dt><dd>Mouse click / tap</dd>
+        <dt>Devices</dt><dd>Browsers on PC and smartphone (play right on this site)</dd>
+      </dl>
+    </section>
+
+    <article class="prose">
+      <h2>What kind of game is it?</h2>
+      <p>
+        Collect the <strong>gems</strong> on the table and use them to buy the ghosts' <strong>gem cards</strong>.
+        Each card you buy gives a permanent <strong>discount</strong> of one gem of its color.
+        The more discounts you build, the cheaper expensive cards become, putting high-scoring cards within reach.
+        When someone reaches <strong>15 points</strong>, play continues to the end of that round, and the player with the most points wins.
+      </p>
+      <p>
+        The rules resemble Splendor, a board game about collecting gems and building up, reworked with a ghost theme.
+        The card prices and the masters' requirements were designed for this game.
+      </p>
+
+      <h2>Rules</h2>
+      <ol>
+        <li>On your turn, do <strong>one</strong> of these four things:
+          <ul>
+            <li>Take <strong>three</strong> gems of different colors (or only the colors available if few remain)</li>
+            <li>Take <strong>two</strong> gems of the same color (only if four or more of that color are left)</li>
+            <li><strong>Reserve</strong> a card and take one gold (a card on the table, or the top card of a deck without looking)</li>
+            <li><strong>Buy</strong> a card from the table or one you reserved</li>
+          </ul>
+        </li>
+        <li>Pay for cards with gems. Your <strong>discounts</strong> (the number of cards you own of each color) reduce the price, and you can pay for missing colors with <strong>gold</strong>.</li>
+        <li>You can hold <strong>at most 10 gems</strong>; return any extras. You can reserve <strong>up to three</strong> cards.</li>
+        <li>When your discounts meet a <strong>master of the mansion</strong>'s requirement (a number of cards in certain colors), that master visits you at the end of your turn and you score <strong>3 points</strong>.</li>
+        <li>When someone reaches <strong>15 points</strong>, play continues until just before the first player's turn comes around again, then ends.</li>
+      </ol>
+
+      <div class="note">
+        The player with the most points wins. In a tie, the player who <strong>bought fewer cards</strong> ranks higher. If that is also tied, the game is a draw.
+      </div>
+
+      <h2>How to play</h2>
+      <h3>1. Choose the number of players and how to play</h3>
+      <p>For a CPU game, choose the number of players (2–4) on the title screen and press <strong>Play vs CPU</strong> (CPUと対戦). Online games use however many players have gathered. A roulette decides who goes first.</p>
+      <h3>2. Take gems</h3>
+      <p>Click (or tap) the gems in the middle of the screen to select them, then press <strong>Take gems</strong> (宝石を取る). To take two of the same color, press the same gem again.</p>
+      <h3>3. Buy or reserve cards</h3>
+      <p>Press a card on the table to select it, then press <strong>Buy</strong> (買う) or <strong>Reserve</strong> (予約する). A card you can afford can also be bought by pressing it again. Reserved cards line up at the bottom of the screen; press one later to buy it.</p>
+
+      <h2>Gems, cards and masters</h2>
+      <h3>Gems</h3>
+      <p>
+        There are five gem colors, <strong>aqua, rose, topaz, amethyst and emerald</strong>, plus <strong>gold</strong>, which can stand in for any color.
+        The number of gems of each color depends on the number of players: <strong>4 with two players, 5 with three and 7 with four</strong>. There are always 5 gold.
+        With two players gems are scarce, so the fight over the colors you want is fierce.
+      </p>
+      <h3>Gem cards (three tiers)</h3>
+      <ul>
+        <li><strong>Tier I (40 cards)</strong>: cheap and worth few points (0 or 1). They are for building discounts.</li>
+        <li><strong>Tier II (30 cards)</strong>: 1–3 points, and fairly expensive.</li>
+        <li><strong>Tier III (20 cards)</strong>: 3–5 points. Very expensive, but worth a lot.</li>
+      </ul>
+      <p>Four cards of each tier are on display. When one is bought or reserved, it is replaced from the deck of the same tier.</p>
+      <h3>Masters of the mansion</h3>
+      <p>
+        One more master than the number of players is on display (three with two players). There are two kinds of requirement: <strong>four cards each of two colors</strong> or <strong>three cards each of three colors</strong>.
+        Requirements count <strong>cards you have bought</strong>, not gems. Checking which masters are out at the start tells you which colors to collect.
+      </p>
+
+      <h2>A sample game</h2>
+      <ol>
+        <li>Your first turn. In tier I there is a topaz card you can buy with one aqua and two amethyst, so you take one each of aqua, amethyst and emerald.</li>
+        <li>Next turn you want another amethyst, so you take three different colors again: amethyst, rose and topaz.</li>
+        <li>On your third turn you pay one aqua and two amethyst for the tier I card. You now have one topaz discount, so every card that costs topaz is one gem cheaper.</li>
+        <li>Buy several more tier I cards the same way, and once you have five or six discounts, tier II cards become affordable with few gems.</li>
+        <li>You reserve a tier III card that someone else seems to want, and take a gold.</li>
+        <li>With your discounts in place, buy high-scoring tier III cards, attract masters and head for 15 points. When someone reaches 15, play continues to the last player of that round and ends.</li>
+      </ol>
+
+      <h2>Tips for winning</h2>
+      <ul>
+        <li><strong>Start with cheap cards for discounts</strong>: tier I cards are worth almost nothing, but every discount makes later purchases easier.</li>
+        <li><strong>Keep the masters in mind</strong>: buying colors close to a master's requirement earns 3 points at once. Do not let someone beat you to it.</li>
+        <li><strong>Reserve to get gold</strong>: reserving a card you want keeps it from others and gives you a gold that works as any color.</li>
+        <li><strong>Do not hoard gems</strong>: over 10 and you must return some. Decide what you will buy before you take.</li>
+      </ul>
+
+      <h2>Thinking like a stronger player</h2>
+      <h3>Opening: make discounts your engine</h3>
+      <p>
+        Early on, ignore points and buy tier I cards to build discounts. Unlike gems, discounts never run out and do not count toward the 10-gem limit.
+        The more discounts you have, the fewer gems you need each time and the more cards you can buy in one move.
+      </p>
+      <h3>Middle game: narrow your colors</h3>
+      <p>
+        Focusing on two or three colors lets you buy expensive cards faster than collecting a bit of everything.
+        Choose your colors from the masters' requirements and the prices of tier II and III cards. If you chase the same colors as someone else, you will fight over gems.
+      </p>
+      <h3>Endgame: count your path to 15</h3>
+      <p>
+        As you near 15 points, count how many turns it will take you, and everyone else, to get there.
+        For example, two 4-point tier III cards and one master make 11. Will you add the last 4 with tier II cards, or by attracting another master?
+        If someone is about to get there first, reserving the card they need can slow them down. And even after someone reaches 15, the round finishes, so later players still have a chance to come back.
+      </p>
+
+      <h2>Common mistakes for new players</h2>
+      <ul>
+        <li><strong>Two of one color needs four or more</strong>: if three or fewer of a color are left, you cannot take two of it.</li>
+        <li><strong>Gold only comes from reserving</strong>: you cannot take gold when taking gems.</li>
+        <li><strong>Up to three reservations</strong>: reserved cards stay with you until bought. Reserve too many and you cannot reserve more.</li>
+        <li><strong>You may not get to choose a master</strong>: if you meet two masters' requirements at once, only the one with the lower number visits automatically. Only one master visits per turn.</li>
+        <li><strong>Reaching 15 does not end the game at once</strong>: play continues to the last player of that round.</li>
+      </ul>
+
+      <h2>Who will enjoy it</h2>
+      <p>
+        Enjoy the engine-building feeling of discounts piling up and more and more cards coming within reach.
+        The rules center on taking gems and buying cards, so they are easy to follow, and 2–4 people can play. Against the CPU, choose the number of players and start on your own right away.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Can I play on a smartphone?</h3>
+      <p>Yes. Press PLAY on this page in your phone's browser and play right away.</p>
+      <h3>How do I start an online game?</h3>
+      <p>Online games are <strong>for 2–4 human players only</strong>. Press <strong>Random match</strong> to join a room where players are waiting (or create a new one if there is none). The first player in the room is the host, who can press <strong>Start</strong> (開始する) once two players are in. With four players it starts automatically. To play with friends, the host chooses <strong>Create a room</strong> and shares the 4-digit code, and the others enter it under <strong>Join a room</strong>.</p>
+      <h3>What happens if someone leaves partway through?</h3>
+      <p>If a player leaves, or their connection drops and they do not return within 90 seconds, the CPU takes over their seat until the end. If a player runs out the 90-second move timer, others can press <strong>Skip a timed-out player</strong> (手を進める) to move on automatically, and after three times in a row the CPU takes over. A player who leaves is recorded as last.</p>
+      <h3>Can I see cards others reserved from a deck?</h3>
+      <p>No. A card reserved from the top of a deck is shown face up only to the player who reserved it. Cards reserved from the table are visible to everyone.</p>
+      <h3>How are online results decided?</h3>
+      <p>By the <strong>ranking</strong> of final points (in a tie, fewer cards bought ranks higher). A sole first place is a win, a tie for first is a draw, and second place or below is recorded as a loss. In random matches between logged-in players, ratings change according to the ranking.</p>
+
+      <h2>Japanese on the game screen</h2>
+      <p>The game screens are still in Japanese. Here is what the main labels mean.</p>
+      <div class="table-wrap">
+        <table class="terms">
+          <tr><th>On screen</th><th>Meaning</th></tr>
+          <tr><td lang="ja">アクア・ローズ・トパーズ・アメジスト・エメラルド</td><td>Aqua / Rose / Topaz / Amethyst / Emerald</td></tr>
+          <tr><td lang="ja">ゴールド</td><td>Gold (wild gem)</td></tr>
+          <tr><td lang="ja">宝石を取る</td><td>Take gems</td></tr>
+          <tr><td lang="ja">買う ／ 予約する</td><td>Buy / Reserve</td></tr>
+          <tr><td lang="ja">館の主</td><td>Master of the mansion (3 points)</td></tr>
+          <tr><td lang="ja">段Ⅰ・段Ⅱ・段Ⅲ</td><td>Tier I / II / III</td></tr>
+          <tr><td lang="ja">開始する ／ 手を進める</td><td>Start (host) / Skip a timed-out player</td></tr>
+          <tr><td lang="ja">CPUと対戦</td><td>Play vs CPU</td></tr>
+          <tr><td lang="ja">オンライン対戦</td><td>Play online</td></tr>
+          <tr><td lang="ja">あそびかた</td><td>How to play (rules screen)</td></tr>
+          <tr><td lang="ja">CPUの強さ：やさしい・ふつう・つよい</td><td>CPU level: Easy / Normal / Hard</td></tr>
+          <tr><td lang="ja">ランダムマッチ</td><td>Random match (play whoever is free)</td></tr>
+          <tr><td lang="ja">ルームを作る ／ ルームに入る</td><td>Create a room / Join a room (4-digit code)</td></tr>
+          <tr><td lang="ja">あなたの番 ／ CPUの番 ／ 相手の番</td><td>Your turn / CPU's turn / Opponent's turn</td></tr>
+          <tr><td lang="ja">勝ち ／ 負け ／ 引き分け</td><td>Win / Lose / Draw</td></tr>
+          <tr><td lang="ja">もう一度 ／ タイトル</td><td>Play again / Back to title</td></tr>
+          <tr><td lang="ja">サウンド：オン ／ オフ</td><td>Sound: on / off</td></tr>
+        </table>
+      </div>
+    </article>
+
+    <a class="play-big" href="/play/ghost-jewel/">▶ PLAY</a>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

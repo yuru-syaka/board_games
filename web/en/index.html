@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  英語のトップページ（https://boardgamepia.com/en/）
+  - 日本語のトップページ（../index.html）の英語版。中身は同じ並び。
+  - ゲーム一覧のカードは js/script.js が作る（<html lang="en"> を見て英語の名前・説明にする）。
+  - リンクはサイトの一番上からの道筋（/css/… や /en/…）で書く。
+  - ゲームの画面（Unity）は日本語のままなので、そのことを一覧の下に書いている。
+  - 公開: infra フォルダで cdk deploy WebStack（CI の Deploy to AWS）。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOARD PIA</title>
+  <meta name="description" content="Original ghost-themed board games you can play right in your browser. Free, no sign-up, against the CPU or online." />
+  <link rel="canonical" href="https://boardgamepia.com/en/" />
+  <!-- 同じ内容の日本語のページ（検索エンジンが言語ごとに正しいページを出すため） -->
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta name="theme-color" content="#1d3a2e" />
+  <script src="/js/pwa.js" defer></script>
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="BOARD PIA" />
+  <meta property="og:description" content="Original ghost-themed board games you can play right in your browser. Free, no sign-up, against the CPU or online." />
+  <meta property="og:url" content="https://boardgamepia.com/en/" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script type="text/javascript" src="/js/script.js" defer="defer"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+
+  <!-- 上部のメニュー（ログイン / マイページは js/auth.js が右に足す） -->
+  <nav class="site-nav">
+    <a class="brand" href="/en/" aria-current="page">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <!-- キャッチコピー -->
+  <header class="hero">
+    <h1>Ghost board games, <wbr />ready to play in your browser.</h1>
+    <p>13 games. Free, no sign-up. Play against the CPU or anyone online.</p>
+  </header>
+
+  <!-- ゲーム一覧。中身は js/script.js が作る -->
+  <main id="games"></main>
+
+  <!-- ゲームの画面が日本語であることのお知らせ -->
+  <section class="online-guide" aria-labelledby="language-note-title">
+    <h2 id="language-note-title">About the language</h2>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <h3>Game screens are in Japanese for now</h3>
+        <p>
+          The website is in English, but the game screens themselves are still in Japanese.
+          Each game has an English <strong>How to play</strong> page with the rules and the flow of a turn,
+          so read it first and you can play without reading the Japanese on screen.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- サイトの紹介 -->
+  <section class="online-guide site-intro" aria-labelledby="site-intro-title">
+    <h2 id="site-intro-title">About BOARD PIA</h2>
+    <p>
+      BOARD PIA is a collection of original board games starring a cast of ghosts, playable right in your browser.
+      There are 8 games for two players and 5 that support three or more (two for 2–4 players, two for 2–5, and one for 3–5).
+      Everything is free, with nothing to install and no account required.
+      Take your time against the CPU when you are on your own, or play online when you want a human opponent.
+    </p>
+  </section>
+
+  <!-- オンライン対戦の案内 -->
+  <section class="online-guide" aria-labelledby="online-guide-title">
+    <h2 id="online-guide-title">Playing online</h2>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <h3>Play against people</h3>
+        <p>Choose “Online” in any game to join a <strong>random match</strong> with whoever is free, or use a <strong>room code</strong> to play with a friend. No account needed.</p>
+      </div>
+      <div class="guide-item">
+        <h3>Ratings and rankings</h3>
+        <p><a class="guide-login" href="/en/mypage/">Log in</a> and play random matches to get a rating for each game and appear in the <a href="/en/ranking/">rankings</a>.</p>
+      </div>
+      <div class="guide-item">
+        <h3>Safe from dropped connections</h3>
+        <p>If your connection drops, you can return to the same game within 90 seconds. Every move has a time limit, so nobody is kept waiting forever.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- サイトの特徴 -->
+  <section class="online-guide" aria-labelledby="about-site-title">
+    <h2 id="about-site-title">What makes BOARD PIA different</h2>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <h3>Quick to learn, deep to play</h3>
+        <p>
+          Every game can be learned in a few minutes. The shortest games take 1–3 minutes and even the longest finish in about 20.
+          They still keep what makes board games fun: reading your opponent, hiding the truth and outbidding at auction.
+          Each game's How to play page covers the rules, a sample game, tips for winning and common questions.
+        </p>
+      </div>
+      <div class="guide-item">
+        <h3>Practice against a thinking CPU</h3>
+        <p>
+          The CPU does more than pick legal moves.
+          Depending on the game, it looks ahead or tries to work out which of your ghosts are which.
+          Learn the rules and tactics against the CPU first, then test yourself against people online.
+        </p>
+      </div>
+      <div class="guide-item">
+        <h3>Made by one person, and still growing</h3>
+        <p>
+          The game screens, the rule engines and the online server are all built from scratch by one developer.
+          The development diary (in Japanese) is on the <a href="/blog/" hreflang="ja">blog</a>.
+          Bug reports and requests are welcome through the <a href="/en/contact.html">contact page</a>. New games are added over time.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- フッター -->
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

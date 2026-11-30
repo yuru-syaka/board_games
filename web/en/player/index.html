@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  英語のプロフィール（https://boardgamepia.com/en/player/?id=…）
+  - 日本語のページ（../../player/index.html）の英語版。表は js/player.js が作る。
+  - 部品の id は日本語のページと同じにすること（スクリプトが id で探す）。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile - BOARD PIA</title>
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <link href="/css/player.css" rel="stylesheet" />
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+  <script src="/js/game-list.js" defer></script>
+  <script src="/js/player.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/player/" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; <a href="/en/ranking/">Rankings</a> &gt; Profile</p>
+    <h1 class="page-title" id="player-name">Profile</h1>
+    <section class="panel">
+      <p class="status-text" id="player-status">Loading…</p>
+      <div class="table-wrap">
+        <table class="stats-table" id="player-table" hidden>
+          <thead>
+            <tr><th class="name">Game</th><th>Rating</th><th>Rated</th><th>Games</th><th>Wins</th><th>Losses</th><th>Draws</th></tr>
+          </thead>
+          <tbody id="player-body"></tbody>
+        </table>
+      </div>
+    </section>
+    <p class="status-text">Ratings change in random matches (both players logged in). Games, wins and losses also include room-code games.</p>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

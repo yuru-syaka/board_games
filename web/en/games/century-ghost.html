@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「センチュリー・ゴースト」の英語の紹介ページ（https://boardgamepia.com/en/games/century-ghost.html）
+  - 日本語のページ（../../games/century-ghost.html）の英語版。
+  - scratchpad の build_en_games.py が games_en/century_ghost.py の英文から作る。
+    直すときは、このファイルを直接直してよい（作り直すときは英文のファイルも合わせる）。
+  - ゲームの画面（Unity）は日本語なので、画面の日本語と英語の対応表を載せている。
+  =======================================================================
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Century Ghost | How to Play and Rules - BOARD PIA</title>
+  <meta name="description" content="How to play Century Ghost, a card game of gathering, trading and upgrading four colors of souls to summon ghosts for points. Rules and tips for winning." />
+  <link rel="canonical" href="https://boardgamepia.com/en/games/century-ghost.html" />
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/century-ghost.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/century-ghost.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/century-ghost.html" />
+
+  <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="Century Ghost | How to Play and Rules" />
+  <meta property="og:description" content="Gather souls and summon ghosts. A card game of growing, upgrading and matching souls with spells." />
+  <meta property="og:url" content="https://boardgamepia.com/en/games/century-ghost.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <link href="/css/style.css" rel="stylesheet" />
+  <link href="/css/page.css" rel="stylesheet" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="/en/">BOARD PIA</a>
+    <ul>
+      <li><a href="/en/" aria-current="page">Games</a></li>
+      <li><a href="/en/ranking/">Ranking</a></li>
+      <li class="lang-switch"><a href="/games/century-ghost.html" hreflang="ja" lang="ja" title="日本語">JA</a></li>
+    </ul>
+  </nav>
+
+  <main class="page">
+    <p class="breadcrumb"><a href="/en/">Home</a> &gt; Century Ghost</p>
+
+    <h1 class="page-title">Century Ghost</h1>
+    <p class="lead">Gather souls and summon ghosts.<br />A card game of growing, upgrading and matching souls with spells.</p>
+
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="A ghost surrounded by souls of four colors">
+        <path d="M18 104 V58 a26 26 0 0 1 52 0 V104 l-8.7 -7 -8.6 7 -8.7 -7 -8.7 7 -8.6 -7 z" stroke="#ffffff" stroke-width="4" />
+        <circle cx="35" cy="60" r="4" fill="#ffffff" /><circle cx="53" cy="60" r="4" fill="#ffffff" />
+        <circle cx="98" cy="96" r="9" stroke="#ffd84a" stroke-width="3.5" fill="rgba(255, 216, 74, 0.3)" />
+        <circle cx="126" cy="78" r="10" stroke="#22f3ff" stroke-width="3.5" fill="rgba(34, 243, 255, 0.3)" />
+        <circle cx="154" cy="58" r="11" stroke="#ff2fd6" stroke-width="3.5" fill="rgba(255, 47, 214, 0.3)" />
+        <circle cx="182" cy="36" r="12" stroke="#9b5cff" stroke-width="3.5" fill="rgba(155, 92, 255, 0.35)" />
+        <path d="M108 90 L114 85 M136 70 L142 66 M164 48 L170 44" stroke="#b6ff3b" stroke-width="3" />
+      </svg>
+    </div>
+
+    <a class="play-big" href="/play/century-ghost/">▶ PLAY</a>
+
+    <section class="panel">
+      <dl class="spec">
+        <dt>Genre</dt><dd>Card game / engine building</dd>
+        <dt>Players</dt><dd>1–2 (vs CPU / online)</dd>
+        <dt>Play time</dt><dd>About 10–20 minutes per game</dd>
+        <dt>Cards</dt><dd>25 spell cards, 20 ghost cards, 4 gold and 4 silver coins</dd>
+        <dt>Controls</dt><dd>Mouse click / tap</dd>
+        <dt>Devices</dt><dd>Browsers on PC and smartphone (play right on this site)</dd>
+      </dl>
+    </section>
+
+    <article class="prose">
+      <h2>What kind of game is it?</h2>
+      <p>
+        A card game where you gather four colors of “souls” to summon ghosts.
+        Use spell cards to gain souls, trade them and upgrade them into more valuable ones,
+        then pay the exact souls shown on a ghost card to summon it and score points.
+        The more spells you learn, the stronger your soul-gathering engine becomes, and that growth is the fun of the game.
+      </p>
+
+      <h2>Souls (four colors)</h2>
+      <p>Souls come in four colors, each worth more than the last.</p>
+      <ul>
+        <li><strong>Yellow</strong> &lt; <strong>Blue</strong> &lt; <strong>Pink</strong> &lt; <strong>Purple</strong></li>
+        <li>You can hold <strong>at most 10</strong> souls (any extra are discarded, lowest first).</li>
+        <li>The first player starts with three yellow souls, and the second player with four.</li>
+      </ul>
+
+      <h2>Rules</h2>
+      <p>On your turn, do <strong>one</strong> of these four things.</p>
+      <h3>Use a spell</h3>
+      <p>Play one spell card from your hand. There are three kinds of spells.</p>
+      <ul>
+        <li><strong>Gather</strong>: receive the souls shown on the card</li>
+        <li><strong>Trade</strong>: pay the souls on the left to receive the souls on the right (you may repeat it as many times as you like)</li>
+        <li><strong>Upgrade</strong>: raise your souls one step at a time (yellow → blue → pink → purple), up to the number of times shown</li>
+      </ul>
+      <h3>Learn a spell</h3>
+      <p>
+        Take one of the six spell cards on display and add it to your hand.
+        The leftmost card is free, but to take a card further right you must <strong>put one soul on each card to its left</strong>.
+        Whoever takes a card also takes any souls that were placed on it.
+      </p>
+      <h3>Summon a ghost</h3>
+      <p>
+        Pay <strong>exactly</strong> the souls shown on one of the five ghost cards on display to take it. Ghosts are worth points.
+        The leftmost ghost comes with a <strong>gold coin (3 points)</strong> and the second ghost with a <strong>silver coin (1 point)</strong>.
+      </p>
+      <h3>Rest</h3>
+      <p>Return all the spell cards you have used to your hand.</p>
+
+      <h2>End of the game and scoring</h2>
+      <ul>
+        <li>When either player summons their <strong>fourth</strong> ghost, the game ends at the end of that round.</li>
+        <li>The player with the higher total of <strong>ghost points + coin points + 1 point per non-yellow soul</strong> wins.</li>
+      </ul>
+
+      <div class="note">
+        Spell cards leave your hand when used and come back when you Rest. You gain no souls on a turn you rest, so deciding when to rest matters.
+      </div>
+
+      <h2>How to play</h2>
+      <h3>1. Choose how to play</h3>
+      <p>On the title screen, choose <strong>Play vs CPU</strong> (CPUと対戦) or <strong>Play online</strong> (オンライン対戦). A coin toss decides who goes first.</p>
+      <h3>2. Pick a card and choose what to do</h3>
+      <p>Click (or tap) a spell card in your hand, a spell card on display or a ghost card on display, and your options appear. To upgrade, click the soul you want to raise.</p>
+      <h3>3. The game ends after four ghosts</h3>
+      <p>When the game ends, a breakdown of ghost, coin and soul points is shown.</p>
+
+      <h2>Your starting hand</h2>
+      <p>Both players start with these two spell cards.</p>
+      <ul>
+        <li><strong>Gather (yellow ×2)</strong>: receive two yellow souls</li>
+        <li><strong>Upgrade (×2)</strong>: raise a soul one step, up to twice (one soul two steps, or two souls one step each)</li>
+      </ul>
+      <p>These two cards alone gather souls very slowly. Learn new spells from the display and build your own soul-gathering engine.</p>
+
+      <h2>A sample game</h2>
+      <ol>
+        <li>Going first, you start with three yellow souls. First, you learn the free leftmost spell: a trade that turns three yellow into one pink.</li>
+        <li>Next turn, you use Gather (yellow ×2) and now have five yellow souls.</li>
+        <li>You use the trade spell, paying three yellow for one pink, leaving two yellow and one pink.</li>
+        <li>You use Upgrade (×2), turning one yellow into blue and the pink into purple. Now you have one yellow, one blue and one purple.</li>
+        <li>Your hand is used up, so you Rest and take your spells back.</li>
+        <li>Repeat this, and once you have the souls, pay exactly what a ghost card shows to summon it. The game ends at the end of the round in which someone summons a fourth ghost.</li>
+      </ol>
+      <p>
+        By repeating learn, use and rest, your hand grows stronger. Working out which combination of spells gathers souls most efficiently is the heart of this game.
+      </p>
+
+      <h2>Tips for winning</h2>
+      <ul>
+        <li><strong>Learn spells first</strong>: strong gather and trade spells learned early make a huge difference to how fast souls come in later.</li>
+        <li><strong>Trades repeat</strong>: one use of a trade spell can be repeated, so it pays off most when you have lots of souls.</li>
+        <li><strong>Aim for the leftmost ghost</strong>: it comes with a gold coin worth 3 points. Getting it before your opponent is a big swing.</li>
+        <li><strong>Leftover souls score too</strong>: every non-yellow soul is worth 1 point. Upgrade late in the game to add to your score.</li>
+      </ul>
+
+      <h2>Thinking like a stronger player</h2>
+      <h3>Opening: build up your hand</h3>
+      <p>
+        For the first few turns, learning spells matters more than summoning ghosts. Gather spells that give many souls and trade spells that turn cheap souls into valuable ones stay useful until the very end.
+        The leftmost spell is free, but if the spell you want is further right, it is worth paying yellow souls to get it.
+      </p>
+      <h3>Middle game: build combinations</h3>
+      <p>
+        Spells that chain together, such as “gather lots of yellow → trade it for blue or pink → summon a ghost”, collect the souls you need in fewer turns.
+        You can hold only 10 souls, so gathering too many means discarding. Decide which ghost you are aiming for and collect only what you need for it.
+      </p>
+      <h3>Endgame: count it out</h3>
+      <p>
+        When your opponent summons a third ghost, the end is near. Count how many turns are left and how many points you can score in them.
+        Even if you cannot summon another ghost, each non-yellow soul is worth 1 point. Using Upgrade on your last turn adds points just by raising your souls.
+      </p>
+
+      <h2>Common mistakes for new players</h2>
+      <ul>
+        <li><strong>Pay ghosts exactly</strong>: you must pay the same colors and numbers shown. You cannot substitute more valuable souls.</li>
+        <li><strong>You can hold only 10 souls</strong>: anything over is discarded, lowest first. Do not overcollect.</li>
+        <li><strong>Resting gains nothing</strong>: resting takes your whole turn. Plan when to rest before your hand runs out.</li>
+        <li><strong>The game ends at the end of the round</strong>: if the first player summons a fourth ghost, the second player still gets one more turn. If the second player summons the fourth, the game ends right there.</li>
+      </ul>
+
+      <h2>Who will enjoy it</h2>
+      <p>
+        Enjoy the satisfying “engine building” feeling of your hand growing stronger and souls pouring in faster and faster.
+        It suits people who like combining cards into efficient systems. A game takes 10–20 minutes, so you can really dig in.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>Can I play on a smartphone?</h3>
+      <p>Yes. Press PLAY on this page in your phone's browser and play right away.</p>
+      <h3>Is it better to go first or second?</h3>
+      <p>To keep the first player from having too big an edge, the second player starts with one extra yellow soul (four). And because the game ends at the end of a round, the second player still gets a final turn even if the first player summons the fourth ghost.</p>
+      <h3>How do I start an online game?</h3>
+      <p>Choose <strong>Play online</strong> and then <strong>Random match</strong> to find an opponent automatically. To play with a friend, one of you chooses <strong>Create a room</strong> and shares the 4-digit code, and the other enters it under <strong>Join a room</strong>.</p>
+
+      <h2>Japanese on the game screen</h2>
+      <p>The game screens are still in Japanese. Here is what the main labels mean.</p>
+      <div class="table-wrap">
+        <table class="terms">
+          <tr><th>On screen</th><th>Meaning</th></tr>
+          <tr><td lang="ja">魂：黄・青・桃・紫</td><td>Souls: yellow, blue, pink, purple</td></tr>
+          <tr><td lang="ja">術を使う ／ 術を覚える</td><td>Use a spell / Learn a spell</td></tr>
+          <tr><td lang="ja">おばけを呼ぶ ／ 休む</td><td>Summon a ghost / Rest</td></tr>
+          <tr><td lang="ja">召集 ・ 交換 ・ 強化</td><td>Gather / Trade / Upgrade (spell types)</td></tr>
+          <tr><td lang="ja">金貨 ／ 銀貨</td><td>Gold coin (3 pts) / Silver coin (1 pt)</td></tr>
+          <tr><td lang="ja">CPUと対戦</td><td>Play vs CPU</td></tr>
+          <tr><td lang="ja">オンライン対戦</td><td>Play online</td></tr>
+          <tr><td lang="ja">あそびかた</td><td>How to play (rules screen)</td></tr>
+          <tr><td lang="ja">CPUの強さ：やさしい・ふつう・つよい</td><td>CPU level: Easy / Normal / Hard</td></tr>
+          <tr><td lang="ja">ランダムマッチ</td><td>Random match (play whoever is free)</td></tr>
+          <tr><td lang="ja">ルームを作る ／ ルームに入る</td><td>Create a room / Join a room (4-digit code)</td></tr>
+          <tr><td lang="ja">あなたの番 ／ CPUの番 ／ 相手の番</td><td>Your turn / CPU's turn / Opponent's turn</td></tr>
+          <tr><td lang="ja">勝ち ／ 負け ／ 引き分け</td><td>Win / Lose / Draw</td></tr>
+          <tr><td lang="ja">もう一度 ／ タイトル</td><td>Play again / Back to title</td></tr>
+          <tr><td lang="ja">サウンド：オン ／ オフ</td><td>Sound: on / off</td></tr>
+        </table>
+      </div>
+      <h2>Development diary</h2>
+      <p>How this game was built is described in the <a href="/blog/2026-10-20-century-ghost.html" hreflang="ja">development diary</a> (in Japanese).</p>
+    </article>
+
+    <a class="play-big" href="/play/century-ghost/">▶ PLAY</a>
+
+    <div class="pager">
+      <a href="/en/">← Back to all games</a>
+    </div>
+  </main>
+
+  <footer>
+    <nav class="footer-links"><a href="/en/about.html">About</a><a href="/en/terms.html">Terms of Use</a><a href="/en/privacy.html">Privacy Policy</a><a href="/en/contact.html">Contact</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>
