@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  開発日記の記事（https://boardgamepia.com/blog/2026-12-08-ghost-lantern.html）
+  - 記事: ブラフゲームの CPU に「読み」を持たせる。伏せたタイルの見込みと、強気さの調整
+  - 新しい記事を作るときは、この形をコピーして、title / description / og:* / 日付 / 本文を書き換え、
+    blog/index.html の一覧と、対応するゲームの紹介ページからのリンクも追加する。
+  - 本文のコードは、shared/unity/com.boardpia.ghostlantern の実装を短くしたもの。
+
+  共通の決まりごと:
+  - 見た目は css/style.css（共通）と css/page.css（サブページ）で決める。
+  - 公開: infra フォルダで cdk deploy WebStack を実行すると S3 にアップロードされ、
+    CloudFront のキャッシュも消えて boardgamepia.com に反映される。
+  =======================================================================
+-->
+<html lang="ja">
+<head>
+  <!-- 文字コード（日本語を正しく表示するため UTF-8） -->
+  <meta charset="UTF-8" />
+  <!-- スマートフォンでは画面の幅に合わせて表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- ページのタイトル（ブラウザのタブと検索結果に出る）と、説明文（検索結果の説明に使われる） -->
+  <title>ブラフゲームの CPU に「読み」を持たせる。伏せたタイルの見込みと、強気さの調整 - 開発日記 - BOARD PIA</title>
+  <meta name="description" content="ちょうちんを伏せて積み、あかりをいくつ灯せるかを競う「ゴースト・ランタン」。伏せた情報を席ごとに隠す仕組み、サーバーでも同じになる乱数、だれが宣言したかを読む CPU、シミュレーションで決めた強気さの調整をまとめます。" />
+
+  <!-- ファビコン（タブのアイコン）と、iPhone でホーム画面に追加したときのアイコン -->
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
+
+  <!-- OGP：SNS で URL がシェアされたときのカード（タイトル・説明・画像）。画像は images/ogp.png（1200×630） -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="ブラフゲームの CPU に「読み」を持たせる。伏せたタイルの見込みと、強気さの調整" />
+  <meta property="og:description" content="伏せた情報を席ごとに隠す仕組み、サーバーでも同じになる乱数、だれが宣言したかを読む CPU、シミュレーションで決めた強気さの調整についてまとめます。" />
+  <meta property="og:url" content="https://boardgamepia.com/blog/2026-12-08-ghost-lantern.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Fonts（ロゴの Kaisei Decol と、見出し・本文の Zen Maru Gothic）。preconnect で先に接続して表示を速くする -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <!-- サイト共通のスタイル（style.css）と、サブページ用のスタイル（page.css） -->
+  <link href="../css/style.css" rel="stylesheet" />
+  <link href="../css/page.css" rel="stylesheet" />
+  <!-- Google AdSense：広告を表示するためのコード（ca-pub-… はサイト運営者 ID）。審査とサイトの確認にも使う。
+       ゲームの邪魔にならないよう、プレイページ（play/）には入れていない -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <!-- ログイン（ステップ 5）。auth-config.js はデプロイのときに書き出される。ヘッダーに「ログイン / マイページ」を出す -->
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <!-- 上部のナビゲーション（左：トップへ戻るロゴ、右：メニュー。aria-current="page" が今いる場所） -->
+  <nav class="site-nav">
+    <a class="brand" href="../">BOARD PIA</a>
+    <ul>
+      <li><a href="../">ゲーム</a></li>
+      <li><a href="/ranking/">ランキング</a></li>
+      <li><a href="./" aria-current="page">開発日記</a></li>
+    </ul>
+  </nav>
+
+  <!-- ページ本体 -->
+  <main class="page">
+    <!-- パンくずリスト（今いる場所） -->
+    <p class="breadcrumb"><a href="../">ホーム</a> ＞ <a href="./">開発日記</a> ＞ 記事</p>
+
+    <!-- 記事のタイトル -->
+    <h1 class="page-title">ブラフゲームの CPU に「読み」を持たせる。伏せたタイルの見込みと、強気さの調整</h1>
+    <!-- 記事の日付とタグ -->
+    <div class="post-meta">
+      <time datetime="2026-12-08">2026.12.08</time>
+      <span class="tag">Unity</span>
+      <span class="tag">CPU の思考</span>
+      <span class="tag">ゴースト・ランタン</span>
+    </div>
+
+    <!-- 記事の本文（h2 / h3 の見出し、段落、リスト、<pre><code> のコード、<div class="note"> の POINT の囲み） -->
+    <article class="prose">
+      <p>
+        こんにちは、ゆるめの社会人です。14本目のゲームとして、
+        <a href="../games/ghost-lantern.html">ゴースト・ランタン</a>を追加しました。
+        夜の墓地でちょうちんを伏せて積み、「あかりをいくつ灯せるか」を宣言してめくる、3〜5人のブラフゲームです。
+        めくった中におばけがひそんでいたら、おどかされて失敗します。
+      </p>
+
+      <h2>どんなゲームか</h2>
+      <p>
+        全員が同じ5枚のタイル（ちょうちん3枚・かぼちゃ1枚・おばけ1枚）を持ち、順番に自分の山へ伏せて積んでいきます。
+        だれかが「あかりをN個灯す」と宣言したら、あとはせり上げです。最後まで残った人が挑戦者になり、
+        <strong>まず自分の山を全部</strong>めくってから、ほかの人の山のいちばん上を1枚ずつめくります。
+      </p>
+      <p>
+        伏せて、宣言して、めくるという遊びの芯は「Skull」と同じ種類ですが、
+        <strong>あかり2つ分のかぼちゃ</strong>、成功で★2・おばけの持ち主に「おどかし」の★1という得点、名前と絵は、このゲームのために決めました。
+        失敗しても相手に★が入るので、おばけを伏せておくことにも攻めの意味が出ます。
+      </p>
+
+      <h2>見せてはいけないものが3つある</h2>
+      <p>
+        このゲームでオンライン対戦のサーバーが隠さなければいけないのは、<strong>伏せたタイル</strong>、<strong>手元のタイルの中身</strong>、
+        そして失敗したときに<strong>失ったタイル</strong>の3つです。
+        これまでのゲームと同じく、サーバーは席ごとに「その人に見えてよい局面」を作ってから送っています。
+      </p>
+<pre><code>// ほかの人の手元と、まだめくられていない山のタイルを -1(見えない)にする
+s.Seed = 0;   // 乱数の種も消す(失うタイルが計算できてしまうため)
+for (int i = 0; i &lt; s.PlayerCount; i++)
+{
+    if (i == viewer) continue;
+    var p = s.Players[i];
+    for (int k = 0; k &lt; p.Hand.Count; k++) p.Hand[k] = -1;
+    for (int k = 0; k &lt; p.Stack.Count - p.Revealed; k++) p.Stack[k] = -1;
+}</code></pre>
+      <p>
+        自分の山は自分には見えるので、画面では自分のタイルだけ中身をうすく表示しています。
+        ほかの人の山は、めくられた分だけが表になります。
+      </p>
+
+      <h2>「ランダムに1枚失う」を、サーバーでも同じにする</h2>
+      <p>
+        ほかの人のおばけで失敗すると、挑戦者は手元のタイルを<strong>ランダムに1枚</strong>失います。
+        ここで気をつけたのは、このサイトの対戦サーバーが局面を保存せず、<strong>乱数の種と指した手の列</strong>だけを保存していることです。
+        メッセージが届くたびに最初から手を並べ直して局面を作るので、同じ手の列からは必ず同じ結果にならないといけません。
+      </p>
+<pre><code>// 種とラウンドの番号から乱数を作るので、何度並べ直しても同じタイルを失う
+var rng = new Random(unchecked(s.Seed * 7919 + s.Round * 104729 + 13));
+hand.RemoveAt(rng.Next(hand.Count));</code></pre>
+      <p>
+        種は局面と一緒に送ると、手元で同じ計算をすれば何を失ったか分かってしまいます。
+        そのため、送る前の局面では種を0にしています（上のコードの <code>s.Seed = 0</code>）。
+      </p>
+
+      <div class="note">
+        「ランダム」をサーバーで扱うときは、<strong>あとから並べ直しても同じになるか</strong>と、<strong>その乱数の元を相手に送っていないか</strong>の2つを確かめます。
+      </div>
+
+      <h2>CPU は「だれが宣言したか」を読む</h2>
+      <p>
+        CPU はずるをせず、自分のタイルと、めくられて分かったことだけで考えます。
+        いちばん大事なのは、ほかの人の山の上から何枚目がおばけかという<strong>見込み</strong>です。
+      </p>
+<pre><code>// p の山の上から depth 枚目がおばけである見込み
+double r = BidThisRound(v, p) ? 0.1 : 0.24;  // 宣言した人の山は安全そう
+if (v.TileCount(p) &lt; 5) r *= 0.85;           // もうおばけを失っているかも
+return Math.Min(0.6, r * (1 + 0.15 * depth)); // 下の方ほど少し危ない</code></pre>
+      <p>
+        考え方は人と同じで、<strong>自分から宣言した人は、自分の山にあかりを積んでいるはず</strong>です。
+        自分の山は必ず最初にめくるので、おばけを積んだまま大きく宣言すると自分で失敗してしまうからです。
+        めくる順番も、この見込みが低い山から選びます。
+      </p>
+      <p>
+        宣言するかどうかは、この見込みから「必要な枚数を全部あかりでめくれる確率」を出し、それが<strong>強気さ</strong>の下限を超えたら宣言する作りです。
+        伏せるときは、手元のおばけを山に入れるかを、CPU ごとの性格（25〜50%）で決めています。
+      </p>
+
+      <h2>慎重すぎる CPU は、強気な人に負ける</h2>
+      <p>
+        バランスは、CPU どうしを数百〜千局戦わせて確かめました。ブラフゲームで気になるのは「単純な作戦がいちばん強くなっていないか」です。
+        そこで、CPU の中に<strong>いつも1つ上げる</strong>強気な作戦と、<strong>おばけを伏せて宣言せずに待つ</strong>作戦を混ぜて、勝率を数えました。
+      </p>
+      <p>
+        最初の版では、「いつも1つ上げる」が<strong>38%</strong>も勝っていて、公平な勝率をはっきり上回っていました。
+        CPU の強気さの下限が高すぎて、ふつうの CPU がすぐにおりてしまい、強気な人が安く挑戦者になれていたのです。
+        下限を下げて、CPU も見込みがあるときは上げ返すようにすると、次のようになりました。
+      </p>
+      <div class="table-wrap">
+      <table style="min-width: 0">
+        <thead><tr><th>人数</th><th>「いつも1つ上げる」の勝率</th><th>公平な勝率</th></tr></thead>
+        <tbody>
+          <tr><td>3人</td><td>33%</td><td>33%</td></tr>
+          <tr><td>4人</td><td>29%</td><td>25%</td></tr>
+          <tr><td>5人</td><td>24%</td><td>20%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>
+        少し勝ち越していますが、強気に攻めるのはこのゲームの正しい遊び方の1つなので、これくらいがちょうどよいと判断しました。
+        一方、「おばけを伏せて待つ」作戦は勝率4〜9%で、待っているだけでは勝てません。
+        1局の長さは3人で約6ラウンド、5人で約10ラウンドで、どの席から始めても勝率はほぼ同じでした。
+      </p>
+
+      <h2>「ふつう」と「つよい」が同じ強さだった</h2>
+      <p>
+        もう1つ見つかったのは、CPU の強さを変えても、ふつうとつよいの勝率がほとんど変わらないことでした。
+        見込みのぶれを小さくしただけでは、判断がほぼ同じになっていたのです。
+      </p>
+      <p>
+        そこで、<strong>やさしい</strong>は「だれが宣言したか」を読まず、めくる山も適当に選ぶようにし、
+        <strong>つよい</strong>はぶれを小さくしたうえで少しだけ強気にしました。5人戦で1人だけ強さを変えた結果です（公平は20%）。
+      </p>
+      <div class="table-wrap">
+      <table style="min-width: 0">
+        <thead><tr><th>対戦</th><th>1人だけの CPU の勝率</th></tr></thead>
+        <tbody>
+          <tr><td>つよい 1人 対 やさしい 4人</td><td>29%</td></tr>
+          <tr><td>つよい 1人 対 ふつう 4人</td><td>26%</td></tr>
+          <tr><td>やさしい 1人 対 つよい 4人</td><td>13%</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>運の大きいゲームなので差は大きくありませんが、強さの順番ははっきり出るようになりました。</p>
+
+      <h2>積んだタイルの文字が透けていた</h2>
+      <p>
+        画面を作って遊んでみると、自分の山に積んだタイルの名前が重なって読めませんでした。
+        タイルは少しずつずらして積むので、下のタイルは<strong>下のふちの細い帯</strong>しか見えません。
+        それなのに名前をタイルのまん中に書き、タイルの色も半透明だったため、下のタイルの文字が上のタイルから透けていたのです。
+      </p>
+      <p>
+        タイルの後ろに不透明な下地を敷き、下のタイルの名前は見えている帯の中へ、いちばん上のタイルだけまん中に置くようにしました。
+        何を積んだかが一目で分かるのは、このゲームではとても大事なところです。
+      </p>
+
+      <h2>オンラインは3人から</h2>
+      <p>
+        オンライン対戦は、人間だけの3〜5人戦です。サーバーは始めるときにすべての席が人間である作りなので、
+        2人とCPUで始めることはせず、3人そろったらホストが始められるようにしました。途中で抜けた人の席だけ CPU が代わります。
+      </p>
+      <p>
+        公開の前には、本番のサーバーに3つのテスト用の接続をつなぎ、ルームコードで同じ部屋に入って対局を始めました。
+        3つの接続がそれぞれ<strong>自分の手元のタイルだけ</strong>を受け取り、ほかの人のタイルは伏せたままになっていることを確かめてから、プレイページを公開しました。
+      </p>
+
+      <h2>作ってみて分かったこと</h2>
+      <ul>
+        <li>ブラフゲームの CPU は、確率をきちんと計算するより「人ならこう考える」という読みを1つ入れる方が、それらしくなる</li>
+        <li>単純な作戦（いつも上げる・ずっと待つ）を CPU に混ぜて勝率を数えると、バランスの穴が見つかる</li>
+        <li>強さの段階は、パラメーターを少し変えるだけでは差が出ない。「読む・読まない」のように考え方そのものを変える</li>
+        <li>サーバーで使う乱数は、並べ直しても同じになることと、種を相手に送らないことを確かめる</li>
+      </ul>
+
+      <p><a href="../play/ghost-lantern/">▶ ゴースト・ランタンを遊ぶ</a></p>
+    </article>
+
+    <!-- ページ下部の戻るリンク -->
+    <div class="pager">
+      <a href="./">← 開発日記一覧</a>
+      <a href="../games/ghost-lantern.html">ゲームの詳細を見る →</a>
+    </div>
+  </main>
+
+  <!-- フッター：プライバシーポリシー・お問い合わせへのリンクと、コピーライト -->
+  <footer>
+    <nav class="footer-links"><a href="../about.html">運営者情報</a><a href="../terms.html">利用規約</a><a href="../privacy.html">プライバシーポリシー</a><a href="../contact.html">お問い合わせ</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>
