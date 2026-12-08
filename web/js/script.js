@@ -266,6 +266,21 @@ const pushIcon = `
     <ellipse cx="160" cy="96" rx="26" ry="9" stroke="#9b5cff" stroke-width="3.5" fill="rgba(155, 92, 255, 0.3)" />
     <path d="M150 62 q10 -14 20 0 M146 74 q14 -10 28 0" stroke="#9b5cff" stroke-width="2.5" stroke-dasharray="4 4" />
   </svg>`;
+// ネオン風の「伏せたタイルの山・灯ったちょうちん・のぞくおばけ」アイコン（ゴースト・ランタン用）
+//   左：伏せて積んだタイル（紫）、まん中：灯ったちょうちん（黄）、右：のぞくおばけ（ピンク）
+const lanternIcon = `
+  <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 106 H188" stroke="#9b5cff" stroke-width="3" />
+    <rect x="18" y="88" width="46" height="14" rx="4" stroke="#9b5cff" stroke-width="3" />
+    <rect x="18" y="74" width="46" height="14" rx="4" stroke="#9b5cff" stroke-width="3" />
+    <rect x="18" y="60" width="46" height="14" rx="4" stroke="#9b5cff" stroke-width="3" />
+    <path d="M100 14 V24 M92 24 H108 M92 92 H108 M100 92 V100" stroke="#ffd23f" stroke-width="3" />
+    <ellipse cx="100" cy="58" rx="26" ry="34" stroke="#ffd23f" stroke-width="3.5" fill="rgba(255, 210, 63, 0.25)" />
+    <path d="M76 44 Q100 38 124 44 M74 58 H126 M76 72 Q100 78 124 72" stroke="#ffd23f" stroke-width="2" />
+    <path d="M144 98 V66 a18 18 0 0 1 36 0 V98 l-6 -5 -6 5 -6 -5 -6 5 -6 -5 z" stroke="#ff2fd6" stroke-width="3.5" />
+    <circle cx="156" cy="67" r="2.8" fill="#ffffff" />
+    <circle cx="168" cy="67" r="2.8" fill="#ffffff" />
+  </svg>`;
 
 // ---------------------------------------------------------------------------
 // ゲームの一覧（この順番でトップページに並ぶ）
@@ -403,6 +418,15 @@ const games = [
     players: [2, 2],
     image: "",
     icon: pushIcon
+  },
+  {
+    title: "ゴースト・ランタン",
+    description: "ちょうちんを伏せて積み、あかりをいくつ灯せるかを宣言してめくる3〜5人のブラフゲーム。おばけをめくったら失敗。",
+    url: "play/ghost-lantern/",
+    detail: "games/ghost-lantern.html",
+    players: [3, 5],
+    image: "",
+    icon: lanternIcon
   }
 ];
 
@@ -436,6 +460,7 @@ const GAMES_EN = {
   "play/ghost-gold/": ["Ghost Gold", "Explore a haunted mansion where everyone decides at once to go on or go home. For 2–5 players."],
   "play/ghost-derby/": ["Ghost Derby", "Bet coins on a race of six ghosts. Trick cards and late bets keep the order changing to the end. For 2–5 players."],
   "play/ghost-push/": ["Ghost Push", "Push whole rows of ghosts to drop your opponent's off the board or into the grave. A game for 2 players."],
+  "play/ghost-lantern/": ["Ghost Lantern", "Stack lanterns face down, claim how many lights you can show, then flip. Find a ghost and you fail. A bluffing game for 3–5 players."],
 };
 if (EN) {
   for (const g of games) {

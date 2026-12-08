@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<!--
+  =======================================================================
+  このファイルの説明
+  -----------------------------------------------------------------------
+  ゲーム「ゴースト・ランタン」の紹介ページ（https://boardgamepia.com/games/ghost-lantern.html）
+  - メインビジュアル、遊ぶボタン、基本情報、ルール、遊び方、コツ、よくある質問を載せる。
+  - 「▶ PLAY」は サイト内のプレイページ ../play/ghost-lantern/（Unity WebGL）へ移動する。
+    プレイページは Unity のビルドで作られる（unity/README.md を参照。Unity プロジェクトは GhostLantern）。
+  - ルールは、ゲーム内の「あそびかた」と同じ内容にそろえる
+    （ルールの正本は shared/unity/com.boardpia.ghostlantern）。
+
+  共通の決まりごと:
+  - 見た目は css/style.css（共通）と css/page.css（サブページ）で決める。
+  - 公開: infra フォルダで cdk deploy WebStack を実行すると S3 にアップロードされ、
+    CloudFront のキャッシュも消えて boardgamepia.com に反映される。
+  =======================================================================
+-->
+<html lang="ja">
+<head>
+  <!-- 文字コード（日本語を正しく表示するため UTF-8） -->
+  <meta charset="UTF-8" />
+  <!-- スマートフォンでは画面の幅に合わせて表示する -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- ページのタイトル（ブラウザのタブと検索結果に出る）と、説明文（検索結果の説明に使われる） -->
+  <title>ゴースト・ランタン｜遊び方とルール - BOARD PIA</title>
+  <meta name="description" content="ちょうちんを伏せて積み、「あかりをいくつ灯せるか」を競う3〜5人のブラフゲーム「ゴースト・ランタン」。タイル、宣言とせり上げ、めくり方、得点、勝つためのコツを紹介します。" />
+  <!-- 同じ内容の英語のページ（/en/games/）。検索エンジンが言語ごとに正しいページを出すため -->
+  <link rel="alternate" hreflang="ja" href="https://boardgamepia.com/games/ghost-lantern.html" />
+  <link rel="alternate" hreflang="en" href="https://boardgamepia.com/en/games/ghost-lantern.html" />
+  <link rel="alternate" hreflang="x-default" href="https://boardgamepia.com/games/ghost-lantern.html" />
+
+  <!-- ファビコン（タブのアイコン）と、iPhone でホーム画面に追加したときのアイコン -->
+  <link rel="icon" href="../images/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../images/apple-touch-icon.png" />
+
+  <!-- OGP：SNS で URL がシェアされたときのカード（タイトル・説明・画像）。画像は images/ogp.png（1200×630） -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="BOARD PIA" />
+  <meta property="og:title" content="ゴースト・ランタン｜遊び方とルール" />
+  <meta property="og:description" content="伏せたちょうちんの中に、おばけがひそんでいる。あかりをいくつ灯せるかを競う、3〜5人のブラフゲーム。" />
+  <meta property="og:url" content="https://boardgamepia.com/games/ghost-lantern.html" />
+  <meta property="og:image" content="https://boardgamepia.com/images/ogp.png" />
+  <meta property="og:locale" content="ja_JP" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <!-- Google Fonts（ロゴの Kaisei Decol と、見出し・本文の Zen Maru Gothic）。preconnect で先に接続して表示を速くする -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&amp;family=Zen+Maru+Gothic:wght@400;700&amp;display=swap" rel="stylesheet" />
+  <!-- サイト共通のスタイル（style.css）と、サブページ用のスタイル（page.css） -->
+  <link href="../css/style.css" rel="stylesheet" />
+  <link href="../css/page.css" rel="stylesheet" />
+  <!-- Google AdSense：広告を表示するためのコード（ca-pub-… はサイト運営者 ID）。審査とサイトの確認にも使う。
+       ゲームの邪魔にならないよう、プレイページ（play/）には入れていない -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9604866179636920"
+       crossorigin="anonymous"></script>
+  <!-- ログイン（ステップ 5）。auth-config.js はデプロイのときに書き出される。ヘッダーに「ログイン / マイページ」を出す -->
+  <script src="/js/auth-config.js" defer></script>
+  <script src="/js/auth.js" defer></script>
+</head>
+<body>
+  <!-- 上部のナビゲーション（左：トップへ戻るロゴ、右：メニュー。aria-current="page" が今いる場所） -->
+  <nav class="site-nav">
+    <a class="brand" href="../">BOARD PIA</a>
+    <ul>
+      <li><a href="../" aria-current="page">ゲーム</a></li>
+      <li><a href="/ranking/">ランキング</a></li>
+      <li><a href="../blog/">開発日記</a></li>
+      <li class="lang-switch"><a href="/en/games/ghost-lantern.html" hreflang="en" lang="en" title="English">EN</a></li>
+    </ul>
+  </nav>
+
+  <!-- ページ本体 -->
+  <main class="page">
+    <!-- パンくずリスト（今いる場所） -->
+    <p class="breadcrumb"><a href="../">ホーム</a> ＞ ゴースト・ランタン</p>
+
+    <!-- ページの大見出し（ゲーム名）とキャッチコピー -->
+    <h1 class="page-title">ゴースト・ランタン</h1>
+    <p class="lead">伏せたちょうちんの中に、おばけがひそんでいる。<br />あかりをいくつ灯せるかを競う、3〜5人のブラフゲーム。</p>
+
+    <!-- メインビジュアル（トップページのカードと同じ SVG アイコン）
+         左：伏せて積んだタイルの山、まん中：灯ったちょうちん、右：のぞくおばけ -->
+    <div class="hero-visual">
+      <svg viewBox="0 0 200 120" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="伏せて積んだタイルの山と、灯ったちょうちんと、のぞくおばけのアイコン">
+        <path d="M12 106 H188" stroke="#9b5cff" stroke-width="3" />
+        <rect x="18" y="88" width="46" height="14" rx="4" stroke="#9b5cff" stroke-width="3" />
+        <rect x="18" y="74" width="46" height="14" rx="4" stroke="#9b5cff" stroke-width="3" />
+        <rect x="18" y="60" width="46" height="14" rx="4" stroke="#9b5cff" stroke-width="3" />
+        <path d="M100 14 V24 M92 24 H108 M92 92 H108 M100 92 V100" stroke="#ffd23f" stroke-width="3" />
+        <ellipse cx="100" cy="58" rx="26" ry="34" stroke="#ffd23f" stroke-width="3.5" fill="rgba(255, 210, 63, 0.25)" />
+        <path d="M76 44 Q100 38 124 44 M74 58 H126 M76 72 Q100 78 124 72" stroke="#ffd23f" stroke-width="2" />
+        <path d="M144 98 V66 a18 18 0 0 1 36 0 V98 l-6 -5 -6 5 -6 -5 -6 5 -6 -5 z" stroke="#ff2fd6" stroke-width="3.5" />
+        <circle cx="156" cy="67" r="2.8" fill="#ffffff" />
+        <circle cx="168" cy="67" r="2.8" fill="#ffffff" />
+      </svg>
+    </div>
+
+    <!-- 遊ぶボタン：サイト内のプレイページ（../play/ghost-lantern/、Unity WebGL）へ移動する。ページの最後にも同じボタンがある -->
+    <a class="play-big" href="../play/ghost-lantern/">▶ PLAY</a>
+
+    <!-- 基本情報（ジャンル・人数・時間など）。dl / dt / dd の表 -->
+    <section class="panel">
+      <dl class="spec">
+        <dt>ジャンル</dt><dd>ブラフ・読み合い（伏せて、宣言して、めくる）</dd>
+        <dt>プレイ人数</dt><dd>3〜5人（CPU対戦はあなた＋CPU／オンラインは人間だけで3〜5人）</dd>
+        <dt>プレイ時間</dt><dd>1ゲーム 約5〜15分（人数が多いほど長い）</dd>
+        <dt>タイル</dt><dd>1人5枚（ちょうちん3枚・かぼちゃ1枚・おばけ1枚）</dd>
+        <dt>操作</dt><dd>マウスクリック／タップ（タイル・数・山を選ぶだけ）</dd>
+        <dt>対応環境</dt><dd>PC・スマートフォンのブラウザ（このサイトでそのまま遊べます）</dd>
+      </dl>
+    </section>
+
+    <!-- 本文：どんなゲーム？ ／ タイル ／ ルール ／ 得点と勝敗 ／ 勝つためのコツ ／ よくある質問 -->
+    <article class="prose">
+      <h2>どんなゲーム？</h2>
+      <p>
+        夜の墓地で、おばけたちが自分の前に<strong>ちょうちんを伏せて積んで</strong>いきます。
+        挑戦する人は「<strong>あかりをいくつ灯せるか</strong>」を宣言して、伏せたタイルをめくります。
+        宣言した数のあかりを灯せたら成功。でも、めくった中に<strong>おばけ</strong>がひそんでいたら、おどかされて失敗です。
+      </p>
+      <p>
+        自分の山に何を伏せたかは、自分にしか分かりません。おばけを伏せて強気に宣言するふりをするか、正直に積むか。
+        ほかの人の宣言や積み方から、だれの山が安全かを読み合います。
+      </p>
+      <p>
+        伏せて、宣言して、めくるブラフのボードゲーム「Skull」と同じ種類のゲームですが、
+        タイルの種類（あかり2つのかぼちゃ）、得点（成功で★2・おどかしで★1）、名前と絵は、このゲームのために作ったものです。
+      </p>
+
+      <h2>タイル</h2>
+      <p>全員が同じ5枚を持って始めます。伏せた面（裏）は全員同じなので、ほかの人からは何を伏せたか分かりません。</p>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width: 9em" /><col style="width: 4em" /><col /></colgroup>
+          <thead><tr><th>タイル</th><th>枚数</th><th>めくったとき</th></tr></thead>
+          <tbody>
+            <tr><td>ちょうちん</td><td>3枚</td><td>あかり 1つ</td></tr>
+            <tr><td>かぼちゃ</td><td>1枚</td><td>あかり 2つ</td></tr>
+            <tr><td>おばけ</td><td>1枚</td><td>その場で挑戦は失敗</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>ルール</h2>
+      <p>1ラウンドは次の順に進みます。</p>
+      <ol>
+        <li><strong>最初の1枚</strong>：全員が、手元から1枚を選んで伏せ、自分の山を作ります。</li>
+        <li><strong>積むか、宣言するか</strong>：スタートの人から順番に、手元からもう1枚を伏せて自分の山に積むか、「<strong>あかりをN個灯す</strong>」と宣言します。Nは1から、場に伏せてあるタイルの合計枚数までです。手元にタイルがない人は宣言するしかありません。</li>
+        <li><strong>せり上げ</strong>：だれかが宣言したら、あとは順番に「もっと大きい数に<strong>上げる</strong>」か「<strong>おりる</strong>」かです。おりた人は、そのラウンドではもう上げられません。最後に残った1人が<strong>挑戦者</strong>です。宣言が場の枚数と同じになったら、その人がすぐ挑戦者になります。</li>
+        <li><strong>めくる</strong>：挑戦者は、まず<strong>自分の山を全部</strong>めくります。次に、ほかの人の山の<strong>いちばん上</strong>を、好きな順に1枚ずつめくります。</li>
+        <li><strong>結果</strong>：あかりの合計が宣言の数に届いたら成功。途中でおばけが出たら、その場で失敗です。</li>
+      </ol>
+      <p>めくったタイルは持ち主の手元に戻り、全員の山を片づけて次のラウンドに進みます。</p>
+
+      <h2>得点と勝敗</h2>
+      <div class="table-wrap">
+        <table>
+          <colgroup><col style="width: 9em" /><col /></colgroup>
+          <thead><tr><th>結果</th><th>どうなる？</th></tr></thead>
+          <tbody>
+            <tr><td>成功</td><td>挑戦者が <strong>★2つ</strong></td></tr>
+            <tr><td>ほかの人のおばけで失敗</td><td>おばけの持ち主が「おどかし」で <strong>★1つ</strong>。挑戦者は手元のタイルを<strong>ランダムに1枚失う</strong>（何を失ったかは本人にしか見えない）</td></tr>
+            <tr><td>自分のおばけで失敗</td><td>だれも★をもらえない。挑戦者は失うタイルを<strong>自分で1枚選ぶ</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <strong>★を5つ</strong>先に集めた人の勝ちです。タイルが0枚になった人は脱落し、最後の1人になった人も勝ちになります。
+        30ラウンドで決着しなければ、★の多い人の勝ちです（同じなら残りのタイルが多い人）。
+      </p>
+      <p>
+        次のラウンドは、成功なら挑戦者から、ほかの人のおばけで失敗したならおばけの持ち主から、自分のおばけで失敗したなら挑戦者から始まります。
+        最初のラウンドのスタートはランダムです。
+      </p>
+
+      <h2>勝つためのコツ</h2>
+      <ul>
+        <li><strong>自分の山はかならずめくられる</strong>：挑戦者は自分の山から全部めくります。自分の山におばけを伏せたまま大きく宣言すると、自分のおばけで失敗します。</li>
+        <li><strong>おばけはおどかしの種</strong>：おばけを伏せておくと、ほかの人の挑戦を失敗させて★1つをもらえることがあります。積み続ける人の山は要注意です。</li>
+        <li><strong>宣言した人の山は安全そう</strong>：宣言した人は、自分の山にあかりを積んでいることが多いはずです。ただし、それを逆手に取るブラフもあります。</li>
+        <li><strong>かぼちゃは2つ分</strong>：かぼちゃを積んでおくと、少ない枚数で大きな数を宣言できます。</li>
+        <li><strong>タイルが減ったら慎重に</strong>：失敗のたびにタイルが減り、0枚で脱落です。残りが少ない人の山には、おばけが残っているかもしれません。</li>
+      </ul>
+
+      <h2>よくある質問</h2>
+      <h3>ひとりでも遊べますか？</h3>
+      <p>はい。タイトル画面で人数（3〜5人）とCPUの強さを選んで「CPUと対戦」を押すと、CPU を相手に遊べます。CPU は自分のタイルと、めくられて分かったことだけで考えます。</p>
+      <h3>オンラインで友だちと遊べますか？</h3>
+      <p>オンラインは<strong>人間だけの3〜5人戦</strong>です。「ランダムマッチ」を押すと、ほかのプレイヤーを待っている部屋に入ります（なければ自分の部屋ができます）。最初に部屋に入った人がホストで、3人そろうと「開始する」を押せます。5人そろうと自動で始まります。友だちと遊ぶときは、ホストが「ルームを作る」で表示された4桁のコードを伝え、ほかの人が「ルームに入る」で入力します。</p>
+      <h3>ほかの人が伏せたタイルは見えてしまいませんか？</h3>
+      <p>見えません。伏せたタイル、手元のタイルの中身、失ったタイルは、サーバーから持ち主にしか届きません。ほかの人に届くのは、めくられたタイルと枚数だけです。</p>
+      <h3>途中で抜けた人がいたらどうなりますか？</h3>
+      <p>対局の途中で抜けた人や、通信が切れて90秒戻らない人の席は、CPUが代わって最後まで続けます。1手の制限時間（90秒）を過ぎた人の手は、ほかの人が「手を進める」を押すと自動で進み、3回続くとCPUが代わります。抜けた人は最下位として記録されます。</p>
+      <h3>オンラインの勝敗はどう決まりますか？</h3>
+      <p>最後の★の<strong>順位</strong>で決まります。1位がひとりなら勝ち、1位が並んだら引き分け、2位以下は負けとして戦績に記録されます。ログインした人どうしのランダムマッチでは、順位に応じてレートが動きます。</p>
+    </article>
+
+    <!-- ページの最後の遊ぶボタン（ルールを読み終えた人向け） -->
+    <a class="play-big" href="../play/ghost-lantern/">▶ PLAY</a>
+
+    <!-- ページ下部の戻るリンク -->
+    <div class="pager">
+      <a href="../">← ゲーム一覧に戻る</a>
+    </div>
+  </main>
+
+  <!-- フッター：運営者情報・利用規約・プライバシーポリシー・お問い合わせへのリンクと、コピーライト -->
+  <footer>
+    <nav class="footer-links"><a href="../about.html">運営者情報</a><a href="../terms.html">利用規約</a><a href="../privacy.html">プライバシーポリシー</a><a href="../contact.html">お問い合わせ</a></nav>
+    &copy; 2026 ゆるめの社会人
+  </footer>
+</body>
+</html>

@@ -25,6 +25,7 @@
 | `GhostGold` | ゴースト・ゴールド | `ghost-gold` | `ghost-gold.html` |
 | `GhostDerby` | ゴースト・ダービー | `ghost-derby` | `ghost-derby.html` |
 | `GhostPush` | ゴースト・プッシュ | `ghost-push` | `ghost-push.html` |
+| `GhostLantern` | ゴースト・ランタン | `ghost-lantern` | `ghost-lantern.html` |
 
 ```json
 { "title": "ゴースト・マルバツゲーム", "page": "ghost-tic-tac-toe.html" }

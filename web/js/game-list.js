@@ -1,5 +1,5 @@
 /* =========================================================================
-   game-list.js … 13 本のゲームの一覧（ランキング・プロフィール・マイページで使う。ステップ 5-4）
+   game-list.js … 14 本のゲームの一覧（ランキング・プロフィール・マイページで使う。ステップ 5-4）
    -------------------------------------------------------------------------
    - id   … 対戦サーバー・API でのゲームの ID（server/BoardGames.Server/Games と同じ）
    - name … 画面に出す名前
@@ -21,6 +21,7 @@ window.BOARDPIA_GAMES = [
   { id: 'ghostgold', name: 'ゴースト・ゴールド', en: 'Ghost Gold', slug: 'ghost-gold' },
   { id: 'ghostderby', name: 'ゴースト・ダービー', en: 'Ghost Derby', slug: 'ghost-derby' },
   { id: 'ghostpush', name: 'ゴースト・プッシュ', en: 'Ghost Push', slug: 'ghost-push' },
+  { id: 'ghostlantern', name: 'ゴースト・ランタン', en: 'Ghost Lantern', slug: 'ghost-lantern' },
 ];
 
 // 英語のページ（/en/）では、名前を英語にする
