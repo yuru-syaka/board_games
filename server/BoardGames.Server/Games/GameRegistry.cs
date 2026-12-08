@@ -25,6 +25,7 @@ public sealed class GameRegistry
         new GhostGoldEngine(),
         new GhostDerbyEngine(),
         new GhostPushEngine(),
+        new GhostLanternEngine(),
     });
 
     // ID からゲームを探す（なければ null）

@@ -16,6 +16,8 @@
   <Project Path="BoardGames.GhostDerby.Tests/BoardGames.GhostDerby.Tests.csproj" />
   <Project Path="BoardGames.GhostPush.Logic/BoardGames.GhostPush.Logic.csproj" />
   <Project Path="BoardGames.GhostPush.Tests/BoardGames.GhostPush.Tests.csproj" />
+  <Project Path="BoardGames.GhostLantern.Logic/BoardGames.GhostLantern.Logic.csproj" />
+  <Project Path="BoardGames.GhostLantern.Tests/BoardGames.GhostLantern.Tests.csproj" />
   <Project Path="BoardGames.GhostReversa.Logic/BoardGames.GhostReversa.Logic.csproj" />
   <Project Path="BoardGames.GhostReversa.Tests/BoardGames.GhostReversa.Tests.csproj" />
   <Project Path="BoardGames.GhostTrend.Logic/BoardGames.GhostTrend.Logic.csproj" />
