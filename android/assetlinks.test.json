@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.boardgamepia.app",
+      "sha256_cert_fingerprints": ["17:F7:63:74:98:0C:2A:24:E0:97:88:44:7D:09:5D:D1:C1:48:40:AD:9A:84:1C:26:84:7B:CE:2C:58:8A:A4:39"]
+    }
+  }
+]

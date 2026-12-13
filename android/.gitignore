@@ -1,0 +1,11 @@
+# ビルドの生成物と、手元の SDK の場所
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.idsig
+# 署名の鍵は絶対にコミットしない
+*.keystore
+*.jks

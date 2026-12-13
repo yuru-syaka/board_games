@@ -1,0 +1,40 @@
+{
+  "packageId": "com.boardgamepia.app",
+  "host": "boardgamepia.com",
+  "name": "BOARD PIA - おばけのボードゲーム",
+  "launcherName": "BOARD PIA",
+  "display": "standalone",
+  "themeColor": "#1D3A2E",
+  "themeColorDark": "#1D3A2E",
+  "navigationColor": "#1D3A2E",
+  "navigationColorDark": "#1D3A2E",
+  "navigationDividerColor": "#1D3A2E",
+  "navigationDividerColorDark": "#1D3A2E",
+  "backgroundColor": "#1D3A2E",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "https://boardgamepia.com/images/icon-512.png",
+  "maskableIconUrl": "https://boardgamepia.com/images/icon-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "C:/Users/nullg/.boardpia-android/upload.keystore",
+    "alias": "boardpia-upload"
+  },
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": false,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "minSdkVersion": 24,
+  "orientation": "portrait",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "displayOverride": []
+}
